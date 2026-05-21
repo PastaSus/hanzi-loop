@@ -36,7 +36,7 @@ export function OnboardingFlow() {
       try {
         const [cards, decks] = await Promise.all([
           getTutorialCards(3),
-          db.deck.where('isBuiltIn').equals(true as unknown as number).toArray(),
+          db.deck.where('isBuiltIn').equals(true as any).toArray(),
         ])
         if (!mounted) return
         setTutorialCards(cards)

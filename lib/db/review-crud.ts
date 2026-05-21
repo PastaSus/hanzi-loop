@@ -118,7 +118,7 @@ export { rateCard } from '@/lib/srs/scheduler'
 
 export async function getTutorialCards(count: number = 3): Promise<Card[]> {
   try {
-    const decks = await db.deck.where('isBuiltIn').equals(true as unknown as number).toArray()
+    const decks = await db.deck.where('isBuiltIn').equals(true as any).toArray()
     if (decks.length === 0) {
       throw new Error('No built-in deck found — cannot load tutorial cards')
     }
