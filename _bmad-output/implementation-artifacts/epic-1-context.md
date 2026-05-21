@@ -6,12 +6,14 @@
 
 Users open the app, complete a first-launch onboarding, review due cards from the HSK 1 deck, flip cards to reveal answers, rate their recall quality, hear pronunciation via Web Speech API, and see session progress — all with zero network required.
 
+## Status: **COMPLETE** 🎉
+
 ## Stories
 
 - Story 1.1: Seed HSK 1 Deck & Display First Card (DONE)
 - Story 1.2: Implement SM-2 SRS Algorithm & Scheduler (DONE)
 - Story 1.3: Build Interactive Review Session UI (DONE)
-- Story 1.4: First-Launch Onboarding Flow (NEXT — review)
+- Story 1.4: First-Launch Onboarding Flow (DONE)
 
 ## Requirements & Constraints
 
