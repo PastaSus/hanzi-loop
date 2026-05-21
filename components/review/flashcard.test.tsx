@@ -1,0 +1,153 @@
+import { describe, it, expect, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { Flashcard } from '@/components/review/flashcard'
+import type { Card } from '@/types'
+
+const mockCard: Card = {
+  id: '550e8400-e29b-41d4-a716-446655440000',
+  deckId: '550e8400-e29b-41d4-a716-446655440001',
+  character: '的',
+  pinyin: 'de',
+  definition: 'possessive particle',
+  exampleSentence: '我的书',
+  createdAt: '2026-05-21T00:00:00Z',
+  updatedAt: '2026-05-21T00:00:00Z',
+  syncStatus: 'local',
+}
+
+describe('Flashcard Component', () => {
+  it('renders character on front side', () => {
+    render(<Flashcard card={mockCard} showAnswer={false} />)
+
+    expect(screen.getByText('的')).toBeInTheDocument()
+    expect(screen.getByText('Click to reveal answer')).toBeInTheDocument()
+  })
+
+  it('renders pinyin and definition on back side', () => {
+    render(<Flashcard card={mockCard} showAnswer={true} />)
+
+    expect(screen.getByText('de')).toBeInTheDocument()
+    expect(screen.getByText('possessive particle')).toBeInTheDocument()
+  })
+
+  it('shows character on both sides', () => {
+    const { rerender } = render(<Flashcard card={mockCard} showAnswer={false} />)
+    expect(screen.getByText('的')).toBeInTheDocument()
+
+    rerender(<Flashcard card={mockCard} showAnswer={true} />)
+    expect(screen.getByText('的')).toBeInTheDocument()
+  })
+
+  it('displays example sentence when provided', () => {
+    render(<Flashcard card={mockCard} showAnswer={true} />)
+
+    expect(screen.getByText(/例: 我的书/)).toBeInTheDocument()
+  })
+
+  it('does not display example sentence when not provided', () => {
+    const cardWithoutExample: Card = {
+      ...mockCard,
+      exampleSentence: undefined,
+    }
+
+    render(<Flashcard card={cardWithoutExample} showAnswer={true} />)
+
+    expect(screen.queryByText(/例:/)).not.toBeInTheDocument()
+  })
+
+  it('calls onFlip callback when clicked', async () => {
+    const onFlip = vi.fn()
+    const user = await userEvent.setup()
+
+    render(<Flashcard card={mockCard} showAnswer={false} onFlip={onFlip} />)
+
+    const card = screen.getByRole('button')
+    await user.click(card)
+
+    expect(onFlip).toHaveBeenCalledWith(true)
+  })
+
+  it('toggles flip state on multiple clicks', async () => {
+    let showAnswer = false
+    const onFlip = vi.fn((newState) => {
+      showAnswer = newState
+    })
+    const user = await userEvent.setup()
+
+    const { rerender } = render(
+      <Flashcard card={mockCard} showAnswer={showAnswer} onFlip={onFlip} />
+    )
+
+    const card = screen.getByRole('button')
+
+    await user.click(card)
+    expect(onFlip).toHaveBeenCalledWith(true)
+
+    // Simulate flipped state
+    rerender(<Flashcard card={mockCard} showAnswer={true} onFlip={onFlip} />)
+
+    await user.click(card)
+    expect(onFlip).toHaveBeenCalledWith(false)
+  })
+
+  it('responds to keyboard Enter key', async () => {
+    const onFlip = vi.fn()
+    const user = await userEvent.setup()
+
+    render(<Flashcard card={mockCard} showAnswer={false} onFlip={onFlip} />)
+
+    const card = screen.getByRole('button')
+    card.focus()
+    await user.keyboard('{Enter}')
+
+    expect(onFlip).toHaveBeenCalled()
+  })
+
+  it('responds to keyboard Space key', async () => {
+    const onFlip = vi.fn()
+    const user = await userEvent.setup()
+
+    render(<Flashcard card={mockCard} showAnswer={false} onFlip={onFlip} />)
+
+    const card = screen.getByRole('button')
+    card.focus()
+    await user.keyboard(' ')
+
+    expect(onFlip).toHaveBeenCalled()
+  })
+
+  it('has correct ARIA label', () => {
+    render(<Flashcard card={mockCard} showAnswer={false} />)
+
+    const card = screen.getByRole('button')
+    expect(card).toHaveAttribute(
+      'aria-label',
+      'Flashcard for 的: Click to reveal answer'
+    )
+  })
+
+  it('has correct ARIA label when showing answer', () => {
+    render(<Flashcard card={mockCard} showAnswer={true} />)
+
+    const card = screen.getByRole('button')
+    expect(card).toHaveAttribute(
+      'aria-label',
+      'Flashcard for 的: de - possessive particle'
+    )
+  })
+
+  it('renders character at responsive size', () => {
+    render(<Flashcard card={mockCard} showAnswer={false} />)
+
+    const character = screen.getByText('的')
+    expect(character.className).toMatch(/text-4xl|md:text-5xl/)
+  })
+
+  it('renders with shadow and hover effects', () => {
+    const { container } = render(<Flashcard card={mockCard} showAnswer={false} />)
+
+    const cardElement = container.querySelector('[role="button"]')
+    expect(cardElement).toHaveClass('shadow-lg', 'hover:shadow-xl')
+  })
+})
