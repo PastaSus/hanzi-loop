@@ -34,13 +34,14 @@ export function OnboardingFlow() {
 
     async function load() {
       try {
-        const [cards, decks] = await Promise.all([
+        const [cards, allDecks] = await Promise.all([
           getTutorialCards(3),
-          db.deck.where('isBuiltIn').equals(true as unknown as number).toArray(),
+          db.deck.toArray(),
         ])
         if (!mounted) return
         setTutorialCards(cards)
-        setDeckCardCount(decks.length > 0 ? decks[0].cardCount : 0)
+        const builtInDeck = allDecks.find(d => d.isBuiltIn)
+        setDeckCardCount(builtInDeck ? builtInDeck.cardCount : 0)
       } catch (err) {
         if (!mounted) return
         const msg = err instanceof Error ? err.message : String(err)
