@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HanziLoop — Design Direction</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #1a1a1a;
+        --paper: #f5f2eb;
+        --red: #e63946;
+        --jade: #2a9d8f;
+        --gold: #d4a574;
+        --tone1: #e76f51;
+        --tone2: #f4a261;
+        --tone3: #2a9d8f;
+        --tone4: #457b9d;
+        --tone5: #8d99ae;
+        --radius: 16px;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", system-ui, sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+        padding: 40px;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 32px;
+      }
+      .direction {
+        background: white;
+        border-radius: var(--radius);
+        box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        transition:
+          transform 0.2s,
+          box-shadow 0.2s;
+      }
+      .direction:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      }
+      .direction-header {
+        padding: 20px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .direction-header h2 {
+        font-size: 18px;
+        font-weight: 600;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 4px 10px;
+        border-radius: 20px;
+      }
+      .direction-preview {
+        padding: 24px;
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+      }
+      /* Mock phone frame */
+      .phone {
+        width: 240px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+      }
+      .phone-status {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 16px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #888;
+      }
+      .phone-header {
+        padding: 8px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .phone-header h3 {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .streak-badge {
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .phone-body {
+        padding: 12px 16px 16px;
+      }
+
+      /* Card variants */
+      .card {
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        min-height: 80px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+      .card .chinese {
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .card .pinyin {
+        font-size: 14px;
+        color: #666;
+      }
+      .card .meaning {
+        font-size: 13px;
+        color: #888;
+      }
+
+      .rating-buttons {
+        display: flex;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .rating-btn {
+        flex: 1;
+        padding: 8px 0;
+        border: none;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        color: white;
+      }
+
+      /* Direction themes */
+      .d1 .preview {
+        background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+      }
+      .d1 .card {
+        background: #2a2a2a;
+      }
+      .d1 .chinese {
+        color: var(--paper);
+      }
+      .d1 .pinyin {
+        color: #aaa;
+      }
+      .d1 .meaning {
+        color: #888;
+      }
+      .d1 .tag {
+        background: #1a1a1a;
+        color: white;
+      }
+      .d1 .phone-header h3 {
+        color: white;
+      }
+
+      .d2 .preview {
+        background: linear-gradient(135deg, #f5f2eb, #ede8dc);
+      }
+      .d2 .card {
+        background: white;
+        border: 1px solid #e8e0d4;
+      }
+      .d2 .chinese {
+        color: var(--ink);
+      }
+      .d2 .tag {
+        background: var(--gold);
+        color: white;
+      }
+      .d2 .phone-header h3 {
+        color: var(--ink);
+      }
+
+      .d3 .preview {
+        background: linear-gradient(135deg, #e63946, #c62828);
+      }
+      .d3 .card {
+        background: rgba(255, 255, 255, 0.12);
+        backdrop-filter: blur(8px);
+      }
+      .d3 .chinese {
+        color: white;
+      }
+      .d3 .pinyin {
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .d3 .tag {
+        background: var(--red);
+        color: white;
+      }
+
+      .d4 .preview {
+        background: linear-gradient(135deg, #f5f2eb, #e8f5f0);
+      }
+      .d4 .card {
+        background: white;
+        border: 1px solid #c8e6d9;
+        box-shadow: 0 4px 12px rgba(42, 157, 143, 0.08);
+      }
+      .d4 .chinese {
+        color: var(--ink);
+      }
+      .d4 .tag {
+        background: var(--jade);
+        color: white;
+      }
+
+      .d5 .preview {
+        background: linear-gradient(135deg, #0d0d0d, #1a1a2e);
+      }
+      .d5 .card {
+        background: #1a1a2e;
+        border: 1px solid #2a2a4e;
+      }
+      .d5 .chinese {
+        color: #e0e0ff;
+      }
+      .d5 .pinyin {
+        color: #8888bb;
+      }
+      .d5 .tag {
+        background: #2a2a4e;
+        color: #e0e0ff;
+        border: 1px solid #4444aa;
+      }
+      .d5 .phone-header h3 {
+        color: #e0e0ff;
+      }
+
+      .desc {
+        padding: 20px 24px 24px;
+        font-size: 13px;
+        color: #555;
+        line-height: 1.6;
+      }
+      .desc strong {
+        color: var(--ink);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>HanziLoop</h1>
+    <p class="subtitle">
+      Design Direction Exploration — 5 visual approaches based on our design
+      tokens
+    </p>
+
+    <div class="grid">
+      <!-- Direction 1: Ink & Minimal -->
+      <div class="direction d1">
+        <div class="direction-header">
+          <h2>Ink &bull; Minimal</h2>
+          <span class="tag ink">Dark + Bold</span>
+        </div>
+        <div class="direction-preview preview">
+          <div class="phone">
+            <div class="phone-status"><span>9:41</span><span>🔋 85%</span></div>
+            <div class="phone-header">
+              <h3>Review</h3>
+              <div class="streak-badge">🔥 7</div>
+            </div>
+            <div class="phone-body">
+              <div class="card" style="background: #2a2a2a">
+                <div class="chinese" style="color: #f5f2eb">爱</div>
+                <div class="pinyin" style="color: #aaa">ài</div>
+                <div class="meaning" style="color: #888">to love</div>
+              </div>
+              <div class="rating-buttons">
+                <button class="rating-btn" style="background: #e76f51">
+                  Again
+                </button>
+                <button class="rating-btn" style="background: #f4a261">
+                  Hard
+                </button>
+                <button class="rating-btn" style="background: #2a9d8f">
+                  Good
+                </button>
+                <button class="rating-btn" style="background: #457b9d">
+                  Easy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="desc">
+          <strong>Dark, premium, minimal.</strong> Ink-black background with
+          paper-cream text. High contrast, focused, distraction-free. Best for
+          late-night sessions. Feels like reading calligraphy.
+        </div>
+      </div>
+
+      <!-- Direction 2: Paper & Warmth -->
+      <div class="direction d2">
+        <div class="direction-header">
+          <h2>Paper &bull; Warmth</h2>
+          <span class="tag warm">Light + Warm</span>
+        </div>
+        <div class="direction-preview preview">
+          <div class="phone">
+            <div class="phone-status"><span>9:41</span><span>🔋 85%</span></div>
+            <div class="phone-header">
+              <h3>Review</h3>
+              <div class="streak-badge">🔥 7</div>
+            </div>
+            <div class="phone-body">
+              <div
+                class="card"
+                style="background: white; border: 1px solid #e8e0d4"
+              >
+                <div class="chinese" style="color: #1a1a1a">爱</div>
+                <div class="pinyin" style="color: #666">ài</div>
+                <div class="meaning" style="color: #888">to love</div>
+              </div>
+              <div class="rating-buttons">
+                <button class="rating-btn" style="background: #e76f51">
+                  Again
+                </button>
+                <button class="rating-btn" style="background: #f4a261">
+                  Hard
+                </button>
+                <button class="rating-btn" style="background: #2a9d8f">
+                  Good
+                </button>
+                <button class="rating-btn" style="background: #457b9d">
+                  Easy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="desc">
+          <strong>Rice paper aesthetic.</strong> Cream background, warm tones.
+          Feels like a notebook. Soft, approachable, traditional influence
+          without being stuffy. Best for morning commute sessions.
+        </div>
+      </div>
+
+      <!-- Direction 3: Accent Red -->
+      <div class="direction d3">
+        <div class="direction-header">
+          <h2>Accent &bull; Red</h2>
+          <span class="tag bold">Bold + Energetic</span>
+        </div>
+        <div class="direction-preview preview">
+          <div class="phone">
+            <div class="phone-status"><span>9:41</span><span>🔋 85%</span></div>
+            <div class="phone-header">
+              <h3>Review</h3>
+              <div class="streak-badge" style="color: white">🔥 7</div>
+            </div>
+            <div class="phone-body">
+              <div
+                class="card"
+                style="
+                  background: rgba(255, 255, 255, 0.12);
+                  backdrop-filter: blur(8px);
+                "
+              >
+                <div class="chinese" style="color: white">爱</div>
+                <div class="pinyin" style="color: rgba(255, 255, 255, 0.7)">
+                  ài
+                </div>
+                <div class="meaning" style="color: rgba(255, 255, 255, 0.5)">
+                  to love
+                </div>
+              </div>
+              <div class="rating-buttons">
+                <button
+                  class="rating-btn"
+                  style="background: rgba(255, 255, 255, 0.2)"
+                >
+                  Again
+                </button>
+                <button
+                  class="rating-btn"
+                  style="background: rgba(255, 255, 255, 0.2)"
+                >
+                  Hard
+                </button>
+                <button
+                  class="rating-btn"
+                  style="background: rgba(255, 255, 255, 0.2)"
+                >
+                  Good
+                </button>
+                <button
+                  class="rating-btn"
+                  style="background: rgba(255, 255, 255, 0.2)"
+                >
+                  Easy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="desc">
+          <strong>Vermillion energy.</strong> Bold red gradient, glass-morphism
+          cards. Celebratory, auspicious Chinese feel. Great for festive
+          moments, streak milestones, premium feel. High energy.
+        </div>
+      </div>
+
+      <!-- Direction 4: Jade & Calm -->
+      <div class="direction d4">
+        <div class="direction-header">
+          <h2>Jade &bull; Calm</h2>
+          <span class="tag calm">Calm + Natural</span>
+        </div>
+        <div class="direction-preview preview">
+          <div class="phone">
+            <div class="phone-status"><span>9:41</span><span>🔋 85%</span></div>
+            <div class="phone-header">
+              <h3>Review</h3>
+              <div class="streak-badge">🔥 7</div>
+            </div>
+            <div class="phone-body">
+              <div
+                class="card"
+                style="background: white; border: 1px solid #c8e6d9"
+              >
+                <div class="chinese" style="color: #1a1a1a">爱</div>
+                <div class="pinyin" style="color: #666">ài</div>
+                <div class="meaning" style="color: #888">to love</div>
+              </div>
+              <div class="rating-buttons">
+                <button class="rating-btn" style="background: #e76f51">
+                  Again
+                </button>
+                <button class="rating-btn" style="background: #f4a261">
+                  Hard
+                </button>
+                <button class="rating-btn" style="background: #2a9d8f">
+                  Good
+                </button>
+                <button class="rating-btn" style="background: #457b9d">
+                  Easy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="desc">
+          <strong>Jade calm, growth mindset.</strong> Green-tinged tints,
+          harmony, nature. Progress feels organic. The "growth" emotional goal
+          visualized. Calm, focused, not gamified-overload. Best for study
+          sessions.
+        </div>
+      </div>
+
+      <!-- Direction 5: Midnight + Premium -->
+      <div class="direction d5">
+        <div class="direction-header">
+          <h2>Midnight &bull; Premium</h2>
+          <span class="tag midnight">Dark + Elegant</span>
+        </div>
+        <div class="direction-preview preview">
+          <div class="phone">
+            <div class="phone-status"><span>9:41</span><span>🔋 85%</span></div>
+            <div class="phone-header">
+              <h3>Review</h3>
+              <div class="streak-badge" style="color: #e0e0ff">🔥 7</div>
+            </div>
+            <div class="phone-body">
+              <div
+                class="card"
+                style="background: #1a1a2e; border: 1px solid #2a2a4e"
+              >
+                <div class="chinese" style="color: #e0e0ff">爱</div>
+                <div class="pinyin" style="color: #8888bb">ài</div>
+                <div class="meaning" style="color: #6666aa">to love</div>
+              </div>
+              <div class="rating-buttons">
+                <button class="rating-btn" style="background: #e76f51">
+                  Again
+                </button>
+                <button class="rating-btn" style="background: #f4a261">
+                  Hard
+                </button>
+                <button class="rating-btn" style="background: #2a9d8f">
+                  Good
+                </button>
+                <button class="rating-btn" style="background: #457b9d">
+                  Easy
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="desc">
+          <strong>Deep indigo, elegant glow.</strong> Premium dark mode with
+          blue undertones. Feels like a high-end app. Best for evening use.
+          Different from Ink by being cooler and more luxurious rather than
+          utilitarian.
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

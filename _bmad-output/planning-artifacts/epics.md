@@ -1,0 +1,552 @@
+---
+stepsCompleted: [1, 2, 3, 4]
+status: complete
+completedAt: '2026-05-21'
+inputDocuments:
+  - prds/prd-hanzi-loop-2026-05-20/prd.md
+  - architecture.md
+  - ux-design-specification.md
+---
+
+# hanzi-loop - Epic Breakdown
+
+## Overview
+
+This document provides the complete epic and story breakdown for hanzi-loop, decomposing the requirements from the PRD, UX Design, and Architecture into implementable stories.
+
+## Requirements Inventory
+
+### Functional Requirements
+
+FR-001: Display vocabulary cards showing Chinese character, pinyin, English translation, and example sentence.
+
+FR-002: Support multiple card types:
+- Character → Pinyin + Definition
+- Pinyin → Chinese character
+- Audio pronunciation (Web Speech API or CDN-hosted)
+
+FR-003: User can create custom decks and add/edit/delete cards (min: character + pinyin + definition, max 5,000 cards per deck).
+
+FR-004: Pre-loaded HSK Level 1 deck (150-200 characters) included in MVP.
+
+FR-010: Implement SM-2 algorithm for optimal review scheduling.
+
+FR-011: Each card stores: Easiness Factor (EF, min 1.3), Repetition count (n), Next review date (interval), Quality rating history.
+
+FR-012: Quality rating scale (0-5):
+- 0: Complete blackout
+- 1-2: Incorrect, remembered upon reveal
+- 3: Correct with difficulty
+- 4: Correct after hesitation
+- 5: Perfect recall
+
+FR-013: Review queue shows due cards first, then new cards (configurable limit).
+
+FR-020: Track consecutive days of practice (streak counter).
+
+FR-021: Streak freeze — users can miss 1 day without losing streak.
+
+FR-022: XP system: Earn XP for completing reviews, learning new cards, and hitting daily goals.
+
+FR-023: Daily goal configurable (default: 20 XP/day, ~5-10 min).
+
+FR-024: Visual progress indicators:
+- Mastery level per deck (New → Learning → Review → Mastered)
+- Total characters learned
+- Current streak
+
+FR-030: Dashboard showing: current streak, total XP, cards learned (by status), review forecast (upcoming week), time spent today.
+
+FR-031: Per-deck statistics: cards due today, cards new/learning/review/mastered, average accuracy rate.
+
+FR-040: All data stored locally via IndexedDB: user progress (streak, XP, settings), card review history, custom decks and cards.
+
+FR-041: Export functionality: JSON/CSV export of all user data.
+
+FR-042: No account required — data stays on device.
+
+### Non-Functional Requirements
+
+NFR-001: App loads in < 3 seconds on 3G.
+
+NFR-002: Card flip animation < 100ms.
+
+NFR-003: SRS calculation completes in < 50ms per review session (up to 50 cards).
+
+NFR-010: WCAG 2.1 AA compliance for core flows.
+
+NFR-011: Screen reader support for card content.
+
+NFR-012: Keyboard navigation for review flow.
+
+NFR-020: No data leaves device without explicit user action (export).
+
+NFR-021: No tracking or analytics in MVP.
+
+NFR-022: No third-party data sharing.
+
+NFR-030: Chrome, Firefox, Safari, Edge (latest 2 versions).
+
+NFR-031: Mobile: iOS Safari, Chrome Android.
+
+### Additional Requirements (Architecture)
+
+- Install Dexie.js dependency for IndexedDB access.
+- Create `lib/db/schema.ts` with Dexie.js table definitions for Deck, Card, ReviewData, User.
+- Implement Zod schemas for all entities — type-safe runtime validation.
+- Include `createdAt`, `updatedAt`, `syncStatus` fields in all schema tables (future sync prep).
+- State management via React Context + useReducer (no extra dependencies).
+- Feature-based folder structure: `components/review/`, `components/decks/`, `components/dashboard/`, `components/ui/`, `components/layout/`, `lib/db/`, `lib/srs/`, `lib/gamification/`, `hooks/`, `types/`.
+- Tailwind v4 + custom design tokens with `darkMode: 'class'` toggle.
+- CSS transitions for card flip animation (target: < 100ms).
+- Install and configure @serwist/next for PWA / service worker static asset caching.
+- Vitest + React Testing Library for unit/component tests.
+- Next.js App Router (file-based routing, already configured).
+- Custom SM-2 algorithm implementation in `lib/srs/sm2.ts`.
+- Due card scheduler logic in `lib/srs/scheduler.ts`.
+- Streak calculation logic in `lib/gamification/streak.ts`.
+- XP system logic in `lib/gamification/xp.ts`.
+- Review session state machine via `hooks/use-review-session.ts`.
+- Deck data hooks via `hooks/use-deck.ts`.
+- TypeScript strict mode enabled.
+- Tests co-located with source files (e.g., `flashcard.test.tsx` next to `flashcard.tsx`).
+- Every data-dependent component must handle loading, error, and empty states.
+- Service worker caches static assets only (no dynamic caching).
+- All pages work with zero network connectivity (offline-first).
+
+### UX Design Requirements
+
+UX-DR1: Flashcard component — front/back flip with Chinese character (32-48px), pinyin, meaning, audio button, ARIA live region.
+
+UX-DR2: Rating Bar component — Again/Hard/Good/Easy buttons, tone-colored styling.
+
+UX-DR3: Progress Bar component — session progress indicator.
+
+UX-DR4: Deck Card component — deck list item in deck library.
+
+UX-DR5: Empty State component — warm "No cards due" / "Add cards to start" encouragement, never generic.
+
+UX-DR6: Streak Badge component — fire icon + streak count, visible in header.
+
+UX-DR7: Audio Button component — pronunciation replay (Web Speech API).
+
+UX-DR8: Tone Indicator component — colored tone marks on pinyin (1st=red, 2nd=orange, 3rd=green, 4th=blue, 5th=gray).
+
+UX-DR9: Custom design tokens — Chinese character typography scale, tone colors, ink/brush aesthetic, red accent, dark mode ink-on-paper.
+
+UX-DR10: Navigation — bottom tab bar with 4 tabs (Review | Decks | Progress | Settings), Review as default landing.
+
+UX-DR11: Dark mode toggle — Tailwind `darkMode: 'class'` with Ink Black (#0D0D0D) / Paper Cream (#F5F2EB) paired theme.
+
+UX-DR12: Color system — Ink Black (#1A1A1A), Paper Cream (#F5F2EB), Vermillion Red (#E63946), Jade Green (#2A9D8F), Imperial Gold (#D4A574) + tone colors.
+
+UX-DR13: Typography system — Noto Sans SC for Chinese characters, Inter for UI text and pinyin.
+
+UX-DR14: Onboarding flow — Welcome → Choose HSK 1 deck → Quick tutorial (3 cards) → Rate first card → Set daily goal → Start daily review.
+
+UX-DR15: Review session flow — Show due count → Card front → Tap to reveal (flip) → Auto-play audio → Rate (Again/Hard/Good/Easy) → Next card → Session complete screen with stats.
+
+UX-DR16: Custom deck creation flow — Decks tab → + New Deck → Name deck → Add cards (character, auto-fill pinyin, definition) → Save → Start reviewing.
+
+UX-DR17: Responsive design — Mobile-first (320px+ single column, bottom tabs), tablet (768px+ wider cards), desktop (1024px+ centered max-width).
+
+UX-DR18: Accessibility — WCAG 2.1 AA, 4.5:1 contrast minimum, 48px minimum tap targets, keyboard navigation (Tab/Enter/1-4), visible focus rings, screen reader (VoiceOver, TalkBack).
+
+UX-DR19: Feedback patterns — XP earned toast (top-right, 2s auto-dismiss), streak milestone celebration (>7 days), gentle inline error messages (no blocking modals), jade green success indicators.
+
+UX-DR20: Card interaction — Tap to flip, swipe left = Again, swipe right = Good, undo button appears for 5s after rating.
+
+UX-DR21: PWA install prompt — Make "add to home screen" feel rewarding, not technical.
+
+### FR Coverage Map
+
+| FR | Epic | Description |
+|----|------|-------------|
+| FR-001 | Epic 1 — Core Review Loop | Display vocabulary cards |
+| FR-002 | Epic 1 — Core Review Loop | Multiple card types |
+| FR-010 | Epic 1 — Core Review Loop | SM-2 algorithm |
+| FR-011 | Epic 1 — Core Review Loop | Card SRS data storage |
+| FR-012 | Epic 1 — Core Review Loop | Quality rating scale |
+| FR-013 | Epic 1 — Core Review Loop | Review queue ordering |
+| FR-040 | Epic 1 — Core Review Loop | IndexedDB local storage |
+| FR-003 | Epic 2 — Deck & Card Management | Custom deck & card CRUD |
+| FR-004 | Epic 2 — Deck & Card Management | Pre-loaded HSK 1 deck |
+| FR-020 | Epic 3 — Streaks, XP & Dashboard | Streak counter |
+| FR-021 | Epic 3 — Streaks, XP & Dashboard | Streak freeze |
+| FR-022 | Epic 3 — Streaks, XP & Dashboard | XP system |
+| FR-023 | Epic 3 — Streaks, XP & Dashboard | Configurable daily goal |
+| FR-024 | Epic 3 — Streaks, XP & Dashboard | Visual progress indicators |
+| FR-030 | Epic 3 — Streaks, XP & Dashboard | Dashboard view |
+| FR-031 | Epic 3 — Streaks, XP & Dashboard | Per-deck statistics |
+| FR-041 | Epic 4 — Navigation, Settings & PWA | Data export |
+| FR-042 | Epic 4 — Navigation, Settings & PWA | No account required |
+
+## Epic List
+
+### Epic 1: Core Review Loop
+Users can open the app, complete onboarding, review due cards from the HSK 1 deck, flip cards, rate their recall, and complete a review session with audio.
+**FRs covered:** FR-001, FR-002, FR-010, FR-011, FR-012, FR-013, FR-040
+**UX-DRs covered:** UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR14, UX-DR15, UX-DR20
+**Architecture:** Data layer setup (Dexie.js + schema + Zod), SM-2 engine, scheduler, flashcard/rating bar/progress bar components, review session hook, onboarding flow, audio via Web Speech API
+
+### Epic 2: Deck & Card Management
+Users can browse the pre-loaded HSK 1 deck, create custom decks, and add/edit/delete cards with pinyin auto-fill.
+**FRs covered:** FR-003, FR-004
+**UX-DRs covered:** UX-DR4, UX-DR16
+**Architecture:** Deck CRUD, card CRUD, deck card component, card form, deck library page
+
+### Epic 3: Streaks, XP & Progress Dashboard
+Users see their streak, earn XP, track daily goals, and view a dashboard with per-deck stats, mastery levels, and review forecast.
+**FRs covered:** FR-020, FR-021, FR-022, FR-023, FR-024, FR-030, FR-031
+**UX-DRs covered:** UX-DR5, UX-DR6, UX-DR19
+**Architecture:** Streak engine, XP system, dashboard components, empty states, feedback toasts/celebrations
+
+### Epic 4: Navigation, Settings, PWA & Polish
+Users navigate via bottom tabs, toggle dark mode, export data, install as PWA — with full accessibility, responsive design, and design token system.
+**FRs covered:** FR-041, FR-042
+**UX-DRs covered:** UX-DR8, UX-DR9, UX-DR10, UX-DR11, UX-DR12, UX-DR13, UX-DR17, UX-DR18, UX-DR21
+**NFRs covered:** All NFRs
+**Architecture:** Bottom tab nav, dark mode toggle, settings page (export, goals), PWA install + service worker, responsive breakpoints, tone indicators, design tokens
+
+### Story 1.1: Seed HSK 1 Deck & Display First Card
+
+As a new user,
+I want to open the app and see my first Chinese vocabulary card from the pre-loaded HSK 1 deck,
+So that I can start learning immediately without any setup.
+
+**Acceptance Criteria:**
+
+**Given** the app is opened for the first time
+**When** the app loads
+**Then** Dexie.js is initialized with Deck, Card, and User tables
+**And** the HSK 1 deck (~150-200 characters) is seeded into the database
+
+**Given** the HSK 1 deck is seeded
+**When** the review page loads
+**Then** a card component displays a Chinese character
+**And** the card shows the pinyin and English definition below the character
+
+### Story 1.2: Implement SM-2 SRS Algorithm & Scheduler
+
+As a learner,
+I want the app to schedule my card reviews using spaced repetition,
+So that I review cards at optimal intervals for long-term retention.
+
+**Acceptance Criteria:**
+
+**Given** the SM-2 algorithm is implemented
+**When** a card is rated with quality 0-5
+**Then** the easiness factor, repetition count, and next review interval are calculated per the SM-2 formula
+**And** EF has a minimum of 1.3
+
+**Given** cards have review data stored
+**When** the review queue is queried
+**Then** due cards (nextReviewDate <= today) are returned first, ordered by oldest due date
+**And** new cards (never reviewed) are returned after due cards, up to a configurable limit
+
+**Given** the ReviewData table exists
+**When** a card is reviewed
+**Then** the quality rating, timestamp, and updated SRS parameters are persisted
+
+### Story 1.3: Build Interactive Review Session UI
+
+As a learner,
+I want to flip cards, rate my recall, hear pronunciation, and see my session progress,
+So that I can complete an efficient daily review in one sitting.
+
+**Acceptance Criteria:**
+
+**Given** I am in a review session
+**When** I tap a card
+**Then** the card flips within < 100ms to reveal the answer (character, pinyin, definition)
+**And** the Web Speech API auto-plays the pronunciation
+
+**Given** the answer is revealed
+**When** I tap a rating button (Again / Hard / Good / Easy)
+**Then** the card is rated and the SM-2 parameters are updated
+**And** the next due card is displayed
+
+**Given** I am reviewing cards
+**When** I swipe left on a card
+**Then** it is rated as "Again"
+**And** when I swipe right, it is rated as "Good"
+
+**Given** I have just rated a card
+**When** I tap Undo within 5 seconds
+**Then** the rating is reverted and the card returns to the queue
+
+**Given** a session is in progress
+**When** cards are reviewed
+**Then** a progress bar updates in real-time showing cards completed vs. total due
+
+**Given** all due cards are reviewed
+**When** the last card is rated
+**Then** a session complete screen shows cards reviewed, XP earned, and next review time
+
+### Story 1.4: First-Launch Onboarding Flow
+
+As a new user,
+I want a guided tutorial on first launch,
+So that I understand how to use the app and can start my first review session.
+
+**Acceptance Criteria:**
+
+**Given** the user opens the app for the first time
+**When** the app detects no existing user data
+**Then** a welcome screen is displayed with the app name and a brief value statement
+
+**Given** the welcome screen is shown
+**When** the user taps Continue
+**Then** the HSK 1 deck is auto-selected
+**And** a 3-card tutorial begins showing how to tap to flip and rate
+
+**Given** the 3-card tutorial is complete
+**When** the user sets their daily XP goal (or accepts default of 20)
+**Then** the app transitions to the daily review view with due cards ready
+
+## Epic 2: Deck & Card Management
+
+Users can browse the pre-loaded HSK 1 deck, create custom decks, and add/edit/delete cards with pinyin auto-fill.
+**FRs covered:** FR-003, FR-004
+**UX-DRs covered:** UX-DR4, UX-DR16
+
+### Story 2.1: Deck Library & Pre-loaded HSK 1 Deck View
+
+As a learner,
+I want to see all available decks and browse the HSK 1 deck contents,
+So that I understand what vocabulary is available to study.
+
+**Acceptance Criteria:**
+
+**Given** the app has the HSK 1 deck seeded
+**When** I navigate to the Decks tab
+**Then** I see a list of decks showing each deck's name, card count, and mastery progress
+**And** the HSK 1 deck is displayed as a built-in deck
+
+**Given** I tap on the HSK 1 deck
+**When** the deck detail view opens
+**Then** I see a paginated list of all cards in the deck with character, pinyin, and definition
+**And** each card shows its current mastery status (New / Learning / Review / Mastered)
+
+### Story 2.2: Custom Deck & Card CRUD
+
+As a learner,
+I want to create custom decks and add my own vocabulary cards,
+So that I can study words beyond the pre-loaded HSK 1 deck.
+
+**Acceptance Criteria:**
+
+**Given** I am on the Decks tab
+**When** I tap "+ New Deck"
+**Then** I can enter a deck name and optional description
+**And** the deck is created and appears in the deck list
+
+**Given** I open a custom deck
+**When** I tap "Add Card"
+**Then** I see a form with fields for character, pinyin, definition, and optional example sentence
+**And** pinyin is auto-filled from the character when possible
+**And** the card is saved with validation (character and definition required)
+
+**Given** I am viewing a card in a custom deck
+**When** I tap Edit or Delete
+**Then** I can modify the card's fields or remove it from the deck
+
+**Given** a custom deck is empty
+**When** I view it
+**Then** an empty state encourages me to add the first card with a prominent "+" button
+
+## Epic 3: Streaks, XP & Progress Dashboard
+
+Users see their streak, earn XP, track daily goals, and view a dashboard with per-deck stats, mastery levels, and review forecast.
+**FRs covered:** FR-020, FR-021, FR-022, FR-023, FR-024, FR-030, FR-031
+**UX-DRs covered:** UX-DR5, UX-DR6, UX-DR19
+
+### Story 3.1: Streak Tracking & XP System
+
+As a learner,
+I want to earn XP and maintain a daily streak,
+So that I stay motivated to practice consistently.
+
+**Acceptance Criteria:**
+
+**Given** I complete a review session
+**When** the session ends
+**Then** XP is calculated based on cards reviewed and added to my total
+**And** the streak counter increments by 1 day
+
+**Given** I miss a day of practice
+**When** I return the next day
+**Then** the streak counter does not reset if I have a streak freeze available
+**And** the streak freeze is consumed
+
+**Given** I am a new user
+**When** I complete onboarding
+**Then** the daily goal is set to the configured default (20 XP)
+**And** I can change it later in settings
+
+**Given** I have a daily goal
+**When** I earn enough XP to meet the goal
+**Then** a visual indicator shows the goal is met for the day
+
+### Story 3.2: Progress Dashboard & Per-Deck Statistics
+
+As a learner,
+I want to see my overall progress and per-deck statistics,
+So that I can track my learning velocity and identify areas needing more practice.
+
+**Acceptance Criteria:**
+
+**Given** I have review history
+**When** I navigate to the Progress tab
+**Then** the dashboard shows: current streak, total XP, cards learned by status (New/Learning/Review/Mastered)
+**And** a review forecast chart shows estimated cards due for the upcoming week
+
+**Given** I select a specific deck
+**When** viewing deck statistics
+**Then** I see: cards due today, breakdown by status, and average accuracy rate
+
+**Given** cards have been rated over multiple sessions
+**When** viewing the dashboard
+**Then** mastery levels are displayed per deck (percentage in Mastered status)
+
+### Story 3.3: Streak Badge, Empty States & Feedback Patterns
+
+As a learner,
+I want to see my streak prominently and receive encouraging feedback,
+So that I feel rewarded for my progress and never see a dead end.
+
+**Acceptance Criteria:**
+
+**Given** I have an active streak
+**When** viewing any page
+**Then** a streak badge in the header shows a fire icon and current streak count
+
+**Given** all cards are reviewed for the day
+**When** I open the review page
+**Then** a warm "No cards due — enjoy your day!" empty state is displayed
+**And** a "Come back tomorrow" message with next review time
+
+**Given** a deck has no cards
+**When** I open it
+**Then** an encouraging empty state with "+" button to add the first card
+
+**Given** I earn XP during a session
+**When** XP is awarded
+**Then** a subtle toast appears (top-right, 2s auto-dismiss) showing amount earned
+
+**Given** I reach a 7-day streak milestone
+**When** the streak updates
+**Then** a full-screen celebration animation is shown
+
+## Epic 4: Navigation, Settings, PWA & Polish
+
+Users navigate via bottom tabs, toggle dark mode, export data, install as PWA — with full accessibility, responsive design, and design token system.
+**FRs covered:** FR-041, FR-042
+**UX-DRs covered:** UX-DR8, UX-DR9, UX-DR10, UX-DR11, UX-DR12, UX-DR13, UX-DR17, UX-DR18, UX-DR21
+**NFRs covered:** All NFRs
+
+### Story 4.1: Bottom Tab Navigation & Dark Mode Toggle
+
+As a learner,
+I want to navigate between Review, Decks, Progress, and Settings via a bottom tab bar and toggle between light and dark themes,
+So that I can quickly access any part of the app and study comfortably in any lighting.
+
+**Acceptance Criteria:**
+
+**Given** the app is loaded
+**When** I view any page
+**Then** a bottom tab bar shows four tabs: Review (default), Decks, Progress, Settings
+**And** the active tab is visually highlighted with the red accent color
+
+**Given** I tap a tab
+**When** the corresponding page loads
+**Then** the page content matches the selected tab
+**And** the app does not reload (client-side navigation)
+
+**Given** a theme toggle is available in the header or settings
+**When** I toggle it
+**Then** the app switches between Paper Cream light mode (#F5F2EB bg) and Ink Black dark mode (#0D0D0D bg)
+**And** the preference is persisted via IndexedDB
+
+### Story 4.2: Settings Page with Data Export
+
+As a learner,
+I want to configure my daily goal, view my data, and export it,
+So that I have control over my learning preferences and can back up my progress.
+
+**Acceptance Criteria:**
+
+**Given** I tap the Settings tab
+**When** the settings page opens
+**Then** I see options: daily XP goal (with +/- controls), theme toggle, and export section
+
+**Given** I tap Export
+**When** I choose JSON or CSV format
+**Then** all user data (decks, cards, review history, settings) is exported as a downloadable file
+**And** no data leaves the device without this explicit user action
+
+**Given** no account system exists
+**When** viewing settings
+**Then** there is no login/signup option
+**And** a note explains data stays on device
+
+### Story 4.3: PWA Install Prompt & Service Worker
+
+As a learner,
+I want to install the app on my home screen and use it offline,
+So that I can study anywhere without internet and access it like a native app.
+
+**Acceptance Criteria:**
+
+**Given** the app is loaded in a supported browser
+**When** the user has completed their first review session
+**Then** a PWA install prompt is shown (not on first visit — after value is demonstrated)
+
+**Given** the user accepts the install prompt
+**When** the app is installed
+**Then** it opens as a standalone window with no browser chrome
+**And** the PWA manifest specifies the app name, icons, and theme colors
+
+**Given** the app is installed and offline
+**When** the user opens it
+**Then** static assets (HTML, CSS, JS) load from the service worker cache
+**And** the review flow works fully with no network (cards load from IndexedDB)
+
+### Story 4.4: Design Token System, Tone Indicators, Responsive Design & Accessibility Compliance
+
+As a learner,
+I want the app to look polished, use Chinese-authentic colors and typography, and work well on any device with full accessibility support,
+So that my study experience is visually pleasing, legible, and usable everywhere.
+
+**Acceptance Criteria:**
+
+**Given** design tokens are configured
+**When** styles are applied
+**Then** the Tailwind config is extended with: Ink Black, Paper Cream, Vermillion Red, Jade Green, Imperial Gold
+**And** tone colors are defined for pinyin (1st red, 2nd orange, 3rd green, 4th blue, 5th gray)
+**And** typography uses Noto Sans SC for Chinese characters and Inter for UI/pinyin
+
+**Given** a card shows pinyin with tone marks
+**When** a tone indicator component renders
+**Then** the tone number is displayed in the corresponding tone color
+
+**Given** the app is viewed on different screen sizes
+**When** on mobile (320px+)
+**Then** content is single-column with bottom tab navigation
+**When** on tablet (768px+)
+**Then** cards are wider and dashboard shows side-by-side stats
+**When** on desktop (1024px+)
+**Then** content is centered with max-width and more whitespace
+
+**Given** accessibility requirements
+**When** the app renders
+**Then** all text meets 4.5:1 minimum contrast ratio
+**And** all interactive elements have 48px minimum tap targets
+**And** card content is exposed via ARIA live regions for screen readers
+**And** the review flow is fully navigable via keyboard (Tab, Enter, 1-4 for ratings)
+**And** visible focus rings appear on all interactive elements
+
+**Given** target browser requirements
+**When** the app loads
+**Then** it functions correctly on Chrome, Firefox, Safari, Edge (latest 2 versions)
+**And** on iOS Safari and Chrome Android

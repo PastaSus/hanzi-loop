@@ -1,0 +1,68 @@
+# generated: 2026-05-21T00:00:00Z
+# last_updated: 2026-05-21T00:00:00Z
+# project: hanzi-loop
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog -> in-progress: Automatically when first story is created
+#   - in-progress -> done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done'
+# - Dev moves story to 'review', then runs code-review
+
+generated: 2026-05-21T00:00:00Z
+last_updated: 2026-05-21T00:00:00Z
+project: hanzi-loop
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+  epic-1: backlog
+  1-1-seed-hsk-1-deck-display-first-card: backlog
+  1-2-implement-sm-2-srs-algorithm-scheduler: backlog
+  1-3-build-interactive-review-session-ui: backlog
+  1-4-first-launch-onboarding-flow: backlog
+  epic-1-retrospective: optional
+
+  epic-2: backlog
+  2-1-deck-library-pre-loaded-hsk-1-deck-view: backlog
+  2-2-custom-deck-card-crud: backlog
+  epic-2-retrospective: optional
+
+  epic-3: backlog
+  3-1-streak-tracking-xp-system: backlog
+  3-2-progress-dashboard-per-deck-statistics: backlog
+  3-3-streak-badge-empty-states-feedback-patterns: backlog
+  epic-3-retrospective: optional
+
+  epic-4: backlog
+  4-1-bottom-tab-navigation-dark-mode-toggle: backlog
+  4-2-settings-page-data-export: backlog
+  4-3-pwa-install-prompt-service-worker: backlog
+  4-4-design-token-system-tone-indicators-responsive-accessibility: backlog
+  epic-4-retrospective: optional

@@ -1,0 +1,535 @@
+---
+stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+inputDocuments:
+  - brief.md
+  - prd.md
+---
+
+# UX Design Specification HanziLoop
+
+**Author:** User
+**Date:** 2026-05-20
+
+---
+
+## 2. Project Understanding
+
+### Project Vision
+
+A free, open-source Chinese micro-learning app that helps users build real Mandarin fluency through bite-sized, gamified practice — with all data stored locally on the user's device.
+
+**Core Identity:**
+- Free: No ads, no paywall for core features
+- Open: Source code public (MIT/Apache 2.0)
+- Local-first: Data stays on device, no account required
+- Gamified: Streaks, XP, Chinese-specific mechanics
+
+### Target Users
+
+- **Primary**: Adult self-learners (18-45) who want conversational Mandarin, have limited time, have tried and quit other apps
+- **Secondary**: Heritage learners, HSK students, travelers/business visitors
+- **User Context**: Commute sessions (5-10 min), mobile-first, time-poor
+
+### Key Design Challenges
+
+1. **Simplicity vs. Depth** — Users want quick 5-minute sessions, but SRS needs to feel comprehensive
+2. **Onboarding without friction** — No account required means no barrier to entry, but how do we guide them?
+3. **Offline-first UX** — How to make the "no network" state feel normal, not broken?
+4. **Gamification that feels authentic** — Not shallow badges, but meaningful Chinese-specific mechanics
+
+### Design Opportunities
+
+1. **Stroke order visualization** — Could be a signature visual element
+2. **Tone drills as audio feedback** — Make tones feel musical, not clinical
+3. **PWA install moment** — Make "add to home screen" feel rewarding, not technical
+
+---
+
+## 3. Core User Experience
+
+### Defining Experience
+
+**Core Action:** The daily SRS review session
+- Users open app → see due cards → rate recall → complete session
+- Average 5-10 minutes per session
+- Primary value: efficient, rewarding vocabulary reinforcement
+
+**Why this matters:** Everything else (decks, stats, settings) is secondary. The review flow IS the product.
+
+### Platform Strategy
+
+- **PWA (Progressive Web App)** — Mobile-first, browser-based
+- **Touch interaction** — Large tap targets, swipe gestures
+- **Offline-first** — All data stored locally, no network dependency
+- **No installation friction** — Works immediately in browser
+
+### Effortless Interactions
+
+- Card flip: Instant tap, no animation delay
+- Rating: One-tap buttons (Again / Hard / Good / Easy)
+- Audio: Auto-play on reveal, one-tap replay
+- Session: Clear progress indicator, "I'm done" always accessible
+- Streak: Always visible in header, celebratory on milestone
+
+### Critical Success Moments
+
+1. **First review** — Interaction learned in < 3 seconds
+2. **Daily goal hit** — Streak advances, XP earned, feels accomplished
+3. **Progress understanding** — Dashboard shows mastery progression
+4. **PWA install** — "Add to home screen" feels like unlocking full app
+
+### Experience Principles
+
+1. **Speed first** — Every interaction ≤ 2 taps
+2. **Offline default** — No loading states, no retry buttons
+3. **Progress visible** — Every action shows measurable advancement
+4. **Chinese-authentic** — Design reflects Chinese aesthetics, not western templates
+
+---
+
+## 4. Desired Emotional Response
+
+### Primary Emotional Goals
+
+- **Accomplished** — "I did something meaningful in just 5 minutes"
+- **In control** — "My data is mine, my progress is mine"
+- **Confident** — "I'm actually learning, not just playing a game"
+- **Trust** — No hidden costs, no manipulation, local data
+
+### Emotional Journey Mapping
+
+| Moment | Desired Emotion |
+|--------|-----------------|
+| First open | Curiosity, no friction |
+| First card | "Oh, this is simple" |
+| Completing daily goal | Accomplishment, streak pride |
+| Seeing progress | Confidence, motivation |
+| Returning tomorrow | Habit, streak protection |
+
+### Micro-Emotions
+
+- **Confidence** over confusion (simple, clear UI)
+- **Accomplishment** over frustration (quick wins)
+- **Trust** over skepticism (no hidden tricks, local data)
+- **Calm** over anxiety (no urgency tactics, optional)
+
+### Design Implications
+
+| Emotion | UX Approach |
+|---------|-------------|
+| Accomplishment | XP animations, streak celebration, mastery progress |
+| Trust | No login required, export data visible, no hidden tricks |
+| Calm | No urgency tactics, "done when done" philosophy |
+| Progress | Visual mastery levels, cards learned counter |
+
+### Emotional Design Principles
+
+1. **Progress over pressure** — Gamification motivates, doesn't manipulate
+2. **Respect over extraction** — No dark patterns, no data harvesting
+3. **Simplicity over complexity** — Every interaction feels effortless
+4. **Authenticity over imitation** — Chinese aesthetics, not western copy
+
+---
+
+## 5. UX Pattern Analysis & Inspiration
+
+### Inspiring Products Analysis
+
+**Anki** — SRS UX Gold Standard
+- One-tap review: Card → Rate → Next in 2 seconds
+- Minimal UI: The card IS the interface
+- Statistics dashboard is comprehensive but not overwhelming
+- Undo button saves mistakes
+
+**Notion** — Clean, Flexible
+- "/" command for everything (discoverable power)
+- Cmd+K search omnipresent
+- Dark mode is first-class
+- No learning curve for basic use
+
+**Things 3** — Premium Calm Design
+- Subtle animations feel premium, not flashy
+- "Today" view shows only what matters
+- Typography is exquisite
+- Empty states are warm, not empty
+
+### Transferable Patterns
+
+| Pattern | Source | HanziLoop Application |
+|---------|--------|---------------------|
+| One-tap review | Anki | Card → Rate → Next in 2 seconds |
+| "/" command | Notion | Card creation command palette |
+| Cmd+K search | Notion | Quick deck/card search |
+| Premium typography | Things | Chinese character elegance |
+| Warm empty states | Things | "No cards due" feels encouraging |
+| Dark mode first-class | Notion | Day/night theme from start |
+
+### Anti-Patterns to Avoid
+
+- **Duolingo's urgency tactics** — "Your streak will break!" notifications
+- **HelloChinese's closed ecosystem** — Limited community content, proprietary format
+- **Anki's ugly default UI** — We're not aiming for "functional only"
+
+### Design Inspiration Strategy
+
+**Adopt:** Anki's review efficiency, Notion's search, Things' typography
+**Adapt:** Notion's "/" commands for our card creation
+**Avoid:** Duolingo's dark patterns, closed ecosystems
+
+---
+
+## 6. Design System Foundation
+
+### Design System Choice
+
+**Tailwind CSS with custom design tokens** — Themeable foundation, already configured
+
+### Rationale for Selection
+
+- Already using Tailwind in the project — no new dependencies
+- Chinese-authentic design needs custom work anyway
+- Pre-built components would feel generic for this brand
+- Full control over visual identity
+
+### Implementation Approach
+
+- Extend Tailwind config with custom tokens
+- Build reusable card components
+- Create Chinese-specific components (stroke order, tone indicators)
+
+### Customization Strategy
+
+**Design tokens to define:**
+- Chinese character typography scale
+- Tone colors (1st=red, 2nd=orange, etc.)
+- Ink/brush aesthetic tokens
+- Red accent for Chinese aesthetic
+- Dark mode: ink-on-paper feel
+
+---
+
+## 7. Defining Core Experience
+
+### Defining Experience
+
+**"Complete my daily review in 5 minutes"**
+
+The defining experience is the SRS review session — users do this 90% of the time. It's a complete, satisfying loop that fits any commute or coffee break.
+
+**Why this defines the product:**
+- Users describe it to friends: "I do my Chinese cards every morning"
+- Measurable: "15 cards done, 5 minutes, streak maintained"
+- Achievable: Fits into any break
+
+### User Mental Model
+
+- "I'm practicing, not learning" — incremental, not revolutionary
+- "I should do this daily" — habit, not event
+- "I want to see progress" — visible advancement matters
+- "Quick in, quick out" — no commitment required
+
+### Success Criteria
+
+| Criteria | Target |
+|----------|--------|
+| Time per session | 5-10 minutes |
+| Cards per session | 15-25 cards |
+| Interaction speed | < 3 seconds per card |
+| Feeling after | "I did something" |
+| Streak intact | Yes |
+
+### Novel UX Patterns
+
+**Established pattern:** SRS/flashcards are well-known (Anki, SuperMemo)
+**Our twist:** Speed-optimized, Chinese-authentic visuals, real-time progress
+
+### Experience Mechanics
+
+**1. Initiation:**
+- Open app → immediate due cards shown
+- No loading, no deck selection needed
+
+**2. Interaction:**
+- Tap card → reveals answer + audio auto-plays
+- Tap rating (Again/Hard/Good/Easy) → next card
+- Progress bar updates in real-time
+
+**3. Feedback:**
+- Card flip animation (< 100ms)
+- Subtle XP earned popup
+- Streak counter visible in header
+
+**4. Completion:**
+- "All done!" encouraging screen
+- Shows: cards reviewed, XP earned, next review time
+- "Come back tomorrow" — no pressure
+
+---
+
+## 8. Visual Design Foundation
+
+### Color System
+
+**Primary Palette (Modern Chinese-Inspired):**
+
+| Color | Hex | Meaning | Use |
+|-------|-----|---------|-----|
+| **Ink Black** | `#1A1A1A` | Traditional ink, premium | Primary text, headers |
+| **Paper Cream** | `#F5F2EB` | Rice paper, warm | Background (light mode) |
+| **Vermillion Red** | `#E63946` | Auspicious, not aggressive | CTAs, accents, streaks |
+| **Jade Green** | `#2A9D8F` | Harmony, growth | Success states, progress |
+| **Imperial Gold** | `#D4A574` | Prestige, warm accent | Highlights, badges |
+
+**Tone Colors (for Mandarin tones):**
+| Tone | Color | Hex |
+|------|-------|-----|
+| 1st | Red | `#E76F51` |
+| 2nd | Orange | `#F4A261` |
+| 3rd | Green | `#2A9D8F` |
+| 4th | Blue | `#457B9D` |
+| 5th | Gray | `#8D99AE` |
+
+**Dark Mode:** Ink black background (`#0D0D0D`) with paper cream text — like reading calligraphy on dark paper.
+
+### Typography System
+
+| Element | Font | Size | Weight |
+|---------|------|------|--------|
+| Chinese characters | Noto Sans SC / System | 32-48px | 500-700 |
+| Pinyin | Inter / System | 18-20px | 400 |
+| English/UI | Inter | 14-16px | 400-600 |
+| Headings | Inter | 20-28px | 700 |
+
+**Rationale:** Clean sans-serif for UI, Chinese characters need larger size for readability.
+
+### Spacing & Layout
+
+- **Base unit:** 8px (Tailwind default)
+- **Layout:** Card-centric, ample whitespace around flashcards
+- **Density:** "Airy and spacious" — letting Chinese characters breathe
+- **Grid:** Single column mobile-first, card-based components
+
+### Accessibility
+
+- WCAG 2.1 AA compliant
+- Minimum contrast 4.5:1 for text
+- Large tap targets (48px minimum)
+- Screen reader support for card content
+
+---
+
+## 9. Design Direction Decision
+
+### Directions Explored
+
+5 visual approaches were generated as an HTML showcase at `_bmad-output/planning-artifacts/ux-design-directions.html`:
+
+1. **Ink &bull; Minimal** — Dark black, premium, focused
+2. **Paper &bull; Warmth** — Cream, warm, notebook feel
+3. **Accent &bull; Red** — Bold red gradient, energetic
+4. **Jade &bull; Calm** — Green tints, natural
+5. **Midnight &bull; Premium** — Cool indigo, elegant
+
+### Chosen Direction
+
+**Paper &bull; Warmth (light mode) + Ink &bull; Minimal (dark mode)** as a paired theme.
+
+### Rationale
+
+- Paper matches emotional goals: warm, approachable, calm, not manipulative
+- Ink as dark mode: premium, calligraphy-on-paper aesthetic
+- Distinct from Duolingo (bright/gamified) and Anki (sterile/gray)
+- Most "Chinese-authentic" — calligraphy metaphor resonates
+- Easy to implement: flip background/text colors
+
+### Implementation Approach
+
+- Light mode: Paper Cream `#F5F2EB` background, Ink Black `#1A1A1A` text
+- Dark mode: Ink Black `#0D0D0D` background, Paper Cream `#F5F2EB` text
+- Accents: Red for streaks/CTAs, Jade for success, Gold for badges
+- Tailwind `darkMode: 'class'` for manual toggle or `prefers-color-scheme`
+
+---
+
+## 10. User Journey Flows
+
+### Daily Review Session
+
+The core loop — 90% of user time.
+
+```mermaid
+flowchart TD
+    A[Open App] --> B{Due cards?}
+    B -->|Yes| C[Show due count]
+    B -->|No| D[Show "All caught up!"]
+    D --> E[Come back later]
+    C --> F[Show first card front]
+    F --> G[Tap to reveal]
+    G --> H[Show answer + audio]
+    H --> I[Rate recall]
+    I --> J[Again | Hard | Good | Easy]
+    J --> K{More due?}
+    K -->|Yes| F
+    K -->|No| L[Session complete]
+    L --> M[XP earned + streak update]
+    M --> N[View progress or close]
+```
+
+### First Launch (Onboarding)
+
+No account required — get to first review ASAP.
+
+```mermaid
+flowchart TD
+    A[First open] --> B[Welcome screen]
+    B --> C[Choose HSK 1 deck]
+    C --> D[Quick tutorial: 3 cards]
+    D --> E[Rate first card]
+    E --> F[Set daily goal]
+    F --> G[Start daily review]
+```
+
+### Creating a Custom Deck
+
+For users adding their own vocabulary.
+
+```mermaid
+flowchart TD
+    A[Decks tab] --> B[+ New Deck]
+    B --> C[Name deck]
+    C --> D[Add card: character]
+    D --> E[Auto-fill pinyin]
+    E --> F[Enter definition]
+    F --> G{More cards?}
+    G -->|Yes| D
+    G -->|No| H[Save deck]
+    H --> I[Start reviewing]
+```
+
+### Journey Patterns
+
+- **Review flow**: Open → Do → Rate → Repeat → Done. Every journey is a simple loop.
+- **Onboarding**: Progressive disclosure — no walls of text, learn by doing.
+- **Error handling**: Undo button, always accessible.
+
+### Flow Optimization Principles
+
+1. **First value in 3 taps** — Every journey delivers success quickly
+2. **No dead ends** — Every screen has a clear next action
+3. **Visible progress** — Users always know where they are
+4. **Recover gracefully** — Undo, back, and retry always available
+
+---
+
+## 11. Component Strategy
+
+### Design System Components
+
+**Foundation (Tailwind + utility classes):** Buttons, typography, spacing, colors — handled by Tailwind + custom config.
+
+### Custom Components
+
+| Component | Purpose | Phase |
+|-----------|---------|-------|
+| **Flashcard** | Displays character, pinyin, meaning, audio | 1 |
+| **Rating Bar** | Again/Hard/Good/Easy buttons | 1 |
+| **Progress Bar** | Session progress indicator | 1 |
+| **Deck Card** | Deck list item in library | 1 |
+| **Empty State** | "No cards due" encouragement | 2 |
+| **Streak Badge** | Fire + streak count in header | 2 |
+| **Audio Button** | Pronunciation replay | 2 |
+| **Tone Indicator** | Colored tone mark on pinyin | 3 |
+
+### Component Spec — Flashcard
+
+| Property | Detail |
+|----------|--------|
+| States | Front, Back (flipped) |
+| Animation | Flip < 100ms |
+| Content | Character (32-48px), pinyin, meaning, audio |
+| Accessibility | ARIA live region for card content |
+
+### Implementation Roadmap
+
+- **Phase 1** (MVP): Flashcard, Rating Bar, Progress Bar, Deck Card
+- **Phase 2**: Empty States, Streak Badge, Audio Button
+- **Phase 3**: Tone Indicator, animations, polish
+
+---
+
+## 12. UX Consistency Patterns
+
+### Button Hierarchy
+
+| Level | Style | Example |
+|-------|-------|---------|
+| Primary | Red filled | Start review, Confirm |
+| Secondary | Gold outlined | Edit deck, Settings |
+| Rating | Tone-colored | Again/Hard/Good/Easy |
+
+### Feedback Patterns
+
+- **XP earned**: Subtle toast, top-right, 2s auto-dismiss
+- **Streak milestone**: Full screen celebrate when > 7 days
+- **Error**: Gentle inline message, never a blocking modal
+- **Success**: Jade green, subtle checkmark
+
+### Navigation
+
+- Bottom tab bar: **Review | Decks | Progress | Settings**
+- Review is default landing tab
+- No back button on Review — always actionable
+
+### Empty States
+
+- "No cards due — enjoy your day!" warm message
+- "Add cards to start" with + button
+- Never a generic "nothing here"
+
+### Card Interaction
+
+- Tap to flip, swipe left = Again, swipe right = Good
+- Undo button appears for 5s after rating
+
+---
+
+## 13. Responsive Design & Accessibility
+
+### Responsive Strategy
+
+- **Mobile-first** (320px+) — 90% of usage, single column, bottom tabs
+- **Tablet** (768px+) — wider cards, side-by-side stats
+- **Desktop** (1024px+) — centered max-width, more whitespace
+
+### Breakpoint Strategy
+
+Tailwind defaults: 640px / 768px / 1024px
+
+### Accessibility (WCAG 2.1 AA)
+
+- Contrast: 4.5:1 minimum for readable Chinese characters
+- Tap targets: 48px minimum for rating buttons
+- Screen reader: ARIA live region for card content
+- Keyboard: Tab through cards, Enter to flip, 1-4 for rating
+- Focus indicators: Visible ring on all interactive elements
+
+### Testing Strategy
+
+- Real device testing: iOS Safari + Chrome Android
+- Screen readers: VoiceOver (iOS), TalkBack (Android)
+- Keyboard-only navigation test
+- Color blindness simulation for tone indicators
+
+### Implementation Guidelines
+
+- Use relative units (rem, %)
+- Mobile-first media queries
+- Semantic HTML structure
+- ARIA labels and keyboard handlers
+- High contrast mode support
+
+---
+
+## Next Step
+
+**[C]** Continue to design directions
