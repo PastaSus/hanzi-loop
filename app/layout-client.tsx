@@ -55,13 +55,12 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     let mounted = true
     db.user.toArray()
       .then((users) => {
-        if (!mounted || users.length === 0) {
-          if (mounted) setThemeLoaded(true)
-          return
+        if (!mounted) return
+        if (users.length > 0) {
+          const t = users[0].settings?.theme || 'light'
+          setTheme(t)
+          document.documentElement.classList.toggle('dark', t === 'dark')
         }
-        const t = users[0].settings?.theme || 'light'
-        setTheme(t)
-        document.documentElement.classList.toggle('dark', t === 'dark')
         setThemeLoaded(true)
       })
       .catch(() => {
@@ -75,13 +74,16 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     document.documentElement.classList.toggle('dark', newTheme === 'dark')
     try {
       const users = await db.user.toArray()
-      if (users.length === 0) return
+      if (users.length === 0) {
+        console.warn('Theme toggle: no user record found, preference not persisted')
+        return
+      }
       await db.user.update(users[0].id, {
         settings: { ...users[0].settings, theme: newTheme },
         updatedAt: new Date().toISOString(),
       })
-    } catch {
-      // persistence failed — visual toggle already applied
+    } catch (err) {
+      console.warn('Theme toggle: failed to persist preference', err)
     }
   }, [])
 

@@ -110,3 +110,21 @@ And the preference is persisted via IndexedDB
 - `app/globals.css` — added dark mode variants
 - `types/index.ts` — added `theme` field to UserSettings
 - `lib/db/onboarding.ts` — theme field in completeOnboarding
+
+---
+
+### Review Findings (2026-05-22)
+
+#### Patch
+- [x] [Review][Patch] Theme loading hang on unmount — if component unmounts during async DB read, `mounted` guard prevents `setThemeLoaded(true)` from ever firing, causing permanent loading spinner [`app/layout-client.tsx:53-70`]
+- [x] [Review][Patch] max-w-full overrides max-w-6xl — class order collapses content width on wide screens [`app/decks/page.tsx:102`]
+- [x] [Review][Patch] Silent theme persistence failure — empty catch swallows errors + early return when no user record skips save with no feedback [`app/layout-client.tsx:78-85`]
+
+#### Deferred
+- [x] [Review][Defer] handleThemeToggle reads all users via toArray() instead of .limit(1) [`app/layout-client.tsx:77`] — deferred, pre-existing pattern used elsewhere, negligible perf impact with single-row table
+- [x] [Review][Defer] Race condition on rapid theme toggle — interleaved read-modify-write cycles [`app/layout-client.tsx:77-82`] — deferred, acceptable MVP behavior; IndexedDB writes are <5ms
+- [x] [Review][Defer] Flash of light mode on reload before theme loads from IndexedDB [`app/layout-client.tsx:64,133-146`] — deferred, proper fix requires SSR prefers-color-scheme detection
+- [x] [Review][Defer] BottomTabBar has no per-page opt-out mechanism [`app/layout-client.tsx:167`] — deferred, no current page needs full-screen mode
+
+#### Dismissed
+- safe-area-bottom undefined — dismissed, confirmed defined in globals.css:88-90

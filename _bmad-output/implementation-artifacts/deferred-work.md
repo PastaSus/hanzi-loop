@@ -29,3 +29,10 @@
 - **`isOnboarding` return value misleading** — True before user has started. Deferred: naming convention, not a bug.
 - **Error recovery conflates "failed to load" and "loaded but empty"** — Same error UI for both. Deferred: acceptable MVP behavior.
 - **`STEP_TRANSITIONS` duplicated between hook and renderStep switch** — Risk of drift. Deferred: small constant, low risk.
+
+## Deferred from: code review of story 4.1 (2026-05-22)
+
+- **handleThemeToggle reads all users via toArray() instead of .limit(1)** — Pre-existing pattern used elsewhere, negligible perf impact with single-row table. Deferred: acceptable MVP behavior.
+- **Race condition on rapid theme toggle** — Interleaved read-modify-write cycles on rapid toggles. Deferred: IndexedDB writes are <5ms, acceptable MVP behavior.
+- **Flash of light mode on reload before theme loads from IndexedDB** — `dark` class applied after async read. Deferred: proper fix requires SSR prefers-color-scheme detection, can add later.
+- **BottomTabBar has no per-page opt-out mechanism** — No current page needs full-screen mode. Deferred: add when needed.

@@ -99,7 +99,7 @@ export default function DecksPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-8 w-full max-w-full">
+      <main className="max-w-6xl mx-auto px-4 py-6 space-y-8 w-full">
         {decks.length === 0 ? (
           <EmptyState
             title="No decks yet"
