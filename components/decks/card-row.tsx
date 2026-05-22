@@ -1,6 +1,7 @@
 'use client'
 
 import type { Card } from '@/types'
+import { ToneIndicator } from '@/components/ui/tone-indicator'
 
 interface CardRowProps {
   card: Card
@@ -28,7 +29,9 @@ export function CardRow({ card, masteryStatus, onEdit, onDelete, showActions = f
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm text-slate-500 font-medium truncate">{card.pinyin}</div>
+            <div className="text-sm text-slate-500 font-medium truncate">
+              <ToneIndicator pinyin={card.pinyin} />
+            </div>
             <div className="text-sm text-slate-700 truncate">{card.definition}</div>
           </div>
         </div>
