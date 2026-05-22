@@ -1,6 +1,7 @@
 'use client'
 
 import type { Card } from '@/types'
+import { ToneIndicator } from '@/components/ui/tone-indicator'
 
 interface CardRowProps {
   card: Card
@@ -19,21 +20,23 @@ const STATUS_COLORS: Record<string, string> = {
 
 export function CardRow({ card, masteryStatus, onEdit, onDelete, showActions = false }: CardRowProps) {
   return (
-    <div className="w-full rounded-xl p-4 bg-white border border-slate-100 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4 min-w-0 flex-1">
-          <div className="shrink-0 w-12 h-12 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center">
-            <span className="font-['Noto_Sans_SC'] text-xl font-bold text-slate-900">
+    <div className="w-full max-w-full rounded-xl p-4 bg-white border border-slate-100 shadow-sm">
+      <div className="flex items-center justify-between gap-2 max-w-full">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="shrink-0 size-11 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden">
+            <span className="font-['Noto_Sans_SC'] text-base font-bold text-slate-900 truncate">
               {card.character}
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm text-slate-500 font-medium">{card.pinyin}</div>
+            <div className="text-sm text-slate-500 font-medium truncate">
+              <ToneIndicator pinyin={card.pinyin} />
+            </div>
             <div className="text-sm text-slate-700 truncate">{card.definition}</div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2 ml-3">
+        <div className="flex items-center gap-1.5 shrink-0">
           <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[masteryStatus] || STATUS_COLORS.New}`}>
             {masteryStatus}
           </span>

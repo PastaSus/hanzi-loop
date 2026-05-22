@@ -46,6 +46,7 @@ export async function completeOnboarding(dailyGoal: number): Promise<void> {
     const existingSettings = user.settings as Partial<UserSettings>
     const nowDate = now.split('T')[0]
     const updatedUser = {
+      ...user,
       totalXp: 0,
       currentStreak: 0,
       longestStreak: 0,
@@ -53,7 +54,6 @@ export async function completeOnboarding(dailyGoal: number): Promise<void> {
       streakFreezes: 0,
       todayXp: 0,
       todayDate: nowDate,
-      ...user,
       settings: {
         dailyGoal: safeGoal,
         theme: existingSettings.theme ?? 'light',

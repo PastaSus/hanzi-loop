@@ -1,5 +1,5 @@
-# generated: 2026-05-21T13:36:00Z
-# last_updated: 2026-05-22T00:00:00Z
+# generated: 2026-05-22T12:00:00Z
+# last_updated: 2026-05-22T12:00:00Z
 # project: hanzi-loop
 # project_key: NOKEY
 # tracking_system: file-system
@@ -34,8 +34,8 @@
 # - Developer typically creates next story after previous one is 'done'
 # - Dev moves story to 'review', then runs code-review
 
-generated: 2026-05-21T13:36:00Z
-last_updated: 2026-05-21T20:05:00Z
+generated: 2026-05-22T12:00:00Z
+last_updated: 2026-05-22T12:00:00Z
 project: hanzi-loop
 project_key: NOKEY
 tracking_system: file-system
@@ -54,17 +54,17 @@ development_status:
   2-2-custom-deck-card-crud: done
   epic-2-retrospective: optional
 
-  epic-3: in-progress
-  3-1-streak-tracking-xp-system: ready-for-dev
-  3-2-progress-dashboard-per-deck-statistics: backlog
-  3-3-streak-badge-empty-states-feedback-patterns: backlog
+  epic-3: done
+  3-1-streak-tracking-xp-system: done
+  3-2-progress-dashboard-per-deck-statistics: done
+  3-3-streak-badge-empty-states-feedback-patterns: done
   epic-3-retrospective: optional
 
-  epic-4: backlog
-  4-1-bottom-tab-navigation-dark-mode-toggle: backlog
-  4-2-settings-page-data-export: backlog
-  4-3-pwa-install-prompt-service-worker: backlog
-  4-4-design-token-system-tone-indicators-responsive-accessibility: backlog
+  epic-4: done
+  4-1-bottom-tab-navigation-dark-mode-toggle: done
+  4-2-settings-page-data-export: done
+  4-3-pwa-install-prompt-service-worker: done
+  4-4-design-token-system-tone-indicators-responsive-accessibility: done
   epic-4-retrospective: optional
 
   epic-5: backlog

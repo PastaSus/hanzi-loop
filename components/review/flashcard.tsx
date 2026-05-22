@@ -1,6 +1,7 @@
 'use client'
 
 import type { Card } from '@/types'
+import { ToneIndicator } from '@/components/ui/tone-indicator'
 
 interface FlashcardProps {
   card: Card
@@ -119,7 +120,7 @@ export function Flashcard({
                 select-none
               "
             >
-              {card.pinyin}
+              <ToneIndicator pinyin={card.pinyin} />
             </div>
             <div
               className="
