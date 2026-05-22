@@ -79,7 +79,7 @@ export default function DecksPage() {
   const customDecks = decks.filter(d => !d.isBuiltIn)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 overflow-x-hidden">
       <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <h1 className="text-xl font-bold text-slate-900">Decks</h1>

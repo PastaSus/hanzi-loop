@@ -10,7 +10,6 @@ import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
 import { ToastProvider } from '@/components/ui/toast'
 import { db } from '@/lib/db/schema'
-import { UserSchema } from '@/types'
 
 interface RootLayoutClientProps {
   children: ReactNode
@@ -68,20 +67,17 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   }, [isInitialized])
 
   const handleThemeToggle = useCallback(async (newTheme: 'light' | 'dark') => {
+    setTheme(newTheme)
+    document.documentElement.classList.toggle('dark', newTheme === 'dark')
     try {
       const users = await db.user.toArray()
       if (users.length === 0) return
-      const user = users[0]
-      const validated = UserSchema.parse({
-        ...user,
-        settings: { ...user.settings, theme: newTheme },
+      await db.user.update(users[0].id, {
+        settings: { ...users[0].settings, theme: newTheme },
         updatedAt: new Date().toISOString(),
       })
-      await db.user.put(validated)
-      setTheme(newTheme)
-      document.documentElement.classList.toggle('dark', newTheme === 'dark')
     } catch {
-      // DB write failed — theme stays as-is, no visual change
+      // persistence failed — visual toggle already applied
     }
   }, [])
 
@@ -140,7 +136,7 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-paper dark:bg-ink">
+    <div className="min-h-screen bg-paper dark:bg-ink overflow-x-hidden">
       {pathname !== ONBOARDING_PATH && (
         <header className="bg-paper/90 dark:bg-ink/90 backdrop-blur-sm border-b border-amber-200 dark:border-slate-700 sticky top-0 z-40">
           <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between">
