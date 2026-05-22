@@ -2,10 +2,12 @@
 stepsCompleted: [1, 2, 3, 4]
 status: complete
 completedAt: '2026-05-21'
+updatedAt: '2026-05-22'
 inputDocuments:
   - prds/prd-hanzi-loop-2026-05-20/prd.md
   - architecture.md
   - ux-design-specification.md
+  - sprint-change-proposal-2026-05-22.md
 ---
 
 # hanzi-loop - Epic Breakdown
@@ -64,6 +66,24 @@ FR-040: All data stored locally via IndexedDB: user progress (streak, XP, settin
 FR-041: Export functionality: JSON/CSV export of all user data.
 
 FR-042: No account required — data stays on device.
+
+FR-050: Display grammar lessons showing a grammar pattern with explanation, example sentences, and usage notes.
+
+FR-051: Each example sentence in a grammar lesson shows a word-by-word breakdown (character, pinyin, translation, grammatical role).
+
+FR-052: Grammar patterns are tagged to HSK levels and can be filtered by level.
+
+FR-053: Completed grammar lessons generate companion review cards that appear in the SRS review queue with a "Grammar" badge.
+
+FR-060: Pre-written conversation scenarios with multi-turn dialogue between 2+ speakers (5-15 exchanges per scenario).
+
+FR-061: Each dialogue line shows speaker name, Chinese text, pinyin, and English translation, with audio playback.
+
+FR-062: Role-play mode — user takes one speaker's role, prompted to recall/type their lines, then rates accuracy (Perfect / Good / Missed).
+
+FR-063: New vocabulary encountered in conversations can be optionally added to a "Conversation Vocabulary" deck for SRS review.
+
+FR-064: Conversation scenarios are scorable — XP awarded for completion and role-play accuracy.
 
 ### Non-Functional Requirements
 
@@ -134,7 +154,7 @@ UX-DR8: Tone Indicator component — colored tone marks on pinyin (1st=red, 2nd=
 
 UX-DR9: Custom design tokens — Chinese character typography scale, tone colors, ink/brush aesthetic, red accent, dark mode ink-on-paper.
 
-UX-DR10: Navigation — bottom tab bar with 4 tabs (Review | Decks | Progress | Settings), Review as default landing.
+UX-DR10: Navigation — bottom tab bar with 6 tabs (Review | Decks | Grammar | Conversation | Progress | Settings), Review as default landing.
 
 UX-DR11: Dark mode toggle — Tailwind `darkMode: 'class'` with Ink Black (#0D0D0D) / Paper Cream (#F5F2EB) paired theme.
 
@@ -158,6 +178,16 @@ UX-DR20: Card interaction — Tap to flip, swipe left = Again, swipe right = Goo
 
 UX-DR21: PWA install prompt — Make "add to home screen" feel rewarding, not technical.
 
+UX-DR22: Grammar Lesson Viewer component — pattern name + explanation + scrollable example sentences with tap-to-breakdown.
+
+UX-DR23: Grammar breakdown panel — word-by-word display showing character, pinyin, translation, and grammatical role for each word in a sentence.
+
+UX-DR24: Grammar Card component — SRS review card showing grammar pattern on front, pattern explanation + sentence breakdown on back, "Grammar" badge.
+
+UX-DR25: Dialogue Player component — multi-turn conversation display with speaker labels, audio auto-play, and tap-to-dictionary word lookup.
+
+UX-DR26: Role-Play Session component — assigned speaker role, hidden lines, tap-to-reveal answer flow, Perfect/Good/Missed rating, score screen.
+
 ### FR Coverage Map
 
 | FR | Epic | Description |
@@ -180,6 +210,15 @@ UX-DR21: PWA install prompt — Make "add to home screen" feel rewarding, not te
 | FR-031 | Epic 3 — Streaks, XP & Dashboard | Per-deck statistics |
 | FR-041 | Epic 4 — Navigation, Settings & PWA | Data export |
 | FR-042 | Epic 4 — Navigation, Settings & PWA | No account required |
+| FR-050 | Epic 5 — Grammar & Conversation | Grammar lesson viewer |
+| FR-051 | Epic 5 — Grammar & Conversation | Sentence word-by-word breakdown |
+| FR-052 | Epic 5 — Grammar & Conversation | HSK-level filtered grammar |
+| FR-053 | Epic 5 — Grammar & Conversation | Grammar companion SRS cards |
+| FR-060 | Epic 5 — Grammar & Conversation | Scripted conversation scenarios |
+| FR-061 | Epic 5 — Grammar & Conversation | Dialogue display with audio |
+| FR-062 | Epic 5 — Grammar & Conversation | Role-play mode |
+| FR-063 | Epic 5 — Grammar & Conversation | Conversation vocabulary extraction |
+| FR-064 | Epic 5 — Grammar & Conversation | XP for conversation completions |
 
 ## Epic List
 
@@ -550,3 +589,105 @@ So that my study experience is visually pleasing, legible, and usable everywhere
 **When** the app loads
 **Then** it functions correctly on Chrome, Firefox, Safari, Edge (latest 2 versions)
 **And** on iOS Safari and Chrome Android
+
+## Epic 5: Grammar Lessons & Conversation Practice
+
+Users can study Chinese grammar patterns through structured lessons with word-by-word sentence breakdowns, and practice conversations in scripted dialogue scenarios with role-play mode.
+
+**FRs covered:** FR-050, FR-051, FR-052, FR-053, FR-060, FR-061, FR-062, FR-063, FR-064
+**UX-DRs covered:** UX-DR22, UX-DR23, UX-DR24, UX-DR25, UX-DR26
+**Architecture:** Grammar lesson components, conversation dialogue player, role-play session, grammar progress tracking, conversation vocabulary extraction
+
+### Story 5.1: Grammar Lesson Viewer & Example Card Integration
+
+As a learner,
+I want to study grammar patterns with clear explanations and see them broken down in example sentences,
+So that I understand how Chinese sentences are structured, not just individual words.
+
+**Acceptance Criteria:**
+
+**Given** I open a grammar lesson
+**When** the lesson loads
+**Then** I see the grammar pattern name, explanation in English, and 3-5 example sentences
+
+**Given** I am viewing example sentences in a grammar lesson
+**When** I tap an example sentence
+**Then** a breakdown view shows each word/phrase with: character, pinyin, translation, and grammatical role (subject, verb, object, modifier, particle)
+**And** the grammar pattern being taught is highlighted within the sentence
+
+**Given** a grammar lesson has companion flashcards
+**When** I complete the lesson
+**Then** grammar-specific cards are added to my review queue
+**And** those cards show the grammar pattern on the front and the breakdown on the back
+
+**Given** I am reviewing a grammar card
+**When** the card appears
+**Then** the front shows a sentence with the grammar pattern highlighted and asks "What grammar pattern is this?"
+**And** the back shows the pattern name + explanation
+
+### Story 5.2: Conversation Scenario Player
+
+As a learner,
+I want to practice reading and listening to real conversations,
+So that I can build listening comprehension and see vocabulary in context.
+
+**Acceptance Criteria:**
+
+**Given** I open a conversation scenario
+**When** it loads
+**Then** a multi-turn dialogue is displayed (2+ speakers, 5-15 exchanges)
+**And** each line shows: speaker name, Chinese text, pinyin, and English translation
+**And** audio auto-plays each line (Web Speech API)
+
+**Given** I am in a conversation scenario
+**When** I tap any line
+**Then** that line's audio replays
+**And** individual words in the line can be tapped to see dictionary popup (pinyin + definition)
+
+**Given** a conversation contains new vocabulary (not in my learned cards)
+**When** I complete the scenario
+**Then** I am prompted to optionally add the new words to a "Conversation Vocabulary" deck for SRS review
+
+### Story 5.3: Role-Play Dialogue Mode
+
+As a learner,
+I want to practice speaking by taking one side of a conversation,
+So that I build active recall and speaking confidence.
+
+**Acceptance Criteria:**
+
+**Given** I enter role-play mode for a conversation scenario
+**When** the scenario starts
+**Then** I am assigned one speaker role
+**And** the other speaker's lines are shown with audio
+**And** my character's lines are hidden — I must say/type them
+
+**Given** a line is my turn
+**When** I tap to reveal the answer
+**Then** the correct line is shown with pinyin and translation
+**And** I rate my accuracy (Perfect / Good / Missed)
+
+**Given** I complete a role-play session
+**When** the scenario ends
+**Then** I see a score showing how many lines I got Perfect/Good/Missed
+**And** XP is awarded for completed role-plays
+
+### Story 5.4: Grammar & Conversation Progress Tracking
+
+As a learner,
+I want to track which grammar points I've studied and how I'm progressing,
+So that I know what to review next and can see my growth.
+
+**Acceptance Criteria:**
+
+**Given** I have studied grammar lessons
+**When** I view the Progress tab
+**Then** a "Grammar" section shows: total grammar points studied, mastery level per point, and due-for-review count
+
+**Given** I have completed conversation scenarios
+**When** I view the Progress tab
+**Then** a "Conversations" section shows: total scenarios completed, vocabulary extracted, and role-play scores
+
+**Given** grammar cards are due for review
+**When** grammar cards are due
+**Then** they appear in the normal review queue with a "Grammar" badge

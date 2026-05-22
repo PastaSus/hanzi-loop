@@ -2,15 +2,17 @@
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8]
 lastStep: 8
 status: 'complete'
-completedAt: '2026-05-21'
+completedAt: '2026-05-22'
+updatedAt: '2026-05-22'
 inputDocuments:
   - briefs/brief-hanzi-loop-2026-05-20/brief.md
   - prds/prd-hanzi-loop-2026-05-20/prd.md
   - ux-design-specification.md
+  - sprint-change-proposal-2026-05-22.md
 workflowType: 'architecture'
 project_name: 'hanzi-loop'
 user_name: 'Administrator'
-date: '2026-05-20'
+date: '2026-05-22'
 ---
 
 # Architecture Decision Document
@@ -27,6 +29,8 @@ _This document builds collaboratively through step-by-step discovery. Sections a
 - **Gamification** (FR-020–024): Daily streaks, XP system, configurable daily goal, mastery levels (New → Learning → Review → Mastered)
 - **Progress Tracking** (FR-030–031): Dashboard with streak/XP/cards/review forecast, per-deck statistics
 - **Data Management** (FR-040–042): IndexedDB local storage, JSON/CSV export, no account required
+- **Grammar Lessons** (FR-050–053): Grammar pattern explanations, word-by-word sentence breakdowns, grammar companion cards in SRS queue
+- **Conversation Practice** (FR-060–064): Scripted multi-turn dialogues, role-play mode, conversation vocabulary extraction, XP for completions
 
 **Non-Functional Requirements:**
 - App loads in < 3s on 3G
@@ -110,6 +114,9 @@ No starter re-initialization needed. Existing setup is current and appropriate f
 | Schema fields | Include `createdAt`, `updatedAt`, `syncStatus` | Trivial now, painful to retrofit for future sync |
 | Card schema | character, pinyin, definition, exampleSentence, audioUrl (optional) | Per PRD FR-003 |
 | Review data | cardId, easinessFactor, repetitionCount, interval, nextReviewDate, lastReviewDate, qualityHistory | SM-2 algorithm requirements |
+| Grammar lesson data | GrammarLesson: patternName, explanation, hskLevel, examples (sentence + word breakdown) | Structured JSON lesson content, community-contributable format |
+| Conversation scenario data | ConversationScenario: title, description, dialogues (speaker + text), role-play support | Scripted multi-turn dialogues, no AI generation |
+| Grammar progress | GrammarProgress: grammarLessonId, status, lastReviewed, accuracy | Per-user grammar mastery tracking |
 | Data validation | Zod schemas for all entities | Type-safe runtime validation, pairs with TypeScript |
 
 ### Frontend Architecture
@@ -234,6 +241,14 @@ hanzi-loop/
 │   │       └── page.tsx              # Single deck view
 │   ├── progress/
 │   │   └── page.tsx                  # Dashboard / stats
+│   ├── grammar/
+│   │   ├── page.tsx                  # Grammar lesson list
+│   │   └── [id]/
+│   │       └── page.tsx              # Single grammar lesson view
+│   ├── conversation/
+│   │   ├── page.tsx                  # Conversation scenario list
+│   │   └── [id]/
+│   │       └── page.tsx              # Dialogue player / role-play
 │   └── settings/
 │       └── page.tsx                  # Export, theme, goals
 ├── components/
@@ -248,6 +263,12 @@ hanzi-loop/
 │   │   ├── streak-display.tsx
 │   │   ├── stats-overview.tsx
 │   │   └── review-forecast.tsx
+│   ├── grammar/
+│   │   ├── grammar-lesson-viewer.tsx   # Pattern explanation + breakdown
+│   │   └── grammar-card.tsx            # Grammar pattern flashcard
+│   ├── conversation/
+│   │   ├── dialogue-player.tsx         # Multi-turn dialogue display
+│   │   └── role-play-session.tsx       # Role-prompt-response flow
 │   ├── ui/
 │   │   ├── button.tsx
 │   │   └── toast.tsx
@@ -263,17 +284,26 @@ hanzi-loop/
 │   ├── srs/
 │   │   ├── sm2.ts                    # SM-2 algorithm
 │   │   └── scheduler.ts              # Due card queue logic
+│   ├── grammar/
+│   │   └── lessons.ts                # Grammar lesson content + logic
+│   ├── conversation/
+│   │   ├── scenarios.ts              # Conversation scenario data
+│   │   └── role-play.ts              # Role-play scoring logic
 │   └── gamification/
 │       ├── streak.ts                 # Streak calculation
 │       └── xp.ts                     # XP system
 ├── hooks/
 │   ├── use-review-session.ts         # Review flow state machine
-│   └── use-deck.ts                   # Deck data hooks
+│   ├── use-deck.ts                   # Deck data hooks
+│   ├── use-grammar-lesson.ts         # Grammar lesson data & progress
+│   └── use-conversation.ts           # Dialogue + role-play state
 ├── types/
 │   ├── deck.ts
 │   ├── card.ts
 │   ├── review.ts
-│   └── user.ts
+│   ├── user.ts
+│   ├── grammar.ts                    # Grammar lesson types
+│   └── conversation.ts               # Conversation scenario types
 ├── __tests__/
 │   ├── srs/
 │   │   └── sm2.test.ts
@@ -293,6 +323,8 @@ hanzi-loop/
 | Review session | `app/review/` | `components/review/flashcard`, `rating-bar`, `session-progress` | `hooks/use-review-session`, `lib/srs/`, `lib/db/review-crud` |
 | Deck management | `app/decks/` | `components/decks/deck-card`, `card-form` | `hooks/use-deck`, `lib/db/deck-crud`, `lib/db/card-crud` |
 | Progress dashboard | `app/progress/` | `components/dashboard/streak-display`, `stats-overview`, `review-forecast` | `lib/db/review-crud`, `lib/gamification/` |
+| Grammar lessons | `app/grammar/` | `components/grammar/grammar-lesson-viewer`, `grammar-card` | `hooks/use-grammar-lesson`, `lib/grammar/lessons` |
+| Conversation practice | `app/conversation/` | `components/conversation/dialogue-player`, `role-play-session` | `hooks/use-conversation`, `lib/conversation/scenarios`, `lib/conversation/role-play` |
 | Settings | `app/settings/` | Shared UI components | `lib/db/schema` (read/write settings) |
 
 ### Data Flow
@@ -301,6 +333,11 @@ hanzi-loop/
 3. **Rating submitted** → SM-2 engine calculates new interval, Dexie.js updates review data
 4. **Session ends** → Streak/XP calculated and persisted
 5. **Dashboard** reads aggregated review history for stats display
+6. **Grammar lesson** → User browses/app loads grammar lesson from JSON content, marks progress in `grammarProgress` table
+7. **Grammar companion cards** → Completed lessons generate SRS cards in review queue with grammar badge
+8. **Conversation scenario** → User reads/listens to dialogue, word taps show dictionary popup
+9. **Role-play** → `use-conversation` hook manages prompt → reveal → rate cycle, score persisted
+10. **Conversation vocabulary** → New words from dialogues optionally added to Conversation Vocabulary deck
 
 ## Architecture Validation Results
 
@@ -320,6 +357,8 @@ hanzi-loop/
 - FR-020–024 (Gamification): Covered by `lib/gamification/` + `components/dashboard/`
 - FR-030–031 (Progress Tracking): Covered by `app/progress/` + `components/dashboard/`
 - FR-040–042 (Data Management): Covered by `lib/db/schema.ts` + export UI in `app/settings/`
+- FR-050–053 (Grammar Lessons): Covered by `app/grammar/` + `components/grammar/` + `lib/grammar/lessons.ts`
+- FR-060–064 (Conversation Practice): Covered by `app/conversation/` + `components/conversation/` + `lib/conversation/`
 
 **Non-Functional Requirements Coverage:**
 - NFR-001 (< 3s load): PWA static export with service worker caching
@@ -400,8 +439,16 @@ hanzi-loop/
 - Respect project structure and boundaries
 - Refer to this document for all architectural questions
 
-**First Implementation Priority:**
+**First Implementation Priority (Original Epic 1-4):**
 1. Install Dexie.js dependency
 2. Create `lib/db/schema.ts` with table definitions
 3. Implement `lib/srs/sm2.ts` algorithm
 4. Build `components/review/flashcard.tsx` + review flow
+
+**Grammar & Conversation Additions (Epic 5):**
+1. Add `GrammarLesson`, `ConversationScenario`, `GrammarProgress` to Dexie.js schema
+2. Create `lib/grammar/lessons.ts` with lesson content structure
+3. Create `lib/conversation/scenarios.ts` with dialogue data
+4. Build `components/grammar/grammar-lesson-viewer.tsx` + lesson flow
+5. Build `components/conversation/dialogue-player.tsx` + role-play flow
+6. Create JSON content files for initial grammar lessons and conversation scenarios

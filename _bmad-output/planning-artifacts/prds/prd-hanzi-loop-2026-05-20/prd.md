@@ -2,7 +2,7 @@
 title: HanziLoop — Product Requirements Document
 status: final
 created: 2026-05-20
-updated: 2026-05-20
+updated: 2026-05-22
 doc_workspace: D:/WebDevPersonal/hanzi-loop/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20
 ---
 
@@ -31,6 +31,7 @@ HanziLoop is a free, open-source Chinese micro-learning app that helps users bui
 | Open | Source code public (MIT/Apache 2.0), community-contributed |
 | Local-first | Data stays on device, no account required, privacy by default |
 | Gamified | Streaks, XP, Chinese-specific mechanics that make daily practice feel rewarding |
+| Fluency-first | Vocabulary, grammar, and conversation practice integrated into one loop — not just flashcards |
 
 ---
 
@@ -179,7 +180,33 @@ HanziLoop is a free, open-source Chinese micro-learning app that helps users bui
 - Cards new/learning/review/mastered
 - Average accuracy rate
 
-### 5.5 Data Management
+### 5.6 Grammar Lessons
+
+**FR-050**: Display grammar lessons showing a grammar pattern with explanation, example sentences, and usage notes.
+
+**FR-051**: Each example sentence in a grammar lesson shows a word-by-word breakdown (character, pinyin, translation, grammatical role).
+
+**FR-052**: Grammar patterns are tagged to HSK levels and can be filtered by level.
+
+**FR-053**: Completed grammar lessons generate companion review cards that appear in the SRS review queue with a "Grammar" badge.
+
+> **Acceptance criteria**: Grammar lessons are structured content (JSON) — pattern name, explanation (English), 3-5 examples, related HSK level. Community-contributed.
+
+### 5.7 Conversation Practice
+
+**FR-060**: Pre-written conversation scenarios with multi-turn dialogue between 2+ speakers (5-15 exchanges per scenario).
+
+**FR-061**: Each dialogue line shows speaker name, Chinese text, pinyin, and English translation, with audio playback via Web Speech API.
+
+**FR-062**: Role-play mode — user takes one speaker's role, prompted to recall/type their lines, then rates accuracy (Perfect / Good / Missed).
+
+**FR-063**: New vocabulary encountered in conversations can be optionally added to a "Conversation Vocabulary" deck for SRS review.
+
+**FR-064**: Conversation scenarios are scorable — XP awarded for completion and role-play accuracy.
+
+> **Acceptance criteria**: Scripted, pre-authored conversations. Not AI-generated. Community-contributable format. Minimum 5 scenarios at launch aligned to HSK 1 vocabulary.
+
+### 5.8 Data Management
 
 **FR-040**: All data stored locally via IndexedDB:
 - User progress (streak, XP, settings)
@@ -249,6 +276,28 @@ ReviewData (per card):
   - interval (days)
   - nextReviewDate
   - lastReviewDate
+
+GrammarLesson:
+  - id
+  - patternName (e.g., "是...的 construction")
+  - explanation (English)
+  - hskLevel
+  - examples (array of { sentence, breakdown: [{ word, pinyin, translation, role }] })
+
+ConversationScenario:
+  - id
+  - title
+  - description
+  - hskLevel
+  - dialogues (array of { speaker, chinese, pinyin, english })
+  - characterARole
+  - characterBRole
+
+GrammarProgress (per user):
+  - grammarLessonId
+  - status (new / learning / mastered)
+  - lastReviewed
+  - accuracy
 ```
 
 ---
@@ -284,7 +333,7 @@ ReviewData (per card):
 
 | Feature | Rationale |
 |---------|-----------|
-| AI Conversation Partner | Requires API costs, complex voice handling |
+| AI Conversation Partner (free-form) | Scripted conversation scenarios are in-scope (see §5.7); AI-driven free-form conversation remains post-MVP due to API costs and voice complexity |
 | Cloud Sync | MVP focuses on local-first simplicity |
 | Community Deck Sharing | Requires backend, moderation |
 | Chinese-specific gamification (stroke scenes, tone melodies) | Core SRS + streaks sufficient for MVP |
