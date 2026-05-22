@@ -1,10 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { useInitializeDb } from '@/hooks/useInitializeDb'
 import { checkOnboardingStatus } from '@/lib/db/onboarding'
 import { ReactNode } from 'react'
+import { StreakBadge } from '@/components/layout/streak-badge'
+import { ToastProvider } from '@/components/ui/toast'
 
 interface RootLayoutClientProps {
   children: ReactNode
@@ -12,6 +15,26 @@ interface RootLayoutClientProps {
 
 const ONBOARDING_PATH = '/onboarding'
 const REVIEW_PATH = '/review'
+
+function getReloadCount(): number {
+  if (typeof window === 'undefined') return 0
+  try {
+    const count = parseInt(sessionStorage.getItem('reloadCount') || '0', 10)
+    return isNaN(count) ? 0 : count
+  } catch {
+    return 0
+  }
+}
+
+function incrementReloadCount(): void {
+  if (typeof window === 'undefined') return
+  try {
+    const count = getReloadCount()
+    sessionStorage.setItem('reloadCount', String(count + 1))
+  } catch {
+    // sessionStorage unavailable (e.g. Safari private browsing)
+  }
+}
 
 export function RootLayoutClient({ children }: RootLayoutClientProps) {
   const { isLoading, error, isInitialized } = useInitializeDb()
@@ -36,12 +59,23 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   }, [isInitialized, pathname, router, onboardingChecked])
 
   if (error) {
+    const reloadCount = getReloadCount()
+    const maxReloads = 3
     return (
       <div className="flex items-center justify-center min-h-screen bg-red-50 p-4">
         <div className="bg-white rounded-lg shadow-lg p-6 max-w-md text-center">
           <h1 className="text-2xl font-bold text-red-600 mb-2">Database Error</h1>
           <p className="text-slate-700 mb-4">{error.message || 'Failed to initialize the database'}</p>
-          <button onClick={() => window.location.reload()} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors">Reload Page</button>
+          {reloadCount < maxReloads ? (
+            <button
+              onClick={() => { incrementReloadCount(); window.location.reload() }}
+              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
+            >
+              Reload Page
+            </button>
+          ) : (
+            <p className="text-sm text-slate-500">Unable to load the database after multiple attempts. Please try again later.</p>
+          )}
         </div>
       </div>
     )
@@ -66,15 +100,19 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     <div>
       <nav className="bg-white/90 backdrop-blur-sm border-b border-amber-200 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-center gap-6 text-sm">
-          <a href="/review" className={`font-medium transition-colors ${pathname.startsWith('/review') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
+          <Link href="/review" className={`font-medium transition-colors ${pathname.startsWith('/review') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
             Review
-          </a>
-          <a href="/decks" className={`font-medium transition-colors ${pathname.startsWith('/decks') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
+          </Link>
+          <Link href="/decks" className={`font-medium transition-colors ${pathname.startsWith('/decks') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
             Decks
-          </a>
+          </Link>
+          <Link href="/progress" className={`font-medium transition-colors ${pathname.startsWith('/progress') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
+            Progress
+          </Link>
+          <StreakBadge />
         </div>
       </nav>
-      {children}
+      <ToastProvider>{children}</ToastProvider>
     </div>
   )
 }

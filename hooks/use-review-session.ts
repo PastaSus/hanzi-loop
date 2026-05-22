@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { db } from '@/lib/db/schema'
 import { getDueCards } from '@/lib/db/review-crud'
 import { rateCard } from '@/lib/srs/scheduler'
+import { calculateXp } from '@/lib/gamification/xp'
+import { calculateStreak } from '@/lib/gamification/streak'
 import type { Card, ReviewData } from '@/types'
 
 export type SessionStatus = 'loading' | 'reviewing' | 'complete'
@@ -28,6 +30,8 @@ export function useReviewSession() {
   const [error, setError] = useState<string | null>(null)
   const [undoSnapshot, setUndoSnapshot] = useState<UndoSnapshot | null>(null)
   const [sessionKey, setSessionKey] = useState(0)
+  const [xpEarned, setXpEarned] = useState(0)
+  const [nextReviewTime, setNextReviewTime] = useState<string | undefined>()
   const undoTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
@@ -105,6 +109,60 @@ export function useReviewSession() {
         if (currentIndex < cards.length - 1) {
           setCurrentIndex((prev) => prev + 1)
         } else {
+          // Session complete: calculate and persist XP & streak
+          const sessionReviews = [...reviews, { cardId: card.id, quality }]
+          const earnedXp = calculateXp(sessionReviews)
+          setXpEarned(earnedXp)
+
+          // Calculate next review time (earliest due date across all reviewed cards)
+          try {
+            const allReviewData = await db.reviewData
+              .where('cardId')
+              .anyOf(cards.map(c => c.id))
+              .toArray()
+            const earliestDate = allReviewData
+              .map(r => r.nextReviewDate)
+              .filter(Boolean)
+              .sort()[0]
+            if (earliestDate) {
+              const d = new Date(earliestDate)
+              const hours = d.getHours()
+              const mins = d.getMinutes()
+              const isToday = d.toDateString() === new Date().toDateString()
+              setNextReviewTime(
+                isToday
+                  ? `Today at ${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`
+                  : d.toLocaleDateString()
+              )
+            }
+          } catch (err) {
+            console.warn('Failed to calculate next review time:', err)
+          }
+
+          // Update user with new XP and streak
+          const today = new Date().toISOString().split('T')[0]
+          const user = await db.user.get('default')
+          if (user) {
+            const streakResult = calculateStreak({
+              lastPracticeDate: user.lastPracticeDate,
+              currentStreak: user.currentStreak ?? 0,
+              streakFreezes: user.streakFreezes ?? 0,
+              today,
+            })
+
+            await db.user.put({
+              ...user,
+              totalXp: (user.totalXp ?? 0) + earnedXp,
+              todayXp: (user.todayDate ?? '') === today ? (user.todayXp ?? 0) + earnedXp : earnedXp,
+              todayDate: today,
+              currentStreak: streakResult.currentStreak,
+              longestStreak: Math.max(user.longestStreak ?? 0, streakResult.currentStreak),
+              lastPracticeDate: streakResult.lastPracticeDate,
+              streakFreezes: streakResult.streakFreezes,
+              updatedAt: new Date().toISOString(),
+            })
+          }
+
           setStatus('complete')
         }
       } catch (err) {
@@ -112,7 +170,7 @@ export function useReviewSession() {
         setError(`Failed to rate card: ${msg}`)
       }
     },
-    [status, cards, currentIndex],
+    [status, cards, currentIndex, reviews],
   )
 
   const undo = useCallback(async () => {
@@ -154,7 +212,7 @@ export function useReviewSession() {
 
   const currentCard = status === 'reviewing' ? cards[currentIndex] : null
   const progress = status === 'reviewing' && cards.length > 0
-    ? ((currentIndex + (showAnswer ? 0 : 1)) / cards.length) * 100
+    ? ((currentIndex + (showAnswer ? 1 : 0)) / cards.length) * 100
     : 100
 
   return {
@@ -166,6 +224,8 @@ export function useReviewSession() {
     progress,
     error,
     reviews,
+    xpEarned,
+    nextReviewTime,
     undoAvailable: undoSnapshot !== null,
     flip,
     rate,
