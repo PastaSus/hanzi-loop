@@ -50,14 +50,15 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   useEffect(() => {
     if (!isInitialized) return
     let mounted = true
-    db.user.get('default')
-      .then((user) => {
-        if (!mounted) return
-        if (user) {
-          const t = user.settings?.theme || 'light'
-          setTheme(t)
-          document.documentElement.classList.toggle('dark', t === 'dark')
+    db.user.toArray()
+      .then((users) => {
+        if (!mounted || users.length === 0) {
+          if (mounted) setThemeLoaded(true)
+          return
         }
+        const t = users[0].settings?.theme || 'light'
+        setTheme(t)
+        document.documentElement.classList.toggle('dark', t === 'dark')
         setThemeLoaded(true)
       })
       .catch(() => {
@@ -68,8 +69,9 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
 
   const handleThemeToggle = useCallback(async (newTheme: 'light' | 'dark') => {
     try {
-      const user = await db.user.get('default')
-      if (!user) return
+      const users = await db.user.toArray()
+      if (users.length === 0) return
+      const user = users[0]
       const validated = UserSchema.parse({
         ...user,
         settings: { ...user.settings, theme: newTheme },
