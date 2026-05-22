@@ -16,6 +16,14 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Hanzi Loop",
   description: "Learn Chinese characters with spaced repetition",
+  manifest: "/manifest.json",
+};
+
+export const viewport = {
+  themeColor: "#0D0D0D",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
 };
 
 export default function RootLayout({

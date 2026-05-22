@@ -9,7 +9,9 @@ import { StreakBadge } from '@/components/layout/streak-badge'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
 import { ToastProvider } from '@/components/ui/toast'
+import { PWAInstallPrompt } from '@/components/layout/pwa-install-prompt'
 import { db } from '@/lib/db/schema'
+import { useServiceWorker } from '@/hooks/use-service-worker'
 
 interface RootLayoutClientProps {
   children: ReactNode
@@ -45,6 +47,8 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   const [onboardingChecked, setOnboardingChecked] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [themeLoaded, setThemeLoaded] = useState(false)
+
+  useServiceWorker()
 
   useEffect(() => {
     if (!isInitialized) return
@@ -159,6 +163,7 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
           {children}
         </main>
       </ToastProvider>
+      {pathname !== ONBOARDING_PATH && <PWAInstallPrompt />}
       <BottomTabBar />
     </div>
   )

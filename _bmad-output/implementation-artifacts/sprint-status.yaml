@@ -60,10 +60,10 @@ development_status:
   3-3-streak-badge-empty-states-feedback-patterns: done
   epic-3-retrospective: optional
 
-  epic-4: in-progress
+  epic-4: done
   4-1-bottom-tab-navigation-dark-mode-toggle: done
   4-2-settings-page-data-export: done
-  4-3-pwa-install-prompt-service-worker: backlog
+  4-3-pwa-install-prompt-service-worker: done
   4-4-design-token-system-tone-indicators-responsive-accessibility: done
   epic-4-retrospective: optional
 
