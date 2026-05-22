@@ -1,6 +1,7 @@
 import { db } from './schema'
 import { HSK1_DECK_DATA } from './hsk1-seed'
 import { generateUUID } from '@/lib/utils/uuid'
+import { UserSchema, DeckSchema, CardSchema, ReviewDataSchema } from '@/types'
 import type { User, Deck, Card, ReviewData, UserSettings } from '@/types'
 
 /**
@@ -64,8 +65,16 @@ async function doInitialize(): Promise<void> {
         updatedAt: now,
         settings: defaultSettings,
         syncStatus: 'local',
+        totalXp: 0,
+        currentStreak: 0,
+        longestStreak: 0,
+        lastPracticeDate: null,
+        streakFreezes: 1,
+        todayXp: 0,
+        todayDate: new Date().toISOString().split('T')[0],
       }
 
+      UserSchema.parse(userRecord)
       await db.user.add(userRecord)
 
       const deckRecord: Deck = {
@@ -79,6 +88,7 @@ async function doInitialize(): Promise<void> {
         syncStatus: 'local',
       }
 
+      DeckSchema.parse(deckRecord)
       await db.deck.add(deckRecord)
 
       const cardsWithIds: Card[] = HSK1_DECK_DATA.map((cardData) => ({
@@ -93,6 +103,9 @@ async function doInitialize(): Promise<void> {
         syncStatus: 'local',
       }))
 
+      for (const card of cardsWithIds) {
+        CardSchema.parse(card)
+      }
       await db.card.bulkAdd(cardsWithIds)
 
       const reviewDataRecords: ReviewData[] = cardsWithIds.map((card) => ({
@@ -108,6 +121,9 @@ async function doInitialize(): Promise<void> {
         syncStatus: 'local',
       }))
 
+      for (const rd of reviewDataRecords) {
+        ReviewDataSchema.parse(rd)
+      }
       await db.reviewData.bulkAdd(reviewDataRecords)
     })
   } catch (error) {
