@@ -1,13 +1,15 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import Link from 'next/link'
+import { useEffect, useState, useCallback } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useInitializeDb } from '@/hooks/useInitializeDb'
 import { checkOnboardingStatus } from '@/lib/db/onboarding'
 import { ReactNode } from 'react'
 import { StreakBadge } from '@/components/layout/streak-badge'
+import { ThemeToggle } from '@/components/layout/theme-toggle'
+import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
 import { ToastProvider } from '@/components/ui/toast'
+import { db } from '@/lib/db/schema'
 
 interface RootLayoutClientProps {
   children: ReactNode
@@ -41,6 +43,35 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   const router = useRouter()
   const pathname = usePathname()
   const [onboardingChecked, setOnboardingChecked] = useState(false)
+  const [theme, setTheme] = useState<'light' | 'dark'>('light')
+
+  useEffect(() => {
+    if (!isInitialized) return
+    db.user.get('default').then((user) => {
+      if (user) {
+        const t = user.settings?.theme || 'light'
+        setTheme(t)
+        document.documentElement.classList.toggle('dark', t === 'dark')
+      }
+    })
+  }, [isInitialized])
+
+  const handleThemeToggle = useCallback(async (newTheme: 'light' | 'dark') => {
+    setTheme(newTheme)
+    document.documentElement.classList.toggle('dark', newTheme === 'dark')
+    try {
+      const user = await db.user.get('default')
+      if (user) {
+        await db.user.put({
+          ...user,
+          settings: { ...user.settings, theme: newTheme },
+          updatedAt: new Date().toISOString(),
+        })
+      }
+    } catch {
+      // fail silently — theme already applied visually
+    }
+  }, [])
 
   useEffect(() => {
     if (!isInitialized || onboardingChecked) return
@@ -62,10 +93,10 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     const reloadCount = getReloadCount()
     const maxReloads = 3
     return (
-      <div className="flex items-center justify-center min-h-screen bg-red-50 p-4">
-        <div className="bg-white rounded-lg shadow-lg p-6 max-w-md text-center">
+      <div className="flex items-center justify-center min-h-screen bg-red-50 dark:bg-red-950 p-4">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6 max-w-md text-center">
           <h1 className="text-2xl font-bold text-red-600 mb-2">Database Error</h1>
-          <p className="text-slate-700 mb-4">{error.message || 'Failed to initialize the database'}</p>
+          <p className="text-slate-700 dark:text-slate-300 mb-4">{error.message || 'Failed to initialize the database'}</p>
           {reloadCount < maxReloads ? (
             <button
               onClick={() => { incrementReloadCount(); window.location.reload() }}
@@ -83,36 +114,38 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
 
   if (isLoading || !onboardingChecked) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50">
+      <div className="flex items-center justify-center min-h-screen bg-paper dark:bg-ink">
         <div className="text-center">
           <div className="mb-4">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 animate-spin">
-              <div className="w-8 h-8 rounded-full border-4 border-blue-200 border-t-blue-600"></div>
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-100 dark:bg-slate-700 animate-spin">
+              <div className="w-8 h-8 rounded-full border-4 border-blue-200 dark:border-slate-600 border-t-blue-600 dark:border-t-blue-400"></div>
             </div>
           </div>
-          <p className="text-slate-600 font-medium">Initializing app...</p>
+          <p className="text-slate-600 dark:text-slate-300 font-medium">Initializing app...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div>
-      <nav className="bg-white/90 backdrop-blur-sm border-b border-amber-200 sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-center gap-6 text-sm">
-          <Link href="/review" className={`font-medium transition-colors ${pathname.startsWith('/review') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
-            Review
-          </Link>
-          <Link href="/decks" className={`font-medium transition-colors ${pathname.startsWith('/decks') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
-            Decks
-          </Link>
-          <Link href="/progress" className={`font-medium transition-colors ${pathname.startsWith('/progress') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
-            Progress
-          </Link>
-          <StreakBadge />
-        </div>
-      </nav>
-      <ToastProvider>{children}</ToastProvider>
+    <div className="min-h-screen bg-paper dark:bg-ink">
+      {pathname !== ONBOARDING_PATH && (
+        <header className="bg-paper/90 dark:bg-ink/90 backdrop-blur-sm border-b border-amber-200 dark:border-slate-700 sticky top-0 z-40">
+          <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between">
+            <span className="font-bold text-slate-900 dark:text-slate-100">Hanzi Loop</span>
+            <div className="flex items-center gap-1">
+              <StreakBadge />
+              <ThemeToggle theme={theme} onToggle={handleThemeToggle} />
+            </div>
+          </div>
+        </header>
+      )}
+      <ToastProvider>
+        <main className={pathname !== ONBOARDING_PATH ? 'pb-20' : ''}>
+          {children}
+        </main>
+      </ToastProvider>
+      <BottomTabBar />
     </div>
   )
 }
