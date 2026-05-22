@@ -6,6 +6,8 @@ import { usePathname } from 'next/navigation'
 const TABS = [
   { href: '/review', label: 'Review', icon: '◉' },
   { href: '/decks', label: 'Decks', icon: '☰' },
+  { href: '/grammar', label: 'Grammar', icon: '文' },
+  { href: '/conversation', label: 'Conversation', icon: '💬' },
   { href: '/progress', label: 'Progress', icon: '◈' },
   { href: '/settings', label: 'Settings', icon: '⚙' },
 ]
