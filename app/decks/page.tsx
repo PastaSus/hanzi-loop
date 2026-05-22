@@ -79,7 +79,7 @@ export default function DecksPage() {
   const customDecks = decks.filter(d => !d.isBuiltIn)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 overflow-x-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
       <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <h1 className="text-xl font-bold text-slate-900">Decks</h1>
@@ -99,7 +99,7 @@ export default function DecksPage() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-6 space-y-8">
+      <main className="max-w-6xl mx-auto px-4 py-6 space-y-8 w-full max-w-full">
         {decks.length === 0 ? (
           <EmptyState
             title="No decks yet"
@@ -114,11 +114,12 @@ export default function DecksPage() {
                 <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Built-in</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {builtInDecks.map(deck => (
-                    <DeckCard
-                      key={deck.id}
-                      deck={deck}
-                      onClick={() => router.push(`/decks/${deck.id}`)}
-                    />
+                    <div key={deck.id} className="min-w-0">
+                      <DeckCard
+                        deck={deck}
+                        onClick={() => router.push(`/decks/${deck.id}`)}
+                      />
+                    </div>
                   ))}
                 </div>
               </section>
@@ -129,11 +130,12 @@ export default function DecksPage() {
                 <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">My Decks</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {customDecks.map(deck => (
-                    <DeckCard
-                      key={deck.id}
-                      deck={deck}
-                      onClick={() => router.push(`/decks/${deck.id}`)}
-                    />
+                    <div key={deck.id} className="min-w-0">
+                      <DeckCard
+                        deck={deck}
+                        onClick={() => router.push(`/decks/${deck.id}`)}
+                      />
+                    </div>
                   ))}
                 </div>
               </section>

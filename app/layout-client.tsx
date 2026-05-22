@@ -85,16 +85,22 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     if (!isInitialized || onboardingChecked) return
 
     async function check() {
-      const needsOnboarding = await checkOnboardingStatus()
-      setOnboardingChecked(true)
-      if (needsOnboarding && pathname !== ONBOARDING_PATH) {
-        router.replace(ONBOARDING_PATH)
-      } else if (!needsOnboarding && pathname === ONBOARDING_PATH) {
-        router.replace(REVIEW_PATH)
+      try {
+        const needsOnboarding = await checkOnboardingStatus()
+        setOnboardingChecked(true)
+        if (needsOnboarding && pathname !== ONBOARDING_PATH) {
+          router.replace(ONBOARDING_PATH)
+        } else if (!needsOnboarding && pathname === ONBOARDING_PATH) {
+          router.replace(REVIEW_PATH)
+        }
+      } catch (error) {
+        console.error('Onboarding check failed:', error)
+        setOnboardingChecked(true)
       }
     }
 
-    check()
+    const timeoutId = setTimeout(check, 0)
+    return () => clearTimeout(timeoutId)
   }, [isInitialized, pathname, router, onboardingChecked])
 
   if (error) {
@@ -136,7 +142,7 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   }
 
   return (
-    <div className="min-h-screen bg-paper dark:bg-ink overflow-x-hidden">
+    <div className="min-h-screen bg-paper dark:bg-ink">
       {pathname !== ONBOARDING_PATH && (
         <header className="bg-paper/90 dark:bg-ink/90 backdrop-blur-sm border-b border-amber-200 dark:border-slate-700 sticky top-0 z-40">
           <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between">

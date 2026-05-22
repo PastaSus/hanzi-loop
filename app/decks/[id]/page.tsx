@@ -192,7 +192,7 @@ export default function DeckDetailPage() {
               <p className="text-sm text-slate-500">{totalCards} card{totalCards !== 1 ? 's' : ''}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => setShowAddForm(true)}
               className="
@@ -224,7 +224,7 @@ export default function DeckDetailPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
+      <main className="max-w-4xl mx-auto px-4 py-6 space-y-4 w-full max-w-full">
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700" role="alert">
               {error}
