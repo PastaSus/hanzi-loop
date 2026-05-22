@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback, useRef } from 'react'
-import { useRouter, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useInitializeDb } from '@/hooks/useInitializeDb'
 import { checkOnboardingStatus } from '@/lib/db/onboarding'
 import { ReactNode } from 'react'
@@ -42,13 +42,26 @@ function incrementReloadCount(): void {
 
 export function RootLayoutClient({ children }: RootLayoutClientProps) {
   const { isLoading, error, isInitialized } = useInitializeDb()
-  const router = useRouter()
   const pathname = usePathname()
   const [onboardingChecked, setOnboardingChecked] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
   const [themeLoaded, setThemeLoaded] = useState(false)
 
   useServiceWorker()
+
+  const [initTimedOut, setInitTimedOut] = useState(false)
+  const loadingStateRef = useRef({ isLoading, onboardingChecked, themeLoaded })
+  loadingStateRef.current = { isLoading, onboardingChecked, themeLoaded }
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const s = loadingStateRef.current
+      if (s.isLoading || !s.onboardingChecked || !s.themeLoaded) {
+        setInitTimedOut(true)
+      }
+    }, 25000)
+    return () => clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     if (!isInitialized) return
@@ -95,9 +108,9 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
         const needsOnboarding = await checkOnboardingStatus()
         setOnboardingChecked(true)
         if (needsOnboarding && pathname !== ONBOARDING_PATH) {
-          router.replace(ONBOARDING_PATH)
+          window.location.replace(ONBOARDING_PATH)
         } else if (!needsOnboarding && pathname === ONBOARDING_PATH) {
-          router.replace(REVIEW_PATH)
+          window.location.replace(REVIEW_PATH)
         }
       } catch (error) {
         console.error('Onboarding check failed:', error)
@@ -107,7 +120,7 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
 
     const timeoutId = setTimeout(check, 0)
     return () => clearTimeout(timeoutId)
-  }, [isInitialized, pathname, router, onboardingChecked])
+  }, [isInitialized, pathname, onboardingChecked])
 
   if (error) {
     const reloadCount = getReloadCount()
@@ -127,6 +140,28 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
           ) : (
             <p className="text-sm text-slate-500 dark:text-slate-400">Unable to load the database after multiple attempts. Please try again later.</p>
           )}
+        </div>
+      </div>
+    )
+  }
+
+  if (initTimedOut) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-red-50 dark:bg-red-950 p-4">
+        <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-6 max-w-md text-center">
+          <h1 className="text-2xl font-bold text-red-600 mb-2">Not Responding</h1>
+          <p className="text-slate-700 dark:text-slate-300 mb-4">
+            The app is taking too long to start. This usually happens when the local database is corrupted.
+          </p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+            Try clearing site data for this app in Chrome DevTools &gt; Application &gt; Storage &gt; Clear site data, then reload.
+          </p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors"
+          >
+            Reload Page
+          </button>
         </div>
       </div>
     )
