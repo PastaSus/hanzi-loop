@@ -46,12 +46,14 @@ describe('HSK1 Seed Data', () => {
     expect(cardsWithExamples.length).toBeGreaterThan(0)
   })
 
-  it('character is a valid Chinese character', () => {
+  it('all characters are valid Chinese characters', () => {
     for (const card of HSK1_DECK_DATA) {
-      const charCode = card.character.charCodeAt(0)
-      // CJK Unified Ideographs range: U+4E00–U+9FFF
-      expect(charCode).toBeGreaterThanOrEqual(0x4e00)
-      expect(charCode).toBeLessThanOrEqual(0x9fff)
+      for (let i = 0; i < card.character.length; i++) {
+        const charCode = card.character.charCodeAt(i)
+        // CJK Unified Ideographs range: U+4E00–U+9FFF
+        expect(charCode).toBeGreaterThanOrEqual(0x4e00)
+        expect(charCode).toBeLessThanOrEqual(0x9fff)
+      }
     }
   })
 

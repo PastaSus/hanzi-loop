@@ -19,6 +19,9 @@ export function calculateSM2(
   quality: number,
   now: Date = new Date(),
 ): SM2Output {
+  if (!reviewData) {
+    throw new Error('reviewData is required for SM-2 calculation')
+  }
   if (!Number.isInteger(quality) || quality < 0 || quality > 5) {
     throw new Error(`Invalid quality rating: ${quality}. Must be an integer between 0 and 5.`)
   }
@@ -47,7 +50,7 @@ export function calculateSM2(
   }
 
   const nextReviewDate = new Date(now)
-  nextReviewDate.setDate(nextReviewDate.getDate() + interval)
+  nextReviewDate.setUTCDate(nextReviewDate.getUTCDate() + interval)
 
   return {
     easinessFactor: Math.round(easinessFactor * 100) / 100,

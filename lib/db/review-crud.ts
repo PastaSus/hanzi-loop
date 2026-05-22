@@ -20,8 +20,8 @@ export async function getDueCards(limit: number = 20): Promise<Card[]> {
     const dueReviewData = await db.reviewData
       .where('nextReviewDate')
       .belowOrEqual(today + 'T23:59:59.999Z')
-      .limit(safeLimit)
-      .toArray()
+      .sortBy('nextReviewDate')
+      .then(results => results.slice(0, safeLimit))
 
     const dueCardIds = dueReviewData.map((r) => r.cardId)
     const dueSet = new Set(dueCardIds)

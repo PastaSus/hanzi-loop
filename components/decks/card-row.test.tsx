@@ -64,20 +64,21 @@ describe('getMasteryStatus', () => {
   })
 
   it('returns New when repetitionCount is 0', () => {
-    expect(getMasteryStatus(mockCard, { repetitionCount: 0, easinessFactor: 2.5 })).toBe('New')
+    expect(getMasteryStatus(mockCard, { repetitionCount: 0, interval: 0 })).toBe('New')
   })
 
   it('returns Learning when repetitionCount is less than 3', () => {
-    expect(getMasteryStatus(mockCard, { repetitionCount: 1, easinessFactor: 2.5 })).toBe('Learning')
-    expect(getMasteryStatus(mockCard, { repetitionCount: 2, easinessFactor: 2.5 })).toBe('Learning')
+    expect(getMasteryStatus(mockCard, { repetitionCount: 1, interval: 0 })).toBe('Learning')
+    expect(getMasteryStatus(mockCard, { repetitionCount: 2, interval: 6 })).toBe('Learning')
   })
 
-  it('returns Review when repetitionCount >= 3 and EF < 2.5', () => {
-    expect(getMasteryStatus(mockCard, { repetitionCount: 3, easinessFactor: 2.0 })).toBe('Review')
+  it('returns Review when repetitionCount >= 3 and interval < 21', () => {
+    expect(getMasteryStatus(mockCard, { repetitionCount: 3, interval: 6 })).toBe('Review')
+    expect(getMasteryStatus(mockCard, { repetitionCount: 10, interval: 20 })).toBe('Review')
   })
 
-  it('returns Mastered when repetitionCount >= 3 and EF >= 2.5', () => {
-    expect(getMasteryStatus(mockCard, { repetitionCount: 3, easinessFactor: 2.5 })).toBe('Mastered')
-    expect(getMasteryStatus(mockCard, { repetitionCount: 5, easinessFactor: 3.0 })).toBe('Mastered')
+  it('returns Mastered when repetitionCount >= 3 and interval >= 21', () => {
+    expect(getMasteryStatus(mockCard, { repetitionCount: 3, interval: 21 })).toBe('Mastered')
+    expect(getMasteryStatus(mockCard, { repetitionCount: 5, interval: 30 })).toBe('Mastered')
   })
 })
