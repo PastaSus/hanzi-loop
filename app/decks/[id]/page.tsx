@@ -8,7 +8,6 @@ import {
   createCard,
   updateCard,
   deleteCard,
-  getCardsByDeckId,
 } from '@/lib/db/card-crud'
 import { CardRow, getMasteryStatus } from '@/components/decks/card-row'
 import { EmptyState } from '@/components/decks/empty-state'
@@ -16,6 +15,7 @@ import { AddCardForm } from '@/components/decks/add-card-form'
 import { EditCardDialog } from '@/components/decks/edit-card-dialog'
 import { db } from '@/lib/db/schema'
 import type { Deck, Card } from '@/types'
+import type { ReviewData } from '@/types'
 
 const PAGE_SIZE = 50
 
@@ -27,13 +27,15 @@ export default function DeckDetailPage() {
   const [deck, setDeck] = useState<Deck | null>(null)
   const [cards, setCards] = useState<Card[]>([])
   const [totalCards, setTotalCards] = useState(0)
+  const [reviewDataMap, setReviewDataMap] = useState<Record<string, ReviewData>>({})
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [showAddForm, setShowAddForm] = useState(false)
   const [editingCard, setEditingCard] = useState<Card | null>(null)
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
   const [deletingCardId, setDeletingCardId] = useState<string | null>(null)
+  const [showDeckConfirm, setShowDeckConfirm] = useState(false)
+  const [saving, setSaving] = useState(false)
 
   const loadDeck = useCallback(async () => {
     try {
@@ -50,6 +52,16 @@ export default function DeckDetailPage() {
       setDeck(deckData)
       setCards(pageCards)
       setTotalCards(total)
+
+      const allReviewData = await db.reviewData
+        .where('cardId')
+        .anyOf(pageCards.map(c => c.id))
+        .toArray()
+      const rdMap: Record<string, ReviewData> = {}
+      for (const rd of allReviewData) {
+        rdMap[rd.cardId] = rd
+      }
+      setReviewDataMap(rdMap)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load deck')
     } finally {
@@ -63,42 +75,65 @@ export default function DeckDetailPage() {
 
   const handleAddCard = async (data: { character: string; pinyin: string; definition: string; exampleSentence?: string }) => {
     try {
+      setSaving(true)
+      setError(null)
       await createCard(deckId, data)
       setShowAddForm(false)
-      loadDeck()
+      const newTotal = totalCards + 1
+      const maxPage = Math.max(1, Math.ceil(newTotal / PAGE_SIZE))
+      if (page !== maxPage) setPage(maxPage)
+      else loadDeck()
     } catch (err) {
-      console.error('Failed to add card:', err)
+      setError(err instanceof Error ? err.message : 'Failed to add card')
+    } finally {
+      setSaving(false)
     }
   }
 
   const handleEditCard = async (data: { character: string; pinyin: string; definition: string; exampleSentence?: string }) => {
     if (!editingCard) return
     try {
+      setSaving(true)
+      setError(null)
       await updateCard(editingCard.id, data)
       setEditingCard(null)
       loadDeck()
     } catch (err) {
-      console.error('Failed to update card:', err)
+      setError(err instanceof Error ? err.message : 'Failed to update card')
+    } finally {
+      setSaving(false)
     }
   }
 
   const handleDeleteCard = async (cardId: string) => {
     try {
+      setSaving(true)
+      setError(null)
       await deleteCard(cardId, deckId)
       setDeletingCardId(null)
-      loadDeck()
+      const newTotal = totalCards - 1
+      const maxPage = Math.max(1, Math.ceil(newTotal / PAGE_SIZE))
+      if (page > maxPage) setPage(maxPage)
+      else loadDeck()
     } catch (err) {
-      console.error('Failed to delete card:', err)
+      setError(err instanceof Error ? err.message : 'Failed to delete card')
+    } finally {
+      setSaving(false)
     }
   }
 
   const handleDeleteDeck = async () => {
     if (!deck) return
     try {
+      setSaving(true)
       await deleteDeck(deck.id)
+      setShowDeckConfirm(false)
       router.push('/decks')
     } catch (err) {
-      console.error('Failed to delete deck:', err)
+      setError(err instanceof Error ? err.message : 'Failed to delete deck')
+      setShowDeckConfirm(false)
+    } finally {
+      setSaving(false)
     }
   }
 
@@ -136,7 +171,7 @@ export default function DeckDetailPage() {
   }
 
   const totalPages = Math.ceil(totalCards / PAGE_SIZE)
-  const isCustomDeck = !deck.isBuiltIn
+  const isCustomDeck = deck.isBuiltIn !== true
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
@@ -172,11 +207,7 @@ export default function DeckDetailPage() {
             </button>
             {isCustomDeck && (
               <button
-                onClick={() => {
-                  if (window.confirm(`Delete "${deck.name}" and all its cards? This cannot be undone.`)) {
-                    handleDeleteDeck()
-                  }
-                }}
+                onClick={() => setShowDeckConfirm(true)}
                 className="
                   p-2 rounded-lg text-sm font-medium
                   text-slate-400 hover:text-red-500 hover:bg-red-50
@@ -194,7 +225,13 @@ export default function DeckDetailPage() {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
-        {showAddForm && (
+          {error && (
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700" role="alert">
+              {error}
+            </div>
+          )}
+
+          {showAddForm && (
           <AddCardForm
             onSave={handleAddCard}
             onCancel={() => setShowAddForm(false)}
@@ -210,16 +247,22 @@ export default function DeckDetailPage() {
           />
         ) : (
           <div className="space-y-2">
-            {cards.map(card => (
-              <CardRow
-                key={card.id}
-                card={card}
-                masteryStatus="New"
-                showActions={isCustomDeck}
-                onEdit={isCustomDeck ? () => setEditingCard(card) : undefined}
-                onDelete={isCustomDeck ? () => setDeletingCardId(card.id) : undefined}
-              />
-            ))}
+            {cards.map(card => {
+              const rd = reviewDataMap[card.id]
+              const masteryStatus = rd
+                ? getMasteryStatus(card, { repetitionCount: rd.repetitionCount, interval: rd.interval })
+                : 'New'
+              return (
+                <CardRow
+                  key={card.id}
+                  card={card}
+                  masteryStatus={masteryStatus}
+                  showActions={isCustomDeck}
+                  onEdit={isCustomDeck ? () => setEditingCard(card) : undefined}
+                  onDelete={isCustomDeck ? () => setDeletingCardId(card.id) : undefined}
+                />
+              )
+            })}
           </div>
         )}
 
@@ -255,22 +298,50 @@ export default function DeckDetailPage() {
 
       {/* Delete confirmation for individual cards */}
       {deletingCardId && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setDeletingCardId(null)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
             <h2 className="text-xl font-bold text-slate-900 mb-2">Delete Card</h2>
             <p className="text-slate-600 mb-6">Remove this card from the deck? This cannot be undone.</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeletingCardId(null)}
-                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
+                disabled={saving}
+                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDeleteCard(deletingCardId)}
-                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-red-500 text-white hover:bg-red-600 transition-all shadow-md"
+                disabled={saving}
+                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-red-500 text-white hover:bg-red-600 disabled:opacity-50 transition-all shadow-md"
               >
-                Delete
+                {saving ? 'Deleting...' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete confirmation for entire deck */}
+      {showDeckConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setShowDeckConfirm(false)}>
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">Delete Deck</h2>
+            <p className="text-slate-600 mb-6">Delete "{deck?.name}" and all its cards? This cannot be undone.</p>
+            <div className="flex gap-3">
+              <button
+                onClick={() => setShowDeckConfirm(false)}
+                disabled={saving}
+                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleDeleteDeck}
+                disabled={saving}
+                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-red-500 text-white hover:bg-red-600 disabled:opacity-50 transition-all shadow-md"
+              >
+                {saving ? 'Deleting...' : 'Delete'}
               </button>
             </div>
           </div>

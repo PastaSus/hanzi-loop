@@ -40,7 +40,12 @@ export async function createCard(
   }
 
   try {
-    await db.transaction('rw', db.card, db.reviewData, async () => {
+    const cardCount = await db.card.where('deckId').equals(deckId).count()
+    if (cardCount >= 5000) {
+      throw new Error('Maximum 5,000 cards per deck')
+    }
+
+    await db.transaction('rw', db.card, db.reviewData, db.deck, async () => {
       await db.card.add(card)
       await db.reviewData.add({
         cardId: card.id,
@@ -54,8 +59,9 @@ export async function createCard(
         updatedAt: now,
         syncStatus: 'local',
       })
+      const count = await db.card.where('deckId').equals(deckId).count()
+      await db.deck.update(deckId, { cardCount: count, updatedAt: now })
     })
-    await updateDeckCardCount(deckId)
     return card
   } catch (error) {
     console.error('Failed to create card:', error)
@@ -69,7 +75,10 @@ export async function updateCard(
 ): Promise<void> {
   const now = new Date().toISOString()
   try {
-    await db.card.update(id, { ...data, updatedAt: now })
+    const updated = await db.card.update(id, { ...data, updatedAt: now })
+    if (updated === 0) {
+      throw new Error(`Card ${id} not found — may have been deleted`)
+    }
   } catch (error) {
     console.error('Failed to update card:', error)
     throw new Error(`Failed to update card: ${error instanceof Error ? error.message : String(error)}`)
@@ -78,11 +87,12 @@ export async function updateCard(
 
 export async function deleteCard(id: string, deckId: string): Promise<void> {
   try {
-    await db.transaction('rw', db.card, db.reviewData, async () => {
+    await db.transaction('rw', db.card, db.reviewData, db.deck, async () => {
       await db.card.delete(id)
       await db.reviewData.where('cardId').equals(id).delete()
+      const count = await db.card.where('deckId').equals(deckId).count()
+      await db.deck.update(deckId, { cardCount: count, updatedAt: new Date().toISOString() })
     })
-    await updateDeckCardCount(deckId)
   } catch (error) {
     console.error('Failed to delete card:', error)
     throw new Error(`Failed to delete card: ${error instanceof Error ? error.message : String(error)}`)
@@ -95,14 +105,15 @@ export async function getCardsByDeckIdPaginated(
   pageSize: number = 20
 ): Promise<{ cards: Card[]; total: number }> {
   try {
+    const safePage = Math.max(1, page)
     const total = await db.card.where('deckId').equals(deckId).count()
-    const offset = (page - 1) * pageSize
+    const offset = (safePage - 1) * pageSize
     const cards = await db.card
       .where('deckId')
       .equals(deckId)
       .offset(offset)
       .limit(pageSize)
-      .toArray()
+      .sortBy('character')
     return { cards, total }
   } catch (error) {
     console.error('Failed to fetch cards:', error)

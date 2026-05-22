@@ -7,6 +7,9 @@ import { Flashcard } from '@/components/review/flashcard'
 import { RatingBar } from '@/components/review/rating-bar'
 import { SessionComplete } from '@/components/review/session-complete'
 import { speak, hasSpeech, onSpeechReady } from '@/lib/utils/audio'
+import { useToast } from '@/components/ui/toast'
+import { StreakCelebration } from '@/components/ui/streak-celebration'
+import { db } from '@/lib/db/schema'
 
 export default function ReviewPage() {
   const {
@@ -18,12 +21,47 @@ export default function ReviewPage() {
     progress,
     error,
     reviews,
+    xpEarned,
+    nextReviewTime,
     undoAvailable,
     flip,
     rate,
     undo,
     restart,
   } = useReviewSession()
+
+  const { showToast } = useToast()
+  const [showCelebration, setShowCelebration] = useState(false)
+  const [celebrationStreak, setCelebrationStreak] = useState(0)
+  const celebratedRef = useRef<Set<number>>(new Set())
+  const hasTriggeredToast = useRef(false)
+
+  useEffect(() => {
+    let cancelled = false
+    if (status === 'complete' && !hasTriggeredToast.current) {
+      hasTriggeredToast.current = true
+      if (xpEarned > 0) {
+        showToast(`+${xpEarned} XP earned!`, 'xp')
+      }
+
+      // Check for streak milestone
+      db.user.get('default').then((user) => {
+        if (cancelled) return
+        if (user && user.currentStreak > 0 && user.currentStreak % 7 === 0) {
+          if (!celebratedRef.current.has(user.currentStreak)) {
+            celebratedRef.current.add(user.currentStreak)
+            setCelebrationStreak(user.currentStreak)
+            setShowCelebration(true)
+            showToast(`🎉 ${user.currentStreak}-day streak!`, 'celebration')
+          }
+        }
+      })
+    }
+    if (status !== 'complete') {
+      hasTriggeredToast.current = false
+    }
+    return () => { cancelled = true }
+  }, [status, xpEarned, showToast])
 
   const isSpeakingRef = useRef(false)
   const [speechAvailable, setSpeechAvailable] = useState(true)
@@ -95,6 +133,8 @@ export default function ReviewPage() {
       <SessionComplete
         totalCards={totalCards}
         reviewsCount={reviews.length}
+        xpEarned={xpEarned}
+        nextReviewTime={nextReviewTime}
         onRestart={restart}
       />
     )
@@ -145,7 +185,28 @@ export default function ReviewPage() {
   }
 
   if (!currentCard) {
-    return null
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center p-4">
+        <div className="text-center max-w-sm">
+          <div className="text-6xl mb-4">🎉</div>
+          <h2 className="text-2xl font-bold text-slate-800 mb-2">No cards due — enjoy your day!</h2>
+          <p className="text-slate-500 mb-2">
+            {nextReviewTime ? `Come back tomorrow. Next review: ${nextReviewTime}` : 'Come back tomorrow for your next review.'}
+          </p>
+          <button
+            onClick={restart}
+            className="
+              px-6 py-2.5 rounded-xl font-medium text-sm
+              bg-gradient-to-r from-amber-500 to-red-500 text-white
+              hover:from-amber-600 hover:to-red-600
+              transition-all duration-200 shadow-md hover:shadow-lg
+            "
+          >
+            Check Again
+          </button>
+        </div>
+      </div>
+    )
   }
 
   const progressLabel = showAnswer
@@ -153,7 +214,14 @@ export default function ReviewPage() {
     : `${currentIndex + 1}/${totalCards}`
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex flex-col">
+    <>
+      {showCelebration && (
+        <StreakCelebration
+          streak={celebrationStreak}
+          onDismiss={() => setShowCelebration(false)}
+        />
+      )}
+      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex flex-col">
       <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <h1 className="text-xl font-bold text-slate-900">Review</h1>
@@ -251,6 +319,7 @@ export default function ReviewPage() {
           )}
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   )
 }

@@ -1,4 +1,5 @@
 import { db } from './schema'
+import { UserSchema } from '@/types'
 import type { UserSettings } from '@/types'
 
 const GOAL_OPTIONS = [5, 10, 15, 20, 25, 30, 40, 50] as const
@@ -24,8 +25,9 @@ export async function checkOnboardingStatus(): Promise<boolean> {
     if (users.length === 0) return true
     const settings = users[0].settings as Partial<UserSettings>
     return !settings?.onboardingComplete
-  } catch {
-    return true
+  } catch (error) {
+    console.error('Failed to check onboarding status:', error)
+    throw new Error('Database error — cannot determine onboarding status')
   }
 }
 
@@ -42,14 +44,25 @@ export async function completeOnboarding(dailyGoal: number): Promise<void> {
     const now = new Date().toISOString()
 
     const existingSettings = user.settings as Partial<UserSettings>
-    await db.user.update(user.id, {
+    const nowDate = now.split('T')[0]
+    const updatedUser = {
+      totalXp: 0,
+      currentStreak: 0,
+      longestStreak: 0,
+      lastPracticeDate: null,
+      streakFreezes: 0,
+      todayXp: 0,
+      todayDate: nowDate,
+      ...user,
       settings: {
         dailyGoal: safeGoal,
         theme: existingSettings.theme ?? 'light',
         onboardingComplete: true,
       },
       updatedAt: now,
-    })
+    }
+    UserSchema.parse(updatedUser)
+    await db.user.put(updatedUser)
   } catch (error) {
     console.error('Failed to complete onboarding:', error)
     throw new Error(

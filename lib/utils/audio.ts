@@ -1,5 +1,5 @@
 let speechReady = false
-let speechResolver: (() => void) | null = null
+const speechResolvers: (() => void)[] = []
 
 if (typeof window !== 'undefined' && window.speechSynthesis) {
   const voices = window.speechSynthesis.getVoices()
@@ -8,7 +8,10 @@ if (typeof window !== 'undefined' && window.speechSynthesis) {
   } else {
     window.speechSynthesis.addEventListener('voiceschanged', () => {
       speechReady = true
-      speechResolver?.()
+      for (const resolve of speechResolvers) {
+        resolve()
+      }
+      speechResolvers.length = 0
     }, { once: true })
   }
 }
@@ -42,7 +45,11 @@ export function speak(text: string, lang: string = 'zh-CN'): Promise<void> {
     }
 
     window.speechSynthesis.cancel()
-    window.speechSynthesis.speak(utterance)
+    try {
+      window.speechSynthesis.speak(utterance)
+    } catch (e) {
+      reject(new Error(`Speech synthesis failed: ${e instanceof Error ? e.message : String(e)}`))
+    }
   })
 }
 
@@ -60,5 +67,5 @@ export function onSpeechReady(callback: () => void): void {
     callback()
     return
   }
-  speechResolver = callback
+  speechResolvers.push(callback)
 }

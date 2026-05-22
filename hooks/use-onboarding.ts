@@ -37,11 +37,11 @@ export function useOnboarding(): UseOnboardingResult {
     if (step === 'tutorial') {
       setTutorialCardIndex((prev) => {
         if (prev >= 2) {
+          setStep('goal-set')
           return prev
         }
         return prev + 1
       })
-      setStep(STEP_TRANSITIONS[step])
       return
     }
 

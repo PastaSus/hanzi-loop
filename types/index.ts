@@ -13,6 +13,13 @@ export interface User {
   updatedAt: string
   settings: UserSettings
   syncStatus: 'local' | 'synced'
+  totalXp: number
+  currentStreak: number
+  longestStreak: number
+  lastPracticeDate: string | null
+  streakFreezes: number
+  todayXp: number
+  todayDate: string
 }
 
 export interface Deck {
@@ -69,6 +76,13 @@ export const UserSchema = z.object({
   updatedAt: ISO8601DateString,
   settings: UserSettingsSchema,
   syncStatus: SyncStatus,
+  totalXp: z.number().int().min(0),
+  currentStreak: z.number().int().min(0),
+  longestStreak: z.number().int().min(0),
+  lastPracticeDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  streakFreezes: z.number().int().min(0),
+  todayXp: z.number().int().min(0),
+  todayDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 })
 
 export const DeckSchema = z.object({

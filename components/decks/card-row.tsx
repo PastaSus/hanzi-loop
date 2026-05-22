@@ -70,10 +70,10 @@ export function CardRow({ card, masteryStatus, onEdit, onDelete, showActions = f
   )
 }
 
-export function getMasteryStatus(card: Card, reviewData?: { repetitionCount: number; easinessFactor: number }): 'New' | 'Learning' | 'Review' | 'Mastered' {
+export function getMasteryStatus(card: Card, reviewData?: { repetitionCount: number; interval: number }): 'New' | 'Learning' | 'Review' | 'Mastered' {
   if (!reviewData) return 'New'
   if (reviewData.repetitionCount === 0) return 'New'
   if (reviewData.repetitionCount < 3) return 'Learning'
-  if (reviewData.repetitionCount >= 3 && reviewData.easinessFactor < 2.5) return 'Review'
+  if (reviewData.interval < 21) return 'Review'
   return 'Mastered'
 }

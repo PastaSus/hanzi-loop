@@ -20,8 +20,10 @@ export function useSwipe(handlers: SwipeHandlers) {
 
   const onTouchEnd = useCallback(
     (e: React.TouchEvent) => {
-      const deltaX = e.changedTouches[0].clientX - touchStartX.current
-      const deltaY = e.changedTouches[0].clientY - touchStartY.current
+      const touch = e.changedTouches[0]
+      if (!touch) return
+      const deltaX = touch.clientX - touchStartX.current
+      const deltaY = touch.clientY - touchStartY.current
 
       if (Math.abs(deltaX) < SWIPE_THRESHOLD) return
       if (Math.abs(deltaY) > Math.abs(deltaX) * 0.5) return

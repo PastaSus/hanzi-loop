@@ -11,18 +11,19 @@ interface AddCardFormProps {
 export function AddCardForm({ onSave, onCancel }: AddCardFormProps) {
   const [character, setCharacter] = useState('')
   const [pinyin, setPinyin] = useState('')
+  const [pinyinTouched, setPinyinTouched] = useState(false)
   const [definition, setDefinition] = useState('')
   const [exampleSentence, setExampleSentence] = useState('')
   const [errors, setErrors] = useState<{ character?: string; definition?: string }>({})
 
   const handleCharacterChange = useCallback((value: string) => {
     setCharacter(value)
-    if (value.trim()) {
+    if (value.trim() && !pinyinTouched) {
       const autoPinyin = autoFillPinyin(value.trim())
       if (autoPinyin) setPinyin(autoPinyin)
     }
     setErrors(prev => ({ ...prev, character: undefined }))
-  }, [])
+  }, [pinyinTouched])
 
   const validate = (): boolean => {
     const newErrors: { character?: string; definition?: string } = {}
@@ -80,7 +81,8 @@ export function AddCardForm({ onSave, onCancel }: AddCardFormProps) {
           id="card-pinyin"
           type="text"
           value={pinyin}
-          onChange={(e) => setPinyin(e.target.value)}
+          onChange={(e) => { setPinyin(e.target.value); setPinyinTouched(true) }}
+          onFocus={() => setPinyinTouched(true)}
           placeholder="Auto-filled from character"
           className="
             w-full px-3 py-2 rounded-lg border border-slate-300

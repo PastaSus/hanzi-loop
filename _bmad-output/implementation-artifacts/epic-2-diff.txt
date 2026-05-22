@@ -1,0 +1,2667 @@
+diff --git a/_bmad-output/implementation-artifacts/sprint-status.yaml b/_bmad-output/implementation-artifacts/sprint-status.yaml
+index 873382e..35b6067 100644
+--- a/_bmad-output/implementation-artifacts/sprint-status.yaml
++++ b/_bmad-output/implementation-artifacts/sprint-status.yaml
+@@ -49,9 +49,9 @@ development_status:
+   1-4-first-launch-onboarding-flow: done
+   epic-1-retrospective: optional
+ 
+-  epic-2: backlog
+-  2-1-deck-library-pre-loaded-hsk-1-deck-view: backlog
+-  2-2-custom-deck-card-crud: backlog
++  epic-2: in-progress
++  2-1-deck-library-pre-loaded-hsk-1-deck-view: done
++  2-2-custom-deck-card-crud: done
+   epic-2-retrospective: optional
+ 
+   epic-3: backlog
+@@ -66,3 +66,10 @@ development_status:
+   4-3-pwa-install-prompt-service-worker: backlog
+   4-4-design-token-system-tone-indicators-responsive-accessibility: backlog
+   epic-4-retrospective: optional
++
++  epic-5: backlog
++  5-1-grammar-lesson-viewer-example-card-integration: backlog
++  5-2-conversation-scenario-player: backlog
++  5-3-role-play-dialogue-mode: backlog
++  5-4-grammar-conversation-progress-tracking: backlog
++  epic-5-retrospective: optional
+diff --git a/_bmad-output/planning-artifacts/architecture.md b/_bmad-output/planning-artifacts/architecture.md
+index fd98437..d3669a1 100644
+--- a/_bmad-output/planning-artifacts/architecture.md
++++ b/_bmad-output/planning-artifacts/architecture.md
+@@ -2,15 +2,17 @@
+ stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8]
+ lastStep: 8
+ status: 'complete'
+-completedAt: '2026-05-21'
++completedAt: '2026-05-22'
++updatedAt: '2026-05-22'
+ inputDocuments:
+   - briefs/brief-hanzi-loop-2026-05-20/brief.md
+   - prds/prd-hanzi-loop-2026-05-20/prd.md
+   - ux-design-specification.md
++  - sprint-change-proposal-2026-05-22.md
+ workflowType: 'architecture'
+ project_name: 'hanzi-loop'
+ user_name: 'Administrator'
+-date: '2026-05-20'
++date: '2026-05-22'
+ ---
+ 
+ # Architecture Decision Document
+@@ -27,6 +29,8 @@ _This document builds collaboratively through step-by-step discovery. Sections a
+ - **Gamification** (FR-020–024): Daily streaks, XP system, configurable daily goal, mastery levels (New → Learning → Review → Mastered)
+ - **Progress Tracking** (FR-030–031): Dashboard with streak/XP/cards/review forecast, per-deck statistics
+ - **Data Management** (FR-040–042): IndexedDB local storage, JSON/CSV export, no account required
++- **Grammar Lessons** (FR-050–053): Grammar pattern explanations, word-by-word sentence breakdowns, grammar companion cards in SRS queue
++- **Conversation Practice** (FR-060–064): Scripted multi-turn dialogues, role-play mode, conversation vocabulary extraction, XP for completions
+ 
+ **Non-Functional Requirements:**
+ - App loads in < 3s on 3G
+@@ -110,6 +114,9 @@ No starter re-initialization needed. Existing setup is current and appropriate f
+ | Schema fields | Include `createdAt`, `updatedAt`, `syncStatus` | Trivial now, painful to retrofit for future sync |
+ | Card schema | character, pinyin, definition, exampleSentence, audioUrl (optional) | Per PRD FR-003 |
+ | Review data | cardId, easinessFactor, repetitionCount, interval, nextReviewDate, lastReviewDate, qualityHistory | SM-2 algorithm requirements |
++| Grammar lesson data | GrammarLesson: patternName, explanation, hskLevel, examples (sentence + word breakdown) | Structured JSON lesson content, community-contributable format |
++| Conversation scenario data | ConversationScenario: title, description, dialogues (speaker + text), role-play support | Scripted multi-turn dialogues, no AI generation |
++| Grammar progress | GrammarProgress: grammarLessonId, status, lastReviewed, accuracy | Per-user grammar mastery tracking |
+ | Data validation | Zod schemas for all entities | Type-safe runtime validation, pairs with TypeScript |
+ 
+ ### Frontend Architecture
+@@ -234,6 +241,14 @@ hanzi-loop/
+ │   │       └── page.tsx              # Single deck view
+ │   ├── progress/
+ │   │   └── page.tsx                  # Dashboard / stats
++│   ├── grammar/
++│   │   ├── page.tsx                  # Grammar lesson list
++│   │   └── [id]/
++│   │       └── page.tsx              # Single grammar lesson view
++│   ├── conversation/
++│   │   ├── page.tsx                  # Conversation scenario list
++│   │   └── [id]/
++│   │       └── page.tsx              # Dialogue player / role-play
+ │   └── settings/
+ │       └── page.tsx                  # Export, theme, goals
+ ├── components/
+@@ -248,6 +263,12 @@ hanzi-loop/
+ │   │   ├── streak-display.tsx
+ │   │   ├── stats-overview.tsx
+ │   │   └── review-forecast.tsx
++│   ├── grammar/
++│   │   ├── grammar-lesson-viewer.tsx   # Pattern explanation + breakdown
++│   │   └── grammar-card.tsx            # Grammar pattern flashcard
++│   ├── conversation/
++│   │   ├── dialogue-player.tsx         # Multi-turn dialogue display
++│   │   └── role-play-session.tsx       # Role-prompt-response flow
+ │   ├── ui/
+ │   │   ├── button.tsx
+ │   │   └── toast.tsx
+@@ -263,17 +284,26 @@ hanzi-loop/
+ │   ├── srs/
+ │   │   ├── sm2.ts                    # SM-2 algorithm
+ │   │   └── scheduler.ts              # Due card queue logic
++│   ├── grammar/
++│   │   └── lessons.ts                # Grammar lesson content + logic
++│   ├── conversation/
++│   │   ├── scenarios.ts              # Conversation scenario data
++│   │   └── role-play.ts              # Role-play scoring logic
+ │   └── gamification/
+ │       ├── streak.ts                 # Streak calculation
+ │       └── xp.ts                     # XP system
+ ├── hooks/
+ │   ├── use-review-session.ts         # Review flow state machine
+-│   └── use-deck.ts                   # Deck data hooks
++│   ├── use-deck.ts                   # Deck data hooks
++│   ├── use-grammar-lesson.ts         # Grammar lesson data & progress
++│   └── use-conversation.ts           # Dialogue + role-play state
+ ├── types/
+ │   ├── deck.ts
+ │   ├── card.ts
+ │   ├── review.ts
+-│   └── user.ts
++│   ├── user.ts
++│   ├── grammar.ts                    # Grammar lesson types
++│   └── conversation.ts               # Conversation scenario types
+ ├── __tests__/
+ │   ├── srs/
+ │   │   └── sm2.test.ts
+@@ -293,6 +323,8 @@ hanzi-loop/
+ | Review session | `app/review/` | `components/review/flashcard`, `rating-bar`, `session-progress` | `hooks/use-review-session`, `lib/srs/`, `lib/db/review-crud` |
+ | Deck management | `app/decks/` | `components/decks/deck-card`, `card-form` | `hooks/use-deck`, `lib/db/deck-crud`, `lib/db/card-crud` |
+ | Progress dashboard | `app/progress/` | `components/dashboard/streak-display`, `stats-overview`, `review-forecast` | `lib/db/review-crud`, `lib/gamification/` |
++| Grammar lessons | `app/grammar/` | `components/grammar/grammar-lesson-viewer`, `grammar-card` | `hooks/use-grammar-lesson`, `lib/grammar/lessons` |
++| Conversation practice | `app/conversation/` | `components/conversation/dialogue-player`, `role-play-session` | `hooks/use-conversation`, `lib/conversation/scenarios`, `lib/conversation/role-play` |
+ | Settings | `app/settings/` | Shared UI components | `lib/db/schema` (read/write settings) |
+ 
+ ### Data Flow
+@@ -301,6 +333,11 @@ hanzi-loop/
+ 3. **Rating submitted** → SM-2 engine calculates new interval, Dexie.js updates review data
+ 4. **Session ends** → Streak/XP calculated and persisted
+ 5. **Dashboard** reads aggregated review history for stats display
++6. **Grammar lesson** → User browses/app loads grammar lesson from JSON content, marks progress in `grammarProgress` table
++7. **Grammar companion cards** → Completed lessons generate SRS cards in review queue with grammar badge
++8. **Conversation scenario** → User reads/listens to dialogue, word taps show dictionary popup
++9. **Role-play** → `use-conversation` hook manages prompt → reveal → rate cycle, score persisted
++10. **Conversation vocabulary** → New words from dialogues optionally added to Conversation Vocabulary deck
+ 
+ ## Architecture Validation Results
+ 
+@@ -320,6 +357,8 @@ hanzi-loop/
+ - FR-020–024 (Gamification): Covered by `lib/gamification/` + `components/dashboard/`
+ - FR-030–031 (Progress Tracking): Covered by `app/progress/` + `components/dashboard/`
+ - FR-040–042 (Data Management): Covered by `lib/db/schema.ts` + export UI in `app/settings/`
++- FR-050–053 (Grammar Lessons): Covered by `app/grammar/` + `components/grammar/` + `lib/grammar/lessons.ts`
++- FR-060–064 (Conversation Practice): Covered by `app/conversation/` + `components/conversation/` + `lib/conversation/`
+ 
+ **Non-Functional Requirements Coverage:**
+ - NFR-001 (< 3s load): PWA static export with service worker caching
+@@ -400,8 +439,16 @@ hanzi-loop/
+ - Respect project structure and boundaries
+ - Refer to this document for all architectural questions
+ 
+-**First Implementation Priority:**
++**First Implementation Priority (Original Epic 1-4):**
+ 1. Install Dexie.js dependency
+ 2. Create `lib/db/schema.ts` with table definitions
+ 3. Implement `lib/srs/sm2.ts` algorithm
+ 4. Build `components/review/flashcard.tsx` + review flow
++
++**Grammar & Conversation Additions (Epic 5):**
++1. Add `GrammarLesson`, `ConversationScenario`, `GrammarProgress` to Dexie.js schema
++2. Create `lib/grammar/lessons.ts` with lesson content structure
++3. Create `lib/conversation/scenarios.ts` with dialogue data
++4. Build `components/grammar/grammar-lesson-viewer.tsx` + lesson flow
++5. Build `components/conversation/dialogue-player.tsx` + role-play flow
++6. Create JSON content files for initial grammar lessons and conversation scenarios
+diff --git a/_bmad-output/planning-artifacts/epics.md b/_bmad-output/planning-artifacts/epics.md
+index 43127a0..672c744 100644
+--- a/_bmad-output/planning-artifacts/epics.md
++++ b/_bmad-output/planning-artifacts/epics.md
+@@ -2,10 +2,12 @@
+ stepsCompleted: [1, 2, 3, 4]
+ status: complete
+ completedAt: '2026-05-21'
++updatedAt: '2026-05-22'
+ inputDocuments:
+   - prds/prd-hanzi-loop-2026-05-20/prd.md
+   - architecture.md
+   - ux-design-specification.md
++  - sprint-change-proposal-2026-05-22.md
+ ---
+ 
+ # hanzi-loop - Epic Breakdown
+@@ -65,6 +67,24 @@ FR-041: Export functionality: JSON/CSV export of all user data.
+ 
+ FR-042: No account required — data stays on device.
+ 
++FR-050: Display grammar lessons showing a grammar pattern with explanation, example sentences, and usage notes.
++
++FR-051: Each example sentence in a grammar lesson shows a word-by-word breakdown (character, pinyin, translation, grammatical role).
++
++FR-052: Grammar patterns are tagged to HSK levels and can be filtered by level.
++
++FR-053: Completed grammar lessons generate companion review cards that appear in the SRS review queue with a "Grammar" badge.
++
++FR-060: Pre-written conversation scenarios with multi-turn dialogue between 2+ speakers (5-15 exchanges per scenario).
++
++FR-061: Each dialogue line shows speaker name, Chinese text, pinyin, and English translation, with audio playback.
++
++FR-062: Role-play mode — user takes one speaker's role, prompted to recall/type their lines, then rates accuracy (Perfect / Good / Missed).
++
++FR-063: New vocabulary encountered in conversations can be optionally added to a "Conversation Vocabulary" deck for SRS review.
++
++FR-064: Conversation scenarios are scorable — XP awarded for completion and role-play accuracy.
++
+ ### Non-Functional Requirements
+ 
+ NFR-001: App loads in < 3 seconds on 3G.
+@@ -134,7 +154,7 @@ UX-DR8: Tone Indicator component — colored tone marks on pinyin (1st=red, 2nd=
+ 
+ UX-DR9: Custom design tokens — Chinese character typography scale, tone colors, ink/brush aesthetic, red accent, dark mode ink-on-paper.
+ 
+-UX-DR10: Navigation — bottom tab bar with 4 tabs (Review | Decks | Progress | Settings), Review as default landing.
++UX-DR10: Navigation — bottom tab bar with 6 tabs (Review | Decks | Grammar | Conversation | Progress | Settings), Review as default landing.
+ 
+ UX-DR11: Dark mode toggle — Tailwind `darkMode: 'class'` with Ink Black (#0D0D0D) / Paper Cream (#F5F2EB) paired theme.
+ 
+@@ -158,6 +178,16 @@ UX-DR20: Card interaction — Tap to flip, swipe left = Again, swipe right = Goo
+ 
+ UX-DR21: PWA install prompt — Make "add to home screen" feel rewarding, not technical.
+ 
++UX-DR22: Grammar Lesson Viewer component — pattern name + explanation + scrollable example sentences with tap-to-breakdown.
++
++UX-DR23: Grammar breakdown panel — word-by-word display showing character, pinyin, translation, and grammatical role for each word in a sentence.
++
++UX-DR24: Grammar Card component — SRS review card showing grammar pattern on front, pattern explanation + sentence breakdown on back, "Grammar" badge.
++
++UX-DR25: Dialogue Player component — multi-turn conversation display with speaker labels, audio auto-play, and tap-to-dictionary word lookup.
++
++UX-DR26: Role-Play Session component — assigned speaker role, hidden lines, tap-to-reveal answer flow, Perfect/Good/Missed rating, score screen.
++
+ ### FR Coverage Map
+ 
+ | FR | Epic | Description |
+@@ -180,6 +210,15 @@ UX-DR21: PWA install prompt — Make "add to home screen" feel rewarding, not te
+ | FR-031 | Epic 3 — Streaks, XP & Dashboard | Per-deck statistics |
+ | FR-041 | Epic 4 — Navigation, Settings & PWA | Data export |
+ | FR-042 | Epic 4 — Navigation, Settings & PWA | No account required |
++| FR-050 | Epic 5 — Grammar & Conversation | Grammar lesson viewer |
++| FR-051 | Epic 5 — Grammar & Conversation | Sentence word-by-word breakdown |
++| FR-052 | Epic 5 — Grammar & Conversation | HSK-level filtered grammar |
++| FR-053 | Epic 5 — Grammar & Conversation | Grammar companion SRS cards |
++| FR-060 | Epic 5 — Grammar & Conversation | Scripted conversation scenarios |
++| FR-061 | Epic 5 — Grammar & Conversation | Dialogue display with audio |
++| FR-062 | Epic 5 — Grammar & Conversation | Role-play mode |
++| FR-063 | Epic 5 — Grammar & Conversation | Conversation vocabulary extraction |
++| FR-064 | Epic 5 — Grammar & Conversation | XP for conversation completions |
+ 
+ ## Epic List
+ 
+@@ -550,3 +589,105 @@ So that my study experience is visually pleasing, legible, and usable everywhere
+ **When** the app loads
+ **Then** it functions correctly on Chrome, Firefox, Safari, Edge (latest 2 versions)
+ **And** on iOS Safari and Chrome Android
++
++## Epic 5: Grammar Lessons & Conversation Practice
++
++Users can study Chinese grammar patterns through structured lessons with word-by-word sentence breakdowns, and practice conversations in scripted dialogue scenarios with role-play mode.
++
++**FRs covered:** FR-050, FR-051, FR-052, FR-053, FR-060, FR-061, FR-062, FR-063, FR-064
++**UX-DRs covered:** UX-DR22, UX-DR23, UX-DR24, UX-DR25, UX-DR26
++**Architecture:** Grammar lesson components, conversation dialogue player, role-play session, grammar progress tracking, conversation vocabulary extraction
++
++### Story 5.1: Grammar Lesson Viewer & Example Card Integration
++
++As a learner,
++I want to study grammar patterns with clear explanations and see them broken down in example sentences,
++So that I understand how Chinese sentences are structured, not just individual words.
++
++**Acceptance Criteria:**
++
++**Given** I open a grammar lesson
++**When** the lesson loads
++**Then** I see the grammar pattern name, explanation in English, and 3-5 example sentences
++
++**Given** I am viewing example sentences in a grammar lesson
++**When** I tap an example sentence
++**Then** a breakdown view shows each word/phrase with: character, pinyin, translation, and grammatical role (subject, verb, object, modifier, particle)
++**And** the grammar pattern being taught is highlighted within the sentence
++
++**Given** a grammar lesson has companion flashcards
++**When** I complete the lesson
++**Then** grammar-specific cards are added to my review queue
++**And** those cards show the grammar pattern on the front and the breakdown on the back
++
++**Given** I am reviewing a grammar card
++**When** the card appears
++**Then** the front shows a sentence with the grammar pattern highlighted and asks "What grammar pattern is this?"
++**And** the back shows the pattern name + explanation
++
++### Story 5.2: Conversation Scenario Player
++
++As a learner,
++I want to practice reading and listening to real conversations,
++So that I can build listening comprehension and see vocabulary in context.
++
++**Acceptance Criteria:**
++
++**Given** I open a conversation scenario
++**When** it loads
++**Then** a multi-turn dialogue is displayed (2+ speakers, 5-15 exchanges)
++**And** each line shows: speaker name, Chinese text, pinyin, and English translation
++**And** audio auto-plays each line (Web Speech API)
++
++**Given** I am in a conversation scenario
++**When** I tap any line
++**Then** that line's audio replays
++**And** individual words in the line can be tapped to see dictionary popup (pinyin + definition)
++
++**Given** a conversation contains new vocabulary (not in my learned cards)
++**When** I complete the scenario
++**Then** I am prompted to optionally add the new words to a "Conversation Vocabulary" deck for SRS review
++
++### Story 5.3: Role-Play Dialogue Mode
++
++As a learner,
++I want to practice speaking by taking one side of a conversation,
++So that I build active recall and speaking confidence.
++
++**Acceptance Criteria:**
++
++**Given** I enter role-play mode for a conversation scenario
++**When** the scenario starts
++**Then** I am assigned one speaker role
++**And** the other speaker's lines are shown with audio
++**And** my character's lines are hidden — I must say/type them
++
++**Given** a line is my turn
++**When** I tap to reveal the answer
++**Then** the correct line is shown with pinyin and translation
++**And** I rate my accuracy (Perfect / Good / Missed)
++
++**Given** I complete a role-play session
++**When** the scenario ends
++**Then** I see a score showing how many lines I got Perfect/Good/Missed
++**And** XP is awarded for completed role-plays
++
++### Story 5.4: Grammar & Conversation Progress Tracking
++
++As a learner,
++I want to track which grammar points I've studied and how I'm progressing,
++So that I know what to review next and can see my growth.
++
++**Acceptance Criteria:**
++
++**Given** I have studied grammar lessons
++**When** I view the Progress tab
++**Then** a "Grammar" section shows: total grammar points studied, mastery level per point, and due-for-review count
++
++**Given** I have completed conversation scenarios
++**When** I view the Progress tab
++**Then** a "Conversations" section shows: total scenarios completed, vocabulary extracted, and role-play scores
++
++**Given** grammar cards are due for review
++**When** grammar cards are due
++**Then** they appear in the normal review queue with a "Grammar" badge
+diff --git a/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/.decision-log.md b/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/.decision-log.md
+index 5166416..7300857 100644
+--- a/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/.decision-log.md
++++ b/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/.decision-log.md
+@@ -32,8 +32,18 @@
+ - Added Appendix B: Assumptions Index
+ - Fixed Appendix letter sequencing
+ 
++## 2026-05-22 — Update: Add Grammar & Conversation Scope
++
++| Decision | Rationale |
++|----------|-----------|
++| Added grammar lessons (§5.6) with word-by-word sentence breakdown | New requirement — pattern-based grammar instruction with SRS companion cards |
++| Added conversation scenarios (§5.7) with role-play mode | New requirement — scripted dialogues for contextual practice |
++| Updated data schema with GrammarLesson, ConversationScenario, GrammarProgress | Supports new feature data models |
++| Clarified §8: scripted conversations in-scope, AI free-form conversation remains post-MVP | Distinguishes achievable MVP scope from future AI feature |
++| Added "Fluency-first" to core identity pillars | Reflects expanded scope beyond vocabulary-only |
++
+ ## Handoff
+ 
+-- ✅ PRD finalized and approved
+-- 📍 Next: `bmad-create-ux-design` OR `bmad-create-architecture` OR `bmad-create-epics-and-stories`
++- ✅ PRD updated with grammar & conversation scope
++- 📍 Next: `bmad-create-architecture` (new data models) OR `bmad-create-ux-design` (new screens) OR `bmad-create-epics-and-stories` (Epic 5)
+ - Run `bmad-help` for routing recommendations
+\ No newline at end of file
+diff --git a/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/prd.md b/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/prd.md
+index ee6c289..ada4526 100644
+--- a/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/prd.md
++++ b/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20/prd.md
+@@ -2,7 +2,7 @@
+ title: HanziLoop — Product Requirements Document
+ status: final
+ created: 2026-05-20
+-updated: 2026-05-20
++updated: 2026-05-22
+ doc_workspace: D:/WebDevPersonal/hanzi-loop/_bmad-output/planning-artifacts/prds/prd-hanzi-loop-2026-05-20
+ ---
+ 
+@@ -31,6 +31,7 @@ HanziLoop is a free, open-source Chinese micro-learning app that helps users bui
+ | Open | Source code public (MIT/Apache 2.0), community-contributed |
+ | Local-first | Data stays on device, no account required, privacy by default |
+ | Gamified | Streaks, XP, Chinese-specific mechanics that make daily practice feel rewarding |
++| Fluency-first | Vocabulary, grammar, and conversation practice integrated into one loop — not just flashcards |
+ 
+ ---
+ 
+@@ -179,7 +180,33 @@ HanziLoop is a free, open-source Chinese micro-learning app that helps users bui
+ - Cards new/learning/review/mastered
+ - Average accuracy rate
+ 
+-### 5.5 Data Management
++### 5.6 Grammar Lessons
++
++**FR-050**: Display grammar lessons showing a grammar pattern with explanation, example sentences, and usage notes.
++
++**FR-051**: Each example sentence in a grammar lesson shows a word-by-word breakdown (character, pinyin, translation, grammatical role).
++
++**FR-052**: Grammar patterns are tagged to HSK levels and can be filtered by level.
++
++**FR-053**: Completed grammar lessons generate companion review cards that appear in the SRS review queue with a "Grammar" badge.
++
++> **Acceptance criteria**: Grammar lessons are structured content (JSON) — pattern name, explanation (English), 3-5 examples, related HSK level. Community-contributed.
++
++### 5.7 Conversation Practice
++
++**FR-060**: Pre-written conversation scenarios with multi-turn dialogue between 2+ speakers (5-15 exchanges per scenario).
++
++**FR-061**: Each dialogue line shows speaker name, Chinese text, pinyin, and English translation, with audio playback via Web Speech API.
++
++**FR-062**: Role-play mode — user takes one speaker's role, prompted to recall/type their lines, then rates accuracy (Perfect / Good / Missed).
++
++**FR-063**: New vocabulary encountered in conversations can be optionally added to a "Conversation Vocabulary" deck for SRS review.
++
++**FR-064**: Conversation scenarios are scorable — XP awarded for completion and role-play accuracy.
++
++> **Acceptance criteria**: Scripted, pre-authored conversations. Not AI-generated. Community-contributable format. Minimum 5 scenarios at launch aligned to HSK 1 vocabulary.
++
++### 5.8 Data Management
+ 
+ **FR-040**: All data stored locally via IndexedDB:
+ - User progress (streak, XP, settings)
+@@ -249,6 +276,28 @@ ReviewData (per card):
+   - interval (days)
+   - nextReviewDate
+   - lastReviewDate
++
++GrammarLesson:
++  - id
++  - patternName (e.g., "是...的 construction")
++  - explanation (English)
++  - hskLevel
++  - examples (array of { sentence, breakdown: [{ word, pinyin, translation, role }] })
++
++ConversationScenario:
++  - id
++  - title
++  - description
++  - hskLevel
++  - dialogues (array of { speaker, chinese, pinyin, english })
++  - characterARole
++  - characterBRole
++
++GrammarProgress (per user):
++  - grammarLessonId
++  - status (new / learning / mastered)
++  - lastReviewed
++  - accuracy
+ ```
+ 
+ ---
+@@ -284,7 +333,7 @@ ReviewData (per card):
+ 
+ | Feature | Rationale |
+ |---------|-----------|
+-| AI Conversation Partner | Requires API costs, complex voice handling |
++| AI Conversation Partner (free-form) | Scripted conversation scenarios are in-scope (see §5.7); AI-driven free-form conversation remains post-MVP due to API costs and voice complexity |
+ | Cloud Sync | MVP focuses on local-first simplicity |
+ | Community Deck Sharing | Requires backend, moderation |
+ | Chinese-specific gamification (stroke scenes, tone melodies) | Core SRS + streaks sufficient for MVP |
+diff --git a/_bmad-output/planning-artifacts/sprint-change-proposal-2026-05-22.md b/_bmad-output/planning-artifacts/sprint-change-proposal-2026-05-22.md
+new file mode 100644
+index 0000000..6999cc1
+--- /dev/null
++++ b/_bmad-output/planning-artifacts/sprint-change-proposal-2026-05-22.md
+@@ -0,0 +1,201 @@
++---
++title: Sprint Change Proposal — Add Grammar & Conversation Practice
++status: draft
++created: 2026-05-22
++project: hanzi-loop
++---
++
++# Sprint Change Proposal: Grammar Lessons & Conversation Practice
++
++## 1. Issue Summary
++
++**Trigger**: New requirement — the current HanziLoop plan covers vocabulary learning only (HSK flashcards + SRS). There is no grammar instruction or conversation practice, which is a gap for achieving real Mandarin fluency.
++
++**Change description**: Add grammar teaching (dedicated lessons + example sentence breakdowns) and conversation practice (dialogue-based scenarios) to the product scope.
++
++**Category**: Strategic scope expansion
++
++## 2. Impact Analysis
++
++### Epic Impact
++
++| Epic | Status | Impact |
++|------|--------|--------|
++| Epic 1 — Core Review Loop | Done | None |
++| Epic 2 — Deck & Card Management | Backlog | Minor: card model can optionally include `grammarNotes` field |
++| Epic 3 — Streaks, XP & Dashboard | Backlog | Minor: dashboard can show grammar/conversation progress |
++| Epic 4 — Navigation, Settings & PWA | Backlog | Minor: settings can include grammar level preference |
++| **Epic 5 — Grammar & Conversation (NEW)** | **New** | **Full scope — see below** |
++
++### Artifact Conflicts
++
++| Artifact | Change Required |
++|----------|----------------|
++| PRD | Add new requirements section (grammar lessons, conversation scenarios). Update "Out of Scope" section — AI Conversation Partner may move into scope. |
++| Architecture | New data models: `GrammarLesson`, `ConversationScenario`, `DialogueTurn`. New UI components: lesson viewer, dialogue player. |
++| UX Design | New screens: grammar lesson viewer, conversation scenario player, dialogue interaction. |
++| Epics & Stories | Add Epic 5 with 3-4 stories (see Section 4). |
++| Sprint Plan | Re-plan to include Epic 5 after current epics or in parallel. |
++
++### Technical Impact
++
++- **Data layer**: New Dexie.js tables for grammar lessons and conversation scenarios
++- **Content**: Need grammar lesson content (HSK-aligned grammar patterns) and dialogue scripts
++- **UI**: Lesson viewer component, dialogue/card-based conversation interaction
++- **Audio**: Web Speech API already supports sentence-level TTS, usable for dialogues
++
++## 3. Recommended Approach
++
++**Path**: Direct Adjustment — add Epic 5 to the existing plan.
++
++**Rationale**: Existing Epics 1-4 deliver the vocabulary+SRS+gamification core and are fully specified. Epic 5 is purely additive with no dependency conflicts. No rollback or MVP reduction needed.
++
++**Effort**: High (new content models, UI patterns, lesson content authoring)
++**Risk**: Medium (well-contained within Epic 5)
++
++## 4. Detailed Change Proposals
++
++### 4.1 New Epic 5: Grammar Lessons & Conversation Practice
++
++**Epic goal**: Users can learn Chinese grammar patterns through structured lessons and practice conversations in dialogue-based scenarios, building toward real conversational ability.
++
++**FRs covered (new)**:
++- FR-050: Grammar lesson viewer — display grammar pattern with explanation, examples, and usage notes
++- FR-051: Grammar example cards — flashcards showing grammar points in context with breakdown (subject, verb, object, particle, etc.)
++- FR-052: Conversation scenarios — dialogue-based practice where user reads/listens to a scripted conversation
++- FR-053: Role-play mode — user takes one side of a dialogue, prompted for responses
++- FR-054: Grammar progress tracking — track which grammar points have been studied and mastery level
++- FR-055: Conversation vocabulary extraction — automatically flag new vocabulary from conversations for review
++
++#### Story 5.1: Grammar Lesson Viewer & Example Card Integration
++
++As a learner,
++I want to study grammar patterns with clear explanations and see them broken down in example sentences,
++So that I understand how Chinese sentences are structured, not just individual words.
++
++**Acceptance Criteria:**
++
++**Given** I open a grammar lesson
++**When** the lesson loads
++**Then** I see the grammar pattern name (e.g., 是...的 construction), explanation in English, and 3-5 example sentences
++
++**Given** I am viewing example sentences in a grammar lesson
++**When** I tap an example sentence
++**Then** a breakdown view shows each word/phrase with: character, pinyin, translation, and grammatical role (subject, verb, object, modifier, particle)
++**And** the grammar pattern being taught is highlighted within the sentence
++
++**Given** a grammar lesson has companion flashcards
++**When** I complete the lesson
++**Then** grammar-specific cards are added to my review queue
++**And** those cards show the grammar pattern on the front and the breakdown on the back
++
++**Given** I am reviewing a grammar card
++**When** the card appears
++**Then** the front shows a sentence with the grammar pattern highlighted and asks "What grammar pattern is this?"
++**And** the back shows the pattern name + explanation
++
++#### Story 5.2: Conversation Scenario Player
++
++As a learner,
++I want to practice reading and listening to real conversations,
++So that I can build listening comprehension and see vocabulary in context.
++
++**Acceptance Criteria:**
++
++**Given** I open a conversation scenario
++**When** it loads
++**Then** a multi-turn dialogue is displayed (2+ speakers, 5-15 exchanges)
++**And** each line shows: speaker name, Chinese text, pinyin, and English translation
++**And** audio auto-plays each line (Web Speech API)
++
++**Given** I am in a conversation scenario
++**When** I tap any line
++**Then** that line's audio replays
++**And** individual words in the line can be tapped to see dictionary popup (pinyin + definition)
++
++**Given** a conversation contains new vocabulary (not in my learned cards)
++**When** I complete the scenario
++**Then** I am prompted to optionally add the new words to a "Conversation Vocabulary" deck for SRS review
++
++#### Story 5.3: Role-Play Dialogue Mode
++
++As a learner,
++I want to practice speaking by taking one side of a conversation,
++So that I build active recall and speaking confidence.
++
++**Acceptance Criteria:**
++
++**Given** I enter role-play mode for a conversation scenario
++**When** the scenario starts
++**Then** I am assigned one speaker role
++**And** the other speaker's lines are shown with audio
++**And** my character's lines are hidden — I must say/type them
++
++**Given** a line is my turn
++**When** I tap to reveal the answer
++**Then** the correct line is shown with pinyin and translation
++**And** I rate my accuracy (Perfect / Good / Missed)
++
++**Given** I complete a role-play session
++**When** the scenario ends
++**Then** I see a score showing how many lines I got Perfect/Good/Missed
++**And** XP is awarded for completed role-plays
++
++#### Story 5.4: Grammar & Conversation Progress Tracking
++
++As a learner,
++I want to track which grammar points I've studied and how I'm progressing,
++So that I know what to review next and can see my growth.
++
++**Acceptance Criteria:**
++
++**Given** I have studied grammar lessons
++**When** I view the Progress tab
++**Then** a "Grammar" section shows: total grammar points studied, mastery level per point, and due-for-review count
++
++**Given** I have completed conversation scenarios
++**When** I view the Progress tab
++**Then** a "Conversations" section shows: total scenarios completed, vocabulary extracted, and role-play scores
++
++**Given** grammar cards are due for review
++**When** grammar cards are due
++**Then** they appear in the normal review queue with a "Grammar" badge
++
++### 4.2 PRD Updates Needed
++
++- **§5 Core Features (MVP)**: Add new §5.6 Grammar Lessons and §5.7 Conversation Practice sections
++- **§8 Out of Scope (Post-MVP)**: Move "AI Conversation Partner" to note that basic conversation scenarios are now in scope; advanced AI-driven conversations remain post-MVP
++- **§2 Product Vision**: Update to reflect grammar+conversation as part of core fluency goal
++- **Data Schema (§6.3)**: Add GrammarLesson and ConversationScenario tables
++
++### 4.3 Architecture Updates Needed
++
++- New Dexie.js tables: `grammarLessons`, `conversationScenarios`, `dialogueTurns`, `grammarProgress`
++- New library: `lib/grammar/` for grammar lesson logic, `lib/conversation/` for dialogue flow
++- New components: `GrammarLessonViewer`, `ConversationPlayer`, `RolePlaySession`, `GrammarCard`
++- Content files: JSON structures for grammar lessons and conversation scripts
++
++### 4.4 UX Updates Needed
++
++- New screen: Grammar lesson view (pattern explanation + example breakdowns)
++- New screen: Conversation scenario view (dialogue display)
++- New screen: Role-play mode (prompt-response flow)
++- New components: Grammar breakdown card, dialogue bubble, role assignment UI
++- Extend Progress dashboard: Grammar progress section, conversation stats
++
++## 5. Implementation Handoff
++
++**Change scope**: **Major** — requires fundamental replan with PM/Architect involvement
++
++| Role | Responsibility |
++|------|---------------|
++| **PM (John)** | Review and approve PRD updates for grammar & conversation scope |
++| **Architect (Winston)** | Design data models (GrammarLesson, ConversationScenario) and architecture updates |
++| **UX Designer (Sally)** | Design new screens: lesson viewer, dialogue player, role-play flow |
++| **Dev (Amelia)** | Implement Epic 5 stories after PRD/Architecture/UX are approved |
++| **Tech Writer (Paige)** | Document grammar lesson content format for community contributors |
++
++**Suggested sequencing**:
++1. Update PRD → 2. Update Architecture → 3. Update UX Design → 4. Update Epics (add Epic 5) → 5. Sprint Planning → 6. Dev Story cycle for Epic 5
++
++Or: proceed incrementally — approve this proposal first, then update PRD next.
+diff --git a/_bmad-output/planning-artifacts/ux-design-specification.md b/_bmad-output/planning-artifacts/ux-design-specification.md
+index a14c028..3969200 100644
+--- a/_bmad-output/planning-artifacts/ux-design-specification.md
++++ b/_bmad-output/planning-artifacts/ux-design-specification.md
+@@ -1,14 +1,17 @@
+ ---
+ stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
++updatedAt: '2026-05-22'
+ inputDocuments:
+   - brief.md
+   - prd.md
++  - prd-hanzi-loop-2026-05-20/prd.md
++  - sprint-change-proposal-2026-05-22.md
+ ---
+ 
+ # UX Design Specification HanziLoop
+ 
+ **Author:** User
+-**Date:** 2026-05-20
++**Date:** 2026-05-22
+ 
+ ---
+ 
+@@ -36,6 +39,7 @@ A free, open-source Chinese micro-learning app that helps users build real Manda
+ 2. **Onboarding without friction** — No account required means no barrier to entry, but how do we guide them?
+ 3. **Offline-first UX** — How to make the "no network" state feel normal, not broken?
+ 4. **Gamification that feels authentic** — Not shallow badges, but meaningful Chinese-specific mechanics
++5. **Grammar & conversation integration** — Adding lesson-based and dialogue-based learning without disrupting the core SRS loop
+ 
+ ### Design Opportunities
+ 
+@@ -54,7 +58,11 @@ A free, open-source Chinese micro-learning app that helps users build real Manda
+ - Average 5-10 minutes per session
+ - Primary value: efficient, rewarding vocabulary reinforcement
+ 
+-**Why this matters:** Everything else (decks, stats, settings) is secondary. The review flow IS the product.
++**Secondary Actions:**
++- **Grammar lessons** — Study patterns with sentence breakdowns, generate companion SRS cards
++- **Conversation scenarios** — Read/listen to dialogues, practice with role-play mode
++
++**Why the review loop matters:** The SRS review is the daily habit. Grammar and conversation are deeper dives that feed back into the review loop via companion cards and extracted vocabulary.
+ 
+ ### Platform Strategy
+ 
+@@ -264,6 +272,27 @@ The defining experience is the SRS review session — users do this 90% of the t
+ - Shows: cards reviewed, XP earned, next review time
+ - "Come back tomorrow" — no pressure
+ 
++**5. Grammar Lesson:**
++- Open grammar tab → browse patterns by HSK level
++- Select lesson → see pattern explanation + example sentences
++- Tap any example → word-by-word breakdown (character, pinyin, translation, grammatical role)
++- Complete lesson → grammar companion cards added to review queue
++- Lesson marked as "studied" in progress
++
++**6. Conversation Scenario:**
++- Open conversation tab → browse scenarios by HSK level
++- Select scenario → read/listen to multi-turn dialogue
++- Tap any word → dictionary popup (pinyin + definition)
++- Complete → prompted to add new vocab to review queue
++
++**7. Role-Play Mode:**
++- From a scenario, enter role-play
++- Assigned one speaker role
++- Other speaker's lines appear with audio
++- Your lines hidden — tap to reveal answer
++- Rate accuracy (Perfect / Good / Missed)
++- Session ends with score + XP awarded
++
+ ---
+ 
+ ## 8. Visual Design Foundation
+@@ -406,10 +435,57 @@ flowchart TD
+     H --> I[Start reviewing]
+ ```
+ 
++### Studying a Grammar Lesson
++
++For learners studying sentence structure.
++
++```mermaid
++flowchart TD
++    A[Grammar tab] --> B[Browse patterns by HSK level]
++    B --> C[Select lesson: 是...的]
++    C --> D[See pattern explanation]
++    D --> E[Scroll example sentences]
++    E --> F{Tap an example?}
++    F -->|Yes| G[Word-by-word breakdown]
++    G --> H[See: 是=verb 'to be', 的=possession particle...]
++    H --> E
++    F -->|No| I[Mark lesson complete]
++    I --> J[Grammar cards added to review queue]
++    J --> K[Continue or return to Grammar list]
++```
++
++### Practicing a Conversation Scenario
++
++For building contextual listening and speaking.
++
++```mermaid
++flowchart TD
++    A[Conversation tab] --> B[Browse scenarios]
++    B --> C[Select: Ordering food]
++    C --> D[Read/listen to dialogue]
++    D --> E{Tap a word?}
++    E -->|Yes| F[Dictionary popup: pinyin + definition]
++    F --> D
++    E -->|No| G[Complete scenario]
++    G --> H{Add new vocab to queue?}
++    H -->|Yes| I[Words added to Conversation deck]
++    H -->|No| J[Return to scenario list]
++    J --> K[Optional: Enter Role-play mode]
++    K --> L[Assigned role: Customer]
++    L --> M[Waiter lines shown + audio]
++    M --> N[Say/type your line → tap to reveal]
++    N --> O[Rate accuracy: Perfect / Good / Missed]
++    O --> P{More lines?}
++    P -->|Yes| M
++    P -->|No| Q[Score screen + XP awarded]
++```
++
+ ### Journey Patterns
+ 
+ - **Review flow**: Open → Do → Rate → Repeat → Done. Every journey is a simple loop.
+ - **Onboarding**: Progressive disclosure — no walls of text, learn by doing.
++- **Grammar**: Explain → Show examples → Break down → Generate review cards.
++- **Conversation**: Listen → Read → Tap words → Complete → Optional role-play.
+ - **Error handling**: Undo button, always accessible.
+ 
+ ### Flow Optimization Principles
+@@ -439,6 +515,10 @@ flowchart TD
+ | **Streak Badge** | Fire + streak count in header | 2 |
+ | **Audio Button** | Pronunciation replay | 2 |
+ | **Tone Indicator** | Colored tone mark on pinyin | 3 |
++| **Grammar Lesson Viewer** | Pattern explanation + word-by-word sentence breakdown | Epic 5 |
++| **Grammar Card** | SRS card with grammar pattern on front, breakdown on back | Epic 5 |
++| **Dialogue Player** | Multi-turn dialogue display with audio + word tap | Epic 5 |
++| **Role-Play Session** | Prompt → reveal → rate (Perfect/Good/Missed) flow | Epic 5 |
+ 
+ ### Component Spec — Flashcard
+ 
+@@ -451,9 +531,10 @@ flowchart TD
+ 
+ ### Implementation Roadmap
+ 
+-- **Phase 1** (MVP): Flashcard, Rating Bar, Progress Bar, Deck Card
+-- **Phase 2**: Empty States, Streak Badge, Audio Button
+-- **Phase 3**: Tone Indicator, animations, polish
++- **Phase 1** (Epic 1–2): Flashcard, Rating Bar, Progress Bar, Deck Card
++- **Phase 2** (Epic 3): Empty States, Streak Badge, Audio Button
++- **Phase 3** (Epic 4): Tone Indicator, animations, polish
++- **Phase 4** (Epic 5): Grammar Lesson Viewer, Grammar Card, Dialogue Player, Role-Play Session
+ 
+ ---
+ 
+@@ -476,8 +557,10 @@ flowchart TD
+ 
+ ### Navigation
+ 
+-- Bottom tab bar: **Review | Decks | Progress | Settings**
++- Bottom tab bar: **Review | Decks | Grammar | Conversation | Progress | Settings**
+ - Review is default landing tab
++- Grammar tab: browse lessons by HSK level
++- Conversation tab: browse scenarios by HSK level
+ - No back button on Review — always actionable
+ 
+ ### Empty States
+diff --git a/app/decks/[id]/page.tsx b/app/decks/[id]/page.tsx
+new file mode 100644
+index 0000000..b34e230
+--- /dev/null
++++ b/app/decks/[id]/page.tsx
+@@ -0,0 +1,281 @@
++'use client'
++
++import { useState, useEffect, useCallback } from 'react'
++import { useParams, useRouter } from 'next/navigation'
++import { getDeckById, deleteDeck } from '@/lib/db/deck-crud'
++import {
++  getCardsByDeckIdPaginated,
++  createCard,
++  updateCard,
++  deleteCard,
++  getCardsByDeckId,
++} from '@/lib/db/card-crud'
++import { CardRow, getMasteryStatus } from '@/components/decks/card-row'
++import { EmptyState } from '@/components/decks/empty-state'
++import { AddCardForm } from '@/components/decks/add-card-form'
++import { EditCardDialog } from '@/components/decks/edit-card-dialog'
++import { db } from '@/lib/db/schema'
++import type { Deck, Card } from '@/types'
++
++const PAGE_SIZE = 50
++
++export default function DeckDetailPage() {
++  const params = useParams()
++  const router = useRouter()
++  const deckId = params.id as string
++
++  const [deck, setDeck] = useState<Deck | null>(null)
++  const [cards, setCards] = useState<Card[]>([])
++  const [totalCards, setTotalCards] = useState(0)
++  const [page, setPage] = useState(1)
++  const [loading, setLoading] = useState(true)
++  const [error, setError] = useState<string | null>(null)
++  const [showAddForm, setShowAddForm] = useState(false)
++  const [editingCard, setEditingCard] = useState<Card | null>(null)
++  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
++  const [deletingCardId, setDeletingCardId] = useState<string | null>(null)
++
++  const loadDeck = useCallback(async () => {
++    try {
++      setLoading(true)
++      setError(null)
++      const [deckData, { cards: pageCards, total }] = await Promise.all([
++        getDeckById(deckId),
++        getCardsByDeckIdPaginated(deckId, page, PAGE_SIZE),
++      ])
++      if (!deckData) {
++        setError('Deck not found')
++        return
++      }
++      setDeck(deckData)
++      setCards(pageCards)
++      setTotalCards(total)
++    } catch (err) {
++      setError(err instanceof Error ? err.message : 'Failed to load deck')
++    } finally {
++      setLoading(false)
++    }
++  }, [deckId, page])
++
++  useEffect(() => {
++    loadDeck()
++  }, [loadDeck])
++
++  const handleAddCard = async (data: { character: string; pinyin: string; definition: string; exampleSentence?: string }) => {
++    try {
++      await createCard(deckId, data)
++      setShowAddForm(false)
++      loadDeck()
++    } catch (err) {
++      console.error('Failed to add card:', err)
++    }
++  }
++
++  const handleEditCard = async (data: { character: string; pinyin: string; definition: string; exampleSentence?: string }) => {
++    if (!editingCard) return
++    try {
++      await updateCard(editingCard.id, data)
++      setEditingCard(null)
++      loadDeck()
++    } catch (err) {
++      console.error('Failed to update card:', err)
++    }
++  }
++
++  const handleDeleteCard = async (cardId: string) => {
++    try {
++      await deleteCard(cardId, deckId)
++      setDeletingCardId(null)
++      loadDeck()
++    } catch (err) {
++      console.error('Failed to delete card:', err)
++    }
++  }
++
++  const handleDeleteDeck = async () => {
++    if (!deck) return
++    try {
++      await deleteDeck(deck.id)
++      router.push('/decks')
++    } catch (err) {
++      console.error('Failed to delete deck:', err)
++    }
++  }
++
++  if (loading) {
++    return (
++      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" role="status" aria-live="polite">
++        <div className="text-center">
++          <div className="mb-4">
++            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 animate-spin">
++              <div className="w-8 h-8 rounded-full border-4 border-amber-200 border-t-amber-600" />
++            </div>
++          </div>
++          <p className="text-slate-600 font-medium">Loading deck...</p>
++        </div>
++      </div>
++    )
++  }
++
++  if (error || !deck) {
++    return (
++      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-4" role="alert">
++        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
++          <div className="text-5xl mb-4">⚠️</div>
++          <h1 className="text-2xl font-bold text-slate-900 mb-2">Deck not found</h1>
++          <p className="text-slate-600 mb-6">{error || 'This deck does not exist.'}</p>
++          <button
++            onClick={() => router.push('/decks')}
++            className="px-6 py-2 rounded-lg font-medium bg-amber-600 text-white hover:bg-amber-700 transition-colors"
++          >
++            Back to Decks
++          </button>
++        </div>
++      </div>
++    )
++  }
++
++  const totalPages = Math.ceil(totalCards / PAGE_SIZE)
++  const isCustomDeck = !deck.isBuiltIn
++
++  return (
++    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
++      <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
++        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
++          <div className="flex items-center gap-3 min-w-0">
++            <button
++              onClick={() => router.push('/decks')}
++              className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
++              aria-label="Back to decks"
++            >
++              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
++              </svg>
++            </button>
++            <div className="min-w-0">
++              <h1 className="text-xl font-bold text-slate-900 truncate">{deck.name}</h1>
++              <p className="text-sm text-slate-500">{totalCards} card{totalCards !== 1 ? 's' : ''}</p>
++            </div>
++          </div>
++          <div className="flex items-center gap-2">
++            <button
++              onClick={() => setShowAddForm(true)}
++              className="
++                px-4 py-2 rounded-lg font-semibold text-sm
++                bg-gradient-to-r from-amber-500 to-red-500 text-white
++                hover:from-amber-600 hover:to-red-600
++                transition-all duration-200 shadow-md
++                active:scale-95
++              "
++            >
++              + Add Card
++            </button>
++            {isCustomDeck && (
++              <button
++                onClick={() => {
++                  if (window.confirm(`Delete "${deck.name}" and all its cards? This cannot be undone.`)) {
++                    handleDeleteDeck()
++                  }
++                }}
++                className="
++                  p-2 rounded-lg text-sm font-medium
++                  text-slate-400 hover:text-red-500 hover:bg-red-50
++                  transition-colors
++                "
++                aria-label="Delete deck"
++              >
++                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
++                </svg>
++              </button>
++            )}
++          </div>
++        </div>
++      </header>
++
++      <main className="max-w-4xl mx-auto px-4 py-6 space-y-4">
++        {showAddForm && (
++          <AddCardForm
++            onSave={handleAddCard}
++            onCancel={() => setShowAddForm(false)}
++          />
++        )}
++
++        {cards.length === 0 && !showAddForm ? (
++          <EmptyState
++            title={isCustomDeck ? "No cards yet" : "No cards"}
++            description={isCustomDeck ? "Add your first card to start studying." : "This deck has no cards."}
++            actionLabel={isCustomDeck ? "+ Add Card" : undefined}
++            onAction={isCustomDeck ? () => setShowAddForm(true) : undefined}
++          />
++        ) : (
++          <div className="space-y-2">
++            {cards.map(card => (
++              <CardRow
++                key={card.id}
++                card={card}
++                masteryStatus="New"
++                showActions={isCustomDeck}
++                onEdit={isCustomDeck ? () => setEditingCard(card) : undefined}
++                onDelete={isCustomDeck ? () => setDeletingCardId(card.id) : undefined}
++              />
++            ))}
++          </div>
++        )}
++
++        {totalPages > 1 && (
++          <div className="flex items-center justify-center gap-3 py-4">
++            <button
++              onClick={() => setPage(p => Math.max(1, p - 1))}
++              disabled={page === 1}
++              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
++            >
++              Previous
++            </button>
++            <span className="text-sm text-slate-500">
++              Page {page} of {totalPages}
++            </span>
++            <button
++              onClick={() => setPage(p => Math.min(totalPages, p + 1))}
++              disabled={page === totalPages}
++              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
++            >
++              Next
++            </button>
++          </div>
++        )}
++      </main>
++
++      <EditCardDialog
++        open={editingCard !== null}
++        card={editingCard}
++        onClose={() => setEditingCard(null)}
++        onSave={handleEditCard}
++      />
++
++      {/* Delete confirmation for individual cards */}
++      {deletingCardId && (
++        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
++          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6">
++            <h2 className="text-xl font-bold text-slate-900 mb-2">Delete Card</h2>
++            <p className="text-slate-600 mb-6">Remove this card from the deck? This cannot be undone.</p>
++            <div className="flex gap-3">
++              <button
++                onClick={() => setDeletingCardId(null)}
++                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors"
++              >
++                Cancel
++              </button>
++              <button
++                onClick={() => handleDeleteCard(deletingCardId)}
++                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-red-500 text-white hover:bg-red-600 transition-all shadow-md"
++              >
++                Delete
++              </button>
++            </div>
++          </div>
++        </div>
++      )}
++    </div>
++  )
++}
+diff --git a/app/decks/page.tsx b/app/decks/page.tsx
+new file mode 100644
+index 0000000..13d0a61
+--- /dev/null
++++ b/app/decks/page.tsx
+@@ -0,0 +1,164 @@
++'use client'
++
++import { useState, useEffect, useCallback } from 'react'
++import { useRouter } from 'next/navigation'
++import { getAllDecks, createDeck } from '@/lib/db/deck-crud'
++import { DeckCard } from '@/components/decks/deck-card'
++import { EmptyState } from '@/components/decks/empty-state'
++import { NewDeckDialog } from '@/components/decks/new-deck-dialog'
++import type { Deck } from '@/types'
++
++export default function DecksPage() {
++  const router = useRouter()
++  const [decks, setDecks] = useState<Deck[]>([])
++  const [loading, setLoading] = useState(true)
++  const [error, setError] = useState<string | null>(null)
++  const [showNewDeck, setShowNewDeck] = useState(false)
++
++  const loadDecks = useCallback(async () => {
++    try {
++      setLoading(true)
++      setError(null)
++      const allDecks = await getAllDecks()
++      setDecks(allDecks)
++    } catch (err) {
++      setError(err instanceof Error ? err.message : 'Failed to load decks')
++    } finally {
++      setLoading(false)
++    }
++  }, [])
++
++  useEffect(() => {
++    loadDecks()
++  }, [loadDecks])
++
++  const handleCreateDeck = async (name: string, description?: string) => {
++    try {
++      const deck = await createDeck(name, description)
++      setShowNewDeck(false)
++      router.push(`/decks/${deck.id}`)
++    } catch (err) {
++      console.error('Failed to create deck:', err)
++    }
++  }
++
++  if (loading) {
++    return (
++      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" role="status" aria-live="polite">
++        <div className="text-center">
++          <div className="mb-4">
++            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 animate-spin">
++              <div className="w-8 h-8 rounded-full border-4 border-amber-200 border-t-amber-600" />
++            </div>
++          </div>
++          <p className="text-slate-600 font-medium">Loading decks...</p>
++        </div>
++      </div>
++    )
++  }
++
++  if (error) {
++    return (
++      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-4" role="alert">
++        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
++          <div className="text-5xl mb-4">⚠️</div>
++          <h1 className="text-2xl font-bold text-slate-900 mb-2">Something went wrong</h1>
++          <p className="text-slate-600 mb-6">{error}</p>
++          <button
++            onClick={loadDecks}
++            className="px-6 py-2 rounded-lg font-medium bg-amber-600 text-white hover:bg-amber-700 transition-colors"
++          >
++            Try Again
++          </button>
++        </div>
++      </div>
++    )
++  }
++
++  const builtInDecks = decks.filter(d => d.isBuiltIn)
++  const customDecks = decks.filter(d => !d.isBuiltIn)
++
++  return (
++    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
++      <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
++        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
++          <h1 className="text-xl font-bold text-slate-900">Decks</h1>
++          <button
++            onClick={() => setShowNewDeck(true)}
++            className="
++              px-4 py-2 rounded-lg font-semibold text-sm
++              bg-gradient-to-r from-amber-500 to-red-500 text-white
++              hover:from-amber-600 hover:to-red-600
++              transition-all duration-200 shadow-md
++              active:scale-95
++              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
++            "
++          >
++            + New Deck
++          </button>
++        </div>
++      </header>
++
++      <main className="max-w-6xl mx-auto px-4 py-6 space-y-8">
++        {decks.length === 0 ? (
++          <EmptyState
++            title="No decks yet"
++            description="Create your first deck to start studying vocabulary."
++            actionLabel="Create Deck"
++            onAction={() => setShowNewDeck(true)}
++          />
++        ) : (
++          <>
++            {builtInDecks.length > 0 && (
++              <section>
++                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Built-in</h2>
++                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
++                  {builtInDecks.map(deck => (
++                    <DeckCard
++                      key={deck.id}
++                      deck={deck}
++                      onClick={() => router.push(`/decks/${deck.id}`)}
++                    />
++                  ))}
++                </div>
++              </section>
++            )}
++
++            {customDecks.length > 0 && (
++              <section>
++                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">My Decks</h2>
++                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
++                  {customDecks.map(deck => (
++                    <DeckCard
++                      key={deck.id}
++                      deck={deck}
++                      onClick={() => router.push(`/decks/${deck.id}`)}
++                    />
++                  ))}
++                </div>
++              </section>
++            )}
++
++            {customDecks.length === 0 && (
++              <section>
++                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">My Decks</h2>
++                <EmptyState
++                  title="Create your first deck"
++                  description="Build custom vocabulary lists to study beyond the built-in HSK deck."
++                  actionLabel="Create Deck"
++                  onAction={() => setShowNewDeck(true)}
++                />
++              </section>
++            )}
++          </>
++        )}
++      </main>
++
++      <NewDeckDialog
++        open={showNewDeck}
++        onClose={() => setShowNewDeck(false)}
++        onConfirm={handleCreateDeck}
++      />
++    </div>
++  )
++}
+diff --git a/app/layout-client.tsx b/app/layout-client.tsx
+index 0342d30..50ced2c 100644
+--- a/app/layout-client.tsx
++++ b/app/layout-client.tsx
+@@ -25,12 +25,9 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
+     async function check() {
+       const needsOnboarding = await checkOnboardingStatus()
+       setOnboardingChecked(true)
+-
+-      const isOnboardingPath = pathname === ONBOARDING_PATH
+-
+-      if (needsOnboarding && !isOnboardingPath) {
++      if (needsOnboarding && pathname !== ONBOARDING_PATH) {
+         router.replace(ONBOARDING_PATH)
+-      } else if (!needsOnboarding && isOnboardingPath) {
++      } else if (!needsOnboarding && pathname === ONBOARDING_PATH) {
+         router.replace(REVIEW_PATH)
+       }
+     }
+@@ -42,21 +39,9 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
+     return (
+       <div className="flex items-center justify-center min-h-screen bg-red-50 p-4">
+         <div className="bg-white rounded-lg shadow-lg p-6 max-w-md text-center">
+-          <h1 className="text-2xl font-bold text-red-600 mb-2">
+-            Database Error
+-          </h1>
+-          <p className="text-slate-700 mb-4">
+-            {error.message || 'Failed to initialize the database'}
+-          </p>
+-          <button
+-            onClick={() => window.location.reload()}
+-            className="
+-              bg-blue-600 text-white px-4 py-2 rounded
+-              hover:bg-blue-700 transition-colors
+-            "
+-          >
+-            Reload Page
+-          </button>
++          <h1 className="text-2xl font-bold text-red-600 mb-2">Database Error</h1>
++          <p className="text-slate-700 mb-4">{error.message || 'Failed to initialize the database'}</p>
++          <button onClick={() => window.location.reload()} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors">Reload Page</button>
+         </div>
+       </div>
+     )
+@@ -77,5 +62,19 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
+     )
+   }
+ 
+-  return <>{children}</>
++  return (
++    <div>
++      <nav className="bg-white/90 backdrop-blur-sm border-b border-amber-200 sticky top-0 z-40">
++        <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-center gap-6 text-sm">
++          <a href="/review" className={`font-medium transition-colors ${pathname.startsWith('/review') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
++            Review
++          </a>
++          <a href="/decks" className={`font-medium transition-colors ${pathname.startsWith('/decks') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
++            Decks
++          </a>
++        </div>
++      </nav>
++      {children}
++    </div>
++  )
+ }
+diff --git a/components/decks/add-card-form.test.tsx b/components/decks/add-card-form.test.tsx
+new file mode 100644
+index 0000000..294c644
+--- /dev/null
++++ b/components/decks/add-card-form.test.tsx
+@@ -0,0 +1,62 @@
++import { describe, it, expect, vi } from 'vitest'
++import { render, screen } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { AddCardForm } from './add-card-form'
++
++describe('AddCardForm', () => {
++  it('renders form fields', () => {
++    render(<AddCardForm onSave={vi.fn()} onCancel={vi.fn()} />)
++    expect(screen.getByLabelText(/Character/)).toBeInTheDocument()
++    expect(screen.getByLabelText(/Definition/)).toBeInTheDocument()
++    expect(screen.getByLabelText(/Pinyin/)).toBeInTheDocument()
++    expect(screen.getByLabelText(/Example/)).toBeInTheDocument()
++  })
++
++  it('shows validation errors for empty required fields', async () => {
++    const user = await userEvent.setup()
++    render(<AddCardForm onSave={vi.fn()} onCancel={vi.fn()} />)
++    await user.click(screen.getByText('Save Card'))
++    expect(screen.getByText('Character is required')).toBeInTheDocument()
++    expect(screen.getByText('Definition is required')).toBeInTheDocument()
++  })
++
++  it('calls onSave with form data and auto-filled pinyin', async () => {
++    const onSave = vi.fn()
++    const user = await userEvent.setup()
++    render(<AddCardForm onSave={onSave} onCancel={vi.fn()} />)
++
++    await user.type(screen.getByLabelText(/Character/), '爱')
++    await user.type(screen.getByLabelText(/Definition/), 'love')
++    await user.click(screen.getByText('Save Card'))
++
++    expect(onSave).toHaveBeenCalledWith({
++      character: '爱',
++      pinyin: 'ài',
++      definition: 'love',
++      exampleSentence: undefined,
++    })
++  })
++
++  it('calls onCancel when cancel button clicked', async () => {
++    const onCancel = vi.fn()
++    const user = await userEvent.setup()
++    render(<AddCardForm onSave={vi.fn()} onCancel={onCancel} />)
++    await user.click(screen.getByText('Cancel'))
++    expect(onCancel).toHaveBeenCalledOnce()
++  })
++
++  it('clears form on submit', async () => {
++    const onSave = vi.fn()
++    const user = await userEvent.setup()
++    const { rerender } = render(<AddCardForm onSave={onSave} onCancel={vi.fn()} />)
++
++    await user.type(screen.getByLabelText(/Character/), '爱')
++    await user.type(screen.getByLabelText(/Pinyin/), 'ài')
++    await user.type(screen.getByLabelText(/Definition/), 'love')
++    await user.click(screen.getByText('Save Card'))
++
++    rerender(<AddCardForm onSave={onSave} onCancel={vi.fn()} />)
++    const charInput = screen.getByLabelText(/Character/) as HTMLInputElement
++    expect(charInput.value).toBe('')
++  })
++})
+diff --git a/components/decks/add-card-form.tsx b/components/decks/add-card-form.tsx
+new file mode 100644
+index 0000000..11d29e3
+--- /dev/null
++++ b/components/decks/add-card-form.tsx
+@@ -0,0 +1,161 @@
++'use client'
++
++import { useState, useCallback } from 'react'
++import { autoFillPinyin } from '@/lib/utils/pinyin'
++
++interface AddCardFormProps {
++  onSave: (data: { character: string; pinyin: string; definition: string; exampleSentence?: string }) => void
++  onCancel: () => void
++}
++
++export function AddCardForm({ onSave, onCancel }: AddCardFormProps) {
++  const [character, setCharacter] = useState('')
++  const [pinyin, setPinyin] = useState('')
++  const [definition, setDefinition] = useState('')
++  const [exampleSentence, setExampleSentence] = useState('')
++  const [errors, setErrors] = useState<{ character?: string; definition?: string }>({})
++
++  const handleCharacterChange = useCallback((value: string) => {
++    setCharacter(value)
++    if (value.trim()) {
++      const autoPinyin = autoFillPinyin(value.trim())
++      if (autoPinyin) setPinyin(autoPinyin)
++    }
++    setErrors(prev => ({ ...prev, character: undefined }))
++  }, [])
++
++  const validate = (): boolean => {
++    const newErrors: { character?: string; definition?: string } = {}
++    if (!character.trim()) newErrors.character = 'Character is required'
++    if (!definition.trim()) newErrors.definition = 'Definition is required'
++    setErrors(newErrors)
++    return Object.keys(newErrors).length === 0
++  }
++
++  const handleSubmit = (e: React.FormEvent) => {
++    e.preventDefault()
++    if (!validate()) return
++    onSave({
++      character: character.trim(),
++      pinyin: pinyin.trim(),
++      definition: definition.trim(),
++      exampleSentence: exampleSentence.trim() || undefined,
++    })
++    setCharacter('')
++    setPinyin('')
++    setDefinition('')
++    setExampleSentence('')
++  }
++
++  return (
++    <form onSubmit={handleSubmit} className="w-full bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
++      <h3 className="text-base font-bold text-slate-900">Add Card</h3>
++
++      <div>
++        <label htmlFor="card-character" className="block text-sm font-medium text-slate-700 mb-1">
++          Character <span className="text-red-500">*</span>
++        </label>
++        <input
++          id="card-character"
++          type="text"
++          value={character}
++          onChange={(e) => handleCharacterChange(e.target.value)}
++          placeholder="e.g. 爱"
++          autoFocus
++          className={`
++            w-full px-3 py-2 rounded-lg border
++            text-slate-900 placeholder-slate-400
++            outline-none transition-all
++            ${errors.character ? 'border-red-400 focus:ring-2 focus:ring-red-500/20' : 'border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20'}
++          `}
++        />
++        {errors.character && <p className="text-red-500 text-xs mt-1">{errors.character}</p>}
++      </div>
++
++      <div>
++        <label htmlFor="card-pinyin" className="block text-sm font-medium text-slate-700 mb-1">
++          Pinyin
++        </label>
++        <input
++          id="card-pinyin"
++          type="text"
++          value={pinyin}
++          onChange={(e) => setPinyin(e.target.value)}
++          placeholder="Auto-filled from character"
++          className="
++            w-full px-3 py-2 rounded-lg border border-slate-300
++            text-slate-900 placeholder-slate-400
++            focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
++            outline-none transition-all
++          "
++        />
++        <p className="text-xs text-slate-400 mt-1">Auto-filled when possible — you can edit if needed</p>
++      </div>
++
++      <div>
++        <label htmlFor="card-definition" className="block text-sm font-medium text-slate-700 mb-1">
++          Definition <span className="text-red-500">*</span>
++        </label>
++        <input
++          id="card-definition"
++          type="text"
++          value={definition}
++          onChange={(e) => { setDefinition(e.target.value); setErrors(prev => ({ ...prev, definition: undefined })) }}
++          placeholder="e.g. to love, love"
++          className={`
++            w-full px-3 py-2 rounded-lg border
++            text-slate-900 placeholder-slate-400
++            outline-none transition-all
++            ${errors.definition ? 'border-red-400 focus:ring-2 focus:ring-red-500/20' : 'border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20'}
++          `}
++        />
++        {errors.definition && <p className="text-red-500 text-xs mt-1">{errors.definition}</p>}
++      </div>
++
++      <div>
++        <label htmlFor="card-example" className="block text-sm font-medium text-slate-700 mb-1">
++          Example Sentence (optional)
++        </label>
++        <input
++          id="card-example"
++          type="text"
++          value={exampleSentence}
++          onChange={(e) => setExampleSentence(e.target.value)}
++          placeholder="e.g. 我爱你"
++          className="
++            w-full px-3 py-2 rounded-lg border border-slate-300
++            text-slate-900 placeholder-slate-400
++            focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
++            outline-none transition-all
++          "
++        />
++      </div>
++
++      <div className="flex gap-3 pt-2">
++        <button
++          type="button"
++          onClick={onCancel}
++          className="
++            flex-1 px-4 py-2 rounded-lg font-medium text-sm
++            bg-slate-100 text-slate-700
++            hover:bg-slate-200 transition-colors
++          "
++        >
++          Cancel
++        </button>
++        <button
++          type="submit"
++          className="
++            flex-1 px-4 py-2 rounded-lg font-semibold text-sm
++            bg-gradient-to-r from-amber-500 to-red-500 text-white
++            hover:from-amber-600 hover:to-red-600
++            transition-all duration-200 shadow-md
++            active:scale-95
++          "
++        >
++          Save Card
++        </button>
++      </div>
++    </form>
++  )
++}
+diff --git a/components/decks/card-row.test.tsx b/components/decks/card-row.test.tsx
+new file mode 100644
+index 0000000..e55d1cc
+--- /dev/null
++++ b/components/decks/card-row.test.tsx
+@@ -0,0 +1,83 @@
++import { describe, it, expect, vi } from 'vitest'
++import { render, screen } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { CardRow, getMasteryStatus } from './card-row'
++import type { Card } from '@/types'
++
++const mockCard: Card = {
++  id: '550e8400-e29b-41d4-a716-446655440000',
++  deckId: '550e8400-e29b-41d4-a716-446655440001',
++  character: '爱',
++  pinyin: 'ài',
++  definition: 'to love, love',
++  exampleSentence: '我爱你',
++  createdAt: '2026-05-21T00:00:00Z',
++  updatedAt: '2026-05-21T00:00:00Z',
++  syncStatus: 'local',
++}
++
++describe('CardRow', () => {
++  it('renders character, pinyin, and definition', () => {
++    render(<CardRow card={mockCard} masteryStatus="New" />)
++    expect(screen.getByText('爱')).toBeInTheDocument()
++    expect(screen.getByText('ài')).toBeInTheDocument()
++    expect(screen.getByText('to love, love')).toBeInTheDocument()
++  })
++
++  it('shows mastery status badge', () => {
++    render(<CardRow card={mockCard} masteryStatus="Learning" />)
++    expect(screen.getByText('Learning')).toBeInTheDocument()
++  })
++
++  it('hides action buttons by default', () => {
++    render(<CardRow card={mockCard} masteryStatus="New" />)
++    expect(screen.queryByLabelText('Edit card')).not.toBeInTheDocument()
++    expect(screen.queryByLabelText('Delete card')).not.toBeInTheDocument()
++  })
++
++  it('shows action buttons when showActions is true and callbacks provided', () => {
++    render(<CardRow card={mockCard} masteryStatus="New" showActions={true} onEdit={vi.fn()} onDelete={vi.fn()} />)
++    expect(screen.getByLabelText('Edit card')).toBeInTheDocument()
++    expect(screen.getByLabelText('Delete card')).toBeInTheDocument()
++  })
++
++  it('calls onEdit when edit button clicked', async () => {
++    const onEdit = vi.fn()
++    const user = await userEvent.setup()
++    render(<CardRow card={mockCard} masteryStatus="New" showActions={true} onEdit={onEdit} />)
++    await user.click(screen.getByLabelText('Edit card'))
++    expect(onEdit).toHaveBeenCalledOnce()
++  })
++
++  it('calls onDelete when delete button clicked', async () => {
++    const onDelete = vi.fn()
++    const user = await userEvent.setup()
++    render(<CardRow card={mockCard} masteryStatus="New" showActions={true} onDelete={onDelete} />)
++    await user.click(screen.getByLabelText('Delete card'))
++    expect(onDelete).toHaveBeenCalledOnce()
++  })
++})
++
++describe('getMasteryStatus', () => {
++  it('returns New when no review data', () => {
++    expect(getMasteryStatus(mockCard, undefined)).toBe('New')
++  })
++
++  it('returns New when repetitionCount is 0', () => {
++    expect(getMasteryStatus(mockCard, { repetitionCount: 0, easinessFactor: 2.5 })).toBe('New')
++  })
++
++  it('returns Learning when repetitionCount is less than 3', () => {
++    expect(getMasteryStatus(mockCard, { repetitionCount: 1, easinessFactor: 2.5 })).toBe('Learning')
++    expect(getMasteryStatus(mockCard, { repetitionCount: 2, easinessFactor: 2.5 })).toBe('Learning')
++  })
++
++  it('returns Review when repetitionCount >= 3 and EF < 2.5', () => {
++    expect(getMasteryStatus(mockCard, { repetitionCount: 3, easinessFactor: 2.0 })).toBe('Review')
++  })
++
++  it('returns Mastered when repetitionCount >= 3 and EF >= 2.5', () => {
++    expect(getMasteryStatus(mockCard, { repetitionCount: 3, easinessFactor: 2.5 })).toBe('Mastered')
++    expect(getMasteryStatus(mockCard, { repetitionCount: 5, easinessFactor: 3.0 })).toBe('Mastered')
++  })
++})
+diff --git a/components/decks/card-row.tsx b/components/decks/card-row.tsx
+new file mode 100644
+index 0000000..51b60ee
+--- /dev/null
++++ b/components/decks/card-row.tsx
+@@ -0,0 +1,79 @@
++'use client'
++
++import type { Card } from '@/types'
++
++interface CardRowProps {
++  card: Card
++  masteryStatus: 'New' | 'Learning' | 'Review' | 'Mastered'
++  onEdit?: () => void
++  onDelete?: () => void
++  showActions?: boolean
++}
++
++const STATUS_COLORS: Record<string, string> = {
++  New: 'bg-blue-100 text-blue-700',
++  Learning: 'bg-amber-100 text-amber-700',
++  Review: 'bg-purple-100 text-purple-700',
++  Mastered: 'bg-green-100 text-green-700',
++}
++
++export function CardRow({ card, masteryStatus, onEdit, onDelete, showActions = false }: CardRowProps) {
++  return (
++    <div className="w-full rounded-xl p-4 bg-white border border-slate-100 shadow-sm">
++      <div className="flex items-center justify-between">
++        <div className="flex items-center gap-4 min-w-0 flex-1">
++          <div className="shrink-0 w-12 h-12 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center">
++            <span className="font-['Noto_Sans_SC'] text-xl font-bold text-slate-900">
++              {card.character}
++            </span>
++          </div>
++          <div className="min-w-0 flex-1">
++            <div className="text-sm text-slate-500 font-medium">{card.pinyin}</div>
++            <div className="text-sm text-slate-700 truncate">{card.definition}</div>
++          </div>
++        </div>
++
++        <div className="flex items-center gap-2 ml-3">
++          <span className={`shrink-0 px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[masteryStatus] || STATUS_COLORS.New}`}>
++            {masteryStatus}
++          </span>
++
++          {showActions && (
++            <div className="flex gap-1">
++              {onEdit && (
++                <button
++                  onClick={(e) => { e.stopPropagation(); onEdit() }}
++                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
++                  aria-label="Edit card"
++                >
++                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
++                  </svg>
++                </button>
++              )}
++              {onDelete && (
++                <button
++                  onClick={(e) => { e.stopPropagation(); onDelete() }}
++                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
++                  aria-label="Delete card"
++                >
++                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
++                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
++                  </svg>
++                </button>
++              )}
++            </div>
++          )}
++        </div>
++      </div>
++    </div>
++  )
++}
++
++export function getMasteryStatus(card: Card, reviewData?: { repetitionCount: number; easinessFactor: number }): 'New' | 'Learning' | 'Review' | 'Mastered' {
++  if (!reviewData) return 'New'
++  if (reviewData.repetitionCount === 0) return 'New'
++  if (reviewData.repetitionCount < 3) return 'Learning'
++  if (reviewData.repetitionCount >= 3 && reviewData.easinessFactor < 2.5) return 'Review'
++  return 'Mastered'
++}
+diff --git a/components/decks/deck-card.test.tsx b/components/decks/deck-card.test.tsx
+new file mode 100644
+index 0000000..7bda5db
+--- /dev/null
++++ b/components/decks/deck-card.test.tsx
+@@ -0,0 +1,90 @@
++import { describe, it, expect, vi } from 'vitest'
++import { render, screen } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { DeckCard } from './deck-card'
++import type { Deck } from '@/types'
++
++const mockDeck: Deck = {
++  id: '550e8400-e29b-41d4-a716-446655440000',
++  name: 'HSK 1',
++  description: 'Official HSK 1 vocabulary',
++  cardCount: 150,
++  isBuiltIn: true,
++  createdAt: '2026-05-21T00:00:00Z',
++  updatedAt: '2026-05-21T00:00:00Z',
++  syncStatus: 'local',
++}
++
++const mockCustomDeck: Deck = {
++  id: '550e8400-e29b-41d4-a716-446655440001',
++  name: 'Food Vocabulary',
++  cardCount: 25,
++  isBuiltIn: false,
++  createdAt: '2026-05-22T00:00:00Z',
++  updatedAt: '2026-05-22T00:00:00Z',
++  syncStatus: 'local',
++}
++
++describe('DeckCard', () => {
++  it('renders deck name and card count', () => {
++    render(<DeckCard deck={mockDeck} />)
++    expect(screen.getByText('HSK 1')).toBeInTheDocument()
++    expect(screen.getByText('150 cards')).toBeInTheDocument()
++  })
++
++  it('shows description when provided', () => {
++    render(<DeckCard deck={mockDeck} />)
++    expect(screen.getByText('Official HSK 1 vocabulary')).toBeInTheDocument()
++  })
++
++  it('shows single card label', () => {
++    const singleCardDeck = { ...mockCustomDeck, cardCount: 1 }
++    render(<DeckCard deck={singleCardDeck} />)
++    expect(screen.getByText('1 card')).toBeInTheDocument()
++  })
++
++  it('shows built-in badge for built-in decks', () => {
++    render(<DeckCard deck={mockDeck} />)
++    expect(screen.getByText('Built-in')).toBeInTheDocument()
++  })
++
++  it('hides built-in badge for custom decks', () => {
++    render(<DeckCard deck={mockCustomDeck} />)
++    expect(screen.queryByText('Built-in')).not.toBeInTheDocument()
++  })
++
++  it('shows mastery bar when cards exist', () => {
++    render(<DeckCard deck={mockDeck} masteryPercent={42} />)
++    expect(screen.getByText('42%')).toBeInTheDocument()
++  })
++
++  it('shows mastery label', () => {
++    render(<DeckCard deck={mockDeck} masteryPercent={42} />)
++    expect(screen.getByText('Mastery')).toBeInTheDocument()
++  })
++
++  it('calls onClick when clicked', async () => {
++    const onClick = vi.fn()
++    const user = await userEvent.setup()
++    render(<DeckCard deck={mockDeck} onClick={onClick} />)
++    const card = screen.getByRole('button')
++    await user.click(card)
++    expect(onClick).toHaveBeenCalledOnce()
++  })
++
++  it('has correct ARIA label', () => {
++    render(<DeckCard deck={mockDeck} />)
++    const card = screen.getByRole('button')
++    expect(card).toHaveAttribute('aria-label', 'HSK 1 deck, 150 cards')
++  })
++
++  it('responds to keyboard Enter', async () => {
++    const onClick = vi.fn()
++    const user = await userEvent.setup()
++    render(<DeckCard deck={mockDeck} onClick={onClick} />)
++    const card = screen.getByRole('button')
++    card.focus()
++    await user.keyboard('{Enter}')
++    expect(onClick).toHaveBeenCalled()
++  })
++})
+diff --git a/components/decks/deck-card.tsx b/components/decks/deck-card.tsx
+new file mode 100644
+index 0000000..69f7784
+--- /dev/null
++++ b/components/decks/deck-card.tsx
+@@ -0,0 +1,71 @@
++'use client'
++
++import type { Deck } from '@/types'
++
++interface DeckCardProps {
++  deck: Deck
++  masteryPercent?: number
++  onClick?: () => void
++}
++
++export function DeckCard({ deck, masteryPercent = 0, onClick }: DeckCardProps) {
++  return (
++    <div
++      onClick={onClick}
++      className="
++        w-full rounded-xl p-5 cursor-pointer
++        bg-white border border-slate-200
++        shadow-sm hover:shadow-md hover:border-slate-300
++        transition-all duration-200 active:scale-[0.98]
++      "
++      role="button"
++      tabIndex={0}
++      onKeyDown={(e) => {
++        if (e.key === 'Enter' || e.key === ' ') {
++          e.preventDefault()
++          onClick?.()
++        }
++      }}
++      aria-label={`${deck.name} deck, ${deck.cardCount} cards`}
++    >
++      <div className="flex items-start justify-between mb-3">
++        <div className="flex-1 min-w-0">
++          <h3 className="text-lg font-bold text-slate-900 truncate">
++            {deck.name}
++          </h3>
++          {deck.description && (
++            <p className="text-sm text-slate-500 mt-0.5 truncate">
++              {deck.description}
++            </p>
++          )}
++        </div>
++        {deck.isBuiltIn && (
++          <span className="shrink-0 ml-2 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
++            Built-in
++          </span>
++        )}
++      </div>
++
++      <div className="flex items-center justify-between">
++        <span className="text-sm font-medium text-slate-600">
++          {deck.cardCount} card{deck.cardCount !== 1 ? 's' : ''}
++        </span>
++      </div>
++
++      {deck.cardCount > 0 && (
++        <div className="mt-3">
++          <div className="flex items-center justify-between text-xs text-slate-500 mb-1">
++            <span>Mastery</span>
++            <span>{masteryPercent}%</span>
++          </div>
++          <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
++            <div
++              className="h-full rounded-full bg-gradient-to-r from-amber-400 to-red-500 transition-all duration-500"
++              style={{ width: `${masteryPercent}%` }}
++            />
++          </div>
++        </div>
++      )}
++    </div>
++  )
++}
+diff --git a/components/decks/edit-card-dialog.tsx b/components/decks/edit-card-dialog.tsx
+new file mode 100644
+index 0000000..651b3fc
+--- /dev/null
++++ b/components/decks/edit-card-dialog.tsx
+@@ -0,0 +1,178 @@
++'use client'
++
++import { useState, useEffect } from 'react'
++import type { Card } from '@/types'
++import { autoFillPinyin } from '@/lib/utils/pinyin'
++
++interface EditCardDialogProps {
++  open: boolean
++  card: Card | null
++  onClose: () => void
++  onSave: (data: { character: string; pinyin: string; definition: string; exampleSentence?: string }) => void
++}
++
++export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogProps) {
++  const [character, setCharacter] = useState('')
++  const [pinyin, setPinyin] = useState('')
++  const [definition, setDefinition] = useState('')
++  const [exampleSentence, setExampleSentence] = useState('')
++  const [errors, setErrors] = useState<{ character?: string; definition?: string }>({})
++
++  useEffect(() => {
++    if (card) {
++      setCharacter(card.character)
++      setPinyin(card.pinyin)
++      setDefinition(card.definition)
++      setExampleSentence(card.exampleSentence || '')
++      setErrors({})
++    }
++  }, [card])
++
++  if (!open || !card) return null
++
++  const handleCharacterChange = (value: string) => {
++    setCharacter(value)
++    if (value.trim() && value !== card.character) {
++      const autoPinyin = autoFillPinyin(value.trim())
++      if (autoPinyin) setPinyin(autoPinyin)
++    }
++    setErrors(prev => ({ ...prev, character: undefined }))
++  }
++
++  const handleSubmit = (e: React.FormEvent) => {
++    e.preventDefault()
++    const newErrors: { character?: string; definition?: string } = {}
++    if (!character.trim()) newErrors.character = 'Character is required'
++    if (!definition.trim()) newErrors.definition = 'Definition is required'
++    if (Object.keys(newErrors).length > 0) {
++      setErrors(newErrors)
++      return
++    }
++    onSave({
++      character: character.trim(),
++      pinyin: pinyin.trim(),
++      definition: definition.trim(),
++      exampleSentence: exampleSentence.trim() || undefined,
++    })
++  }
++
++  return (
++    <div
++      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
++      onClick={onClose}
++      role="dialog"
++      aria-modal="true"
++      aria-label="Edit card"
++    >
++      <div
++        className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6"
++        onClick={(e) => e.stopPropagation()}
++      >
++        <h2 className="text-xl font-bold text-slate-900 mb-4">Edit Card</h2>
++
++        <form onSubmit={handleSubmit} className="space-y-4">
++          <div>
++            <label htmlFor="edit-character" className="block text-sm font-medium text-slate-700 mb-1">
++              Character <span className="text-red-500">*</span>
++            </label>
++            <input
++              id="edit-character"
++              type="text"
++              value={character}
++              onChange={(e) => handleCharacterChange(e.target.value)}
++              autoFocus
++              className={`
++                w-full px-3 py-2 rounded-lg border
++                text-slate-900 placeholder-slate-400
++                outline-none transition-all
++                ${errors.character ? 'border-red-400 focus:ring-2 focus:ring-red-500/20' : 'border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20'}
++              `}
++            />
++            {errors.character && <p className="text-red-500 text-xs mt-1">{errors.character}</p>}
++          </div>
++
++          <div>
++            <label htmlFor="edit-pinyin" className="block text-sm font-medium text-slate-700 mb-1">
++              Pinyin
++            </label>
++            <input
++              id="edit-pinyin"
++              type="text"
++              value={pinyin}
++              onChange={(e) => setPinyin(e.target.value)}
++              className="
++                w-full px-3 py-2 rounded-lg border border-slate-300
++                text-slate-900 placeholder-slate-400
++                focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
++                outline-none transition-all
++              "
++            />
++          </div>
++
++          <div>
++            <label htmlFor="edit-definition" className="block text-sm font-medium text-slate-700 mb-1">
++              Definition <span className="text-red-500">*</span>
++            </label>
++            <input
++              id="edit-definition"
++              type="text"
++              value={definition}
++              onChange={(e) => { setDefinition(e.target.value); setErrors(prev => ({ ...prev, definition: undefined })) }}
++              className={`
++                w-full px-3 py-2 rounded-lg border
++                text-slate-900 placeholder-slate-400
++                outline-none transition-all
++                ${errors.definition ? 'border-red-400 focus:ring-2 focus:ring-red-500/20' : 'border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20'}
++              `}
++            />
++            {errors.definition && <p className="text-red-500 text-xs mt-1">{errors.definition}</p>}
++          </div>
++
++          <div>
++            <label htmlFor="edit-example" className="block text-sm font-medium text-slate-700 mb-1">
++              Example Sentence (optional)
++            </label>
++            <input
++              id="edit-example"
++              type="text"
++              value={exampleSentence}
++              onChange={(e) => setExampleSentence(e.target.value)}
++              className="
++                w-full px-3 py-2 rounded-lg border border-slate-300
++                text-slate-900 placeholder-slate-400
++                focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
++                outline-none transition-all
++              "
++            />
++          </div>
++
++          <div className="flex gap-3 pt-2">
++            <button
++              type="button"
++              onClick={onClose}
++              className="
++                flex-1 px-4 py-2 rounded-lg font-medium text-sm
++                bg-slate-100 text-slate-700
++                hover:bg-slate-200 transition-colors
++              "
++            >
++              Cancel
++            </button>
++            <button
++              type="submit"
++              className="
++                flex-1 px-4 py-2 rounded-lg font-semibold text-sm
++                bg-gradient-to-r from-amber-500 to-red-500 text-white
++                hover:from-amber-600 hover:to-red-600
++                transition-all duration-200 shadow-md
++                active:scale-95
++              "
++            >
++              Save Changes
++            </button>
++          </div>
++        </form>
++      </div>
++    </div>
++  )
++}
+diff --git a/components/decks/empty-state.test.tsx b/components/decks/empty-state.test.tsx
+new file mode 100644
+index 0000000..adf78d6
+--- /dev/null
++++ b/components/decks/empty-state.test.tsx
+@@ -0,0 +1,30 @@
++import { describe, it, expect, vi } from 'vitest'
++import { render, screen } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { EmptyState } from './empty-state'
++
++describe('EmptyState', () => {
++  it('renders title and description', () => {
++    render(<EmptyState title="No cards yet" description="Add your first card." />)
++    expect(screen.getByText('No cards yet')).toBeInTheDocument()
++    expect(screen.getByText('Add your first card.')).toBeInTheDocument()
++  })
++
++  it('renders action button when provided', () => {
++    render(<EmptyState title="No cards" description="Create one." actionLabel="Add Card" onAction={vi.fn()} />)
++    expect(screen.getByText('Add Card')).toBeInTheDocument()
++  })
++
++  it('does not render action button when not provided', () => {
++    render(<EmptyState title="No cards" description="Create one." />)
++    expect(screen.queryByRole('button')).not.toBeInTheDocument()
++  })
++
++  it('calls onAction when button clicked', async () => {
++    const onAction = vi.fn()
++    const user = await userEvent.setup()
++    render(<EmptyState title="No cards" description="Create one." actionLabel="Add" onAction={onAction} />)
++    await user.click(screen.getByText('Add'))
++    expect(onAction).toHaveBeenCalledOnce()
++  })
++})
+diff --git a/components/decks/empty-state.tsx b/components/decks/empty-state.tsx
+new file mode 100644
+index 0000000..c1386ee
+--- /dev/null
++++ b/components/decks/empty-state.tsx
+@@ -0,0 +1,33 @@
++'use client'
++
++interface EmptyStateProps {
++  title: string
++  description: string
++  actionLabel?: string
++  onAction?: () => void
++}
++
++export function EmptyState({ title, description, actionLabel, onAction }: EmptyStateProps) {
++  return (
++    <div className="flex flex-col items-center justify-center py-16 px-4 text-center">
++      <div className="text-6xl mb-4">📝</div>
++      <h3 className="text-xl font-bold text-slate-800 mb-2">{title}</h3>
++      <p className="text-slate-500 max-w-xs mb-6">{description}</p>
++      {actionLabel && onAction && (
++        <button
++          onClick={onAction}
++          className="
++            px-6 py-2.5 rounded-xl font-semibold text-sm
++            bg-gradient-to-r from-amber-500 to-red-500 text-white
++            hover:from-amber-600 hover:to-red-600
++            transition-all duration-200 shadow-md hover:shadow-lg
++            active:scale-95
++            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
++          "
++        >
++          {actionLabel}
++        </button>
++      )}
++    </div>
++  )
++}
+diff --git a/components/decks/new-deck-dialog.test.tsx b/components/decks/new-deck-dialog.test.tsx
+new file mode 100644
+index 0000000..f6ef6f7
+--- /dev/null
++++ b/components/decks/new-deck-dialog.test.tsx
+@@ -0,0 +1,55 @@
++import { describe, it, expect, vi } from 'vitest'
++import { render, screen } from '@testing-library/react'
++import userEvent from '@testing-library/user-event'
++import { NewDeckDialog } from './new-deck-dialog'
++
++describe('NewDeckDialog', () => {
++  it('does not render when closed', () => {
++    render(<NewDeckDialog open={false} onClose={vi.fn()} onConfirm={vi.fn()} />)
++    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
++  })
++
++  it('renders when open', () => {
++    render(<NewDeckDialog open={true} onClose={vi.fn()} onConfirm={vi.fn()} />)
++    expect(screen.getByRole('dialog')).toBeInTheDocument()
++    expect(screen.getByText('New Deck')).toBeInTheDocument()
++  })
++
++  it('shows validation error for empty name', async () => {
++    const user = await userEvent.setup()
++    render(<NewDeckDialog open={true} onClose={vi.fn()} onConfirm={vi.fn()} />)
++    await user.click(screen.getByText('Create Deck'))
++    expect(screen.getByText('Deck name is required')).toBeInTheDocument()
++  })
++
++  it('calls onConfirm with name', async () => {
++    const onConfirm = vi.fn()
++    const user = await userEvent.setup()
++    render(<NewDeckDialog open={true} onClose={vi.fn()} onConfirm={onConfirm} />)
++
++    await user.type(screen.getByLabelText('Deck Name'), 'HSK 2')
++    await user.click(screen.getByText('Create Deck'))
++
++    expect(onConfirm).toHaveBeenCalledWith('HSK 2', undefined)
++  })
++
++  it('calls onConfirm with name and description', async () => {
++    const onConfirm = vi.fn()
++    const user = await userEvent.setup()
++    render(<NewDeckDialog open={true} onClose={vi.fn()} onConfirm={onConfirm} />)
++
++    await user.type(screen.getByLabelText('Deck Name'), 'Food')
++    await user.type(screen.getByLabelText('Description (optional)'), 'Words about food')
++    await user.click(screen.getByText('Create Deck'))
++
++    expect(onConfirm).toHaveBeenCalledWith('Food', 'Words about food')
++  })
++
++  it('calls onClose when cancelled', async () => {
++    const onClose = vi.fn()
++    const user = await userEvent.setup()
++    render(<NewDeckDialog open={true} onClose={onClose} onConfirm={vi.fn()} />)
++    await user.click(screen.getByText('Cancel'))
++    expect(onClose).toHaveBeenCalledOnce()
++  })
++})
+diff --git a/components/decks/new-deck-dialog.tsx b/components/decks/new-deck-dialog.tsx
+new file mode 100644
+index 0000000..5eb2cb6
+--- /dev/null
++++ b/components/decks/new-deck-dialog.tsx
+@@ -0,0 +1,124 @@
++'use client'
++
++import { useState } from 'react'
++
++interface NewDeckDialogProps {
++  open: boolean
++  onClose: () => void
++  onConfirm: (name: string, description?: string) => void
++}
++
++export function NewDeckDialog({ open, onClose, onConfirm }: NewDeckDialogProps) {
++  const [name, setName] = useState('')
++  const [description, setDescription] = useState('')
++  const [error, setError] = useState('')
++
++  if (!open) return null
++
++  const handleSubmit = (e: React.FormEvent) => {
++    e.preventDefault()
++    const trimmed = name.trim()
++    if (!trimmed) {
++      setError('Deck name is required')
++      return
++    }
++    onConfirm(trimmed, description.trim() || undefined)
++    setName('')
++    setDescription('')
++    setError('')
++  }
++
++  const handleClose = () => {
++    setName('')
++    setDescription('')
++    setError('')
++    onClose()
++  }
++
++  return (
++    <div
++      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
++      onClick={handleClose}
++      role="dialog"
++      aria-modal="true"
++      aria-label="Create new deck"
++    >
++      <div
++        className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6"
++        onClick={(e) => e.stopPropagation()}
++      >
++        <h2 className="text-xl font-bold text-slate-900 mb-4">New Deck</h2>
++
++        <form onSubmit={handleSubmit} className="space-y-4">
++          <div>
++            <label htmlFor="deck-name" className="block text-sm font-medium text-slate-700 mb-1">
++              Deck Name
++            </label>
++            <input
++              id="deck-name"
++              type="text"
++              value={name}
++              onChange={(e) => { setName(e.target.value); setError('') }}
++              placeholder="e.g. HSK 2, Food Vocabulary..."
++              autoFocus
++              className="
++                w-full px-3 py-2 rounded-lg border
++                text-slate-900 placeholder-slate-400
++                border-slate-300 focus:border-amber-500
++                focus:ring-2 focus:ring-amber-500/20
++                outline-none transition-all
++              "
++            />
++            {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
++          </div>
++
++          <div>
++            <label htmlFor="deck-description" className="block text-sm font-medium text-slate-700 mb-1">
++              Description (optional)
++            </label>
++            <input
++              id="deck-description"
++              type="text"
++              value={description}
++              onChange={(e) => setDescription(e.target.value)}
++              placeholder="e.g. Words from lesson 5-8"
++              className="
++                w-full px-3 py-2 rounded-lg border
++                text-slate-900 placeholder-slate-400
++                border-slate-300 focus:border-amber-500
++                focus:ring-2 focus:ring-amber-500/20
++                outline-none transition-all
++              "
++            />
++          </div>
++
++          <div className="flex gap-3 pt-2">
++            <button
++              type="button"
++              onClick={handleClose}
++              className="
++                flex-1 px-4 py-2 rounded-lg font-medium text-sm
++                bg-slate-100 text-slate-700
++                hover:bg-slate-200 transition-colors
++              "
++            >
++              Cancel
++            </button>
++            <button
++              type="submit"
++              className="
++                flex-1 px-4 py-2 rounded-lg font-semibold text-sm
++                bg-gradient-to-r from-amber-500 to-red-500 text-white
++                hover:from-amber-600 hover:to-red-600
++                transition-all duration-200 shadow-md
++                active:scale-95
++              "
++            >
++              Create Deck
++            </button>
++          </div>
++        </form>
++      </div>
++    </div>
++  )
++}
+diff --git a/lib/db/card-crud.ts b/lib/db/card-crud.ts
+new file mode 100644
+index 0000000..8c8b326
+--- /dev/null
++++ b/lib/db/card-crud.ts
+@@ -0,0 +1,111 @@
++import { db } from './schema'
++import { generateUUID } from '@/lib/utils/uuid'
++import { updateDeckCardCount } from './deck-crud'
++import type { Card } from '@/types'
++
++export async function getCardsByDeckId(deckId: string): Promise<Card[]> {
++  try {
++    return await db.card.where('deckId').equals(deckId).toArray()
++  } catch (error) {
++    console.error('Failed to fetch cards:', error)
++    throw new Error(`Failed to fetch cards: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function getCardById(id: string): Promise<Card | null> {
++  try {
++    const card = await db.card.get(id)
++    return card ?? null
++  } catch (error) {
++    console.error('Failed to fetch card:', error)
++    throw new Error(`Failed to fetch card: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function createCard(
++  deckId: string,
++  data: { character: string; pinyin: string; definition: string; exampleSentence?: string }
++): Promise<Card> {
++  const now = new Date().toISOString()
++  const card: Card = {
++    id: generateUUID(),
++    deckId,
++    character: data.character,
++    pinyin: data.pinyin,
++    definition: data.definition,
++    exampleSentence: data.exampleSentence,
++    createdAt: now,
++    updatedAt: now,
++    syncStatus: 'local',
++  }
++
++  try {
++    await db.transaction('rw', db.card, db.reviewData, async () => {
++      await db.card.add(card)
++      await db.reviewData.add({
++        cardId: card.id,
++        easinessFactor: 2.5,
++        repetitionCount: 0,
++        interval: 0,
++        nextReviewDate: now,
++        lastReviewDate: null,
++        qualityHistory: [],
++        createdAt: now,
++        updatedAt: now,
++        syncStatus: 'local',
++      })
++    })
++    await updateDeckCardCount(deckId)
++    return card
++  } catch (error) {
++    console.error('Failed to create card:', error)
++    throw new Error(`Failed to create card: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function updateCard(
++  id: string,
++  data: { character?: string; pinyin?: string; definition?: string; exampleSentence?: string }
++): Promise<void> {
++  const now = new Date().toISOString()
++  try {
++    await db.card.update(id, { ...data, updatedAt: now })
++  } catch (error) {
++    console.error('Failed to update card:', error)
++    throw new Error(`Failed to update card: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function deleteCard(id: string, deckId: string): Promise<void> {
++  try {
++    await db.transaction('rw', db.card, db.reviewData, async () => {
++      await db.card.delete(id)
++      await db.reviewData.where('cardId').equals(id).delete()
++    })
++    await updateDeckCardCount(deckId)
++  } catch (error) {
++    console.error('Failed to delete card:', error)
++    throw new Error(`Failed to delete card: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function getCardsByDeckIdPaginated(
++  deckId: string,
++  page: number = 1,
++  pageSize: number = 20
++): Promise<{ cards: Card[]; total: number }> {
++  try {
++    const total = await db.card.where('deckId').equals(deckId).count()
++    const offset = (page - 1) * pageSize
++    const cards = await db.card
++      .where('deckId')
++      .equals(deckId)
++      .offset(offset)
++      .limit(pageSize)
++      .toArray()
++    return { cards, total }
++  } catch (error) {
++    console.error('Failed to fetch cards:', error)
++    throw new Error(`Failed to fetch cards: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
+diff --git a/lib/db/deck-crud.ts b/lib/db/deck-crud.ts
+new file mode 100644
+index 0000000..433d071
+--- /dev/null
++++ b/lib/db/deck-crud.ts
+@@ -0,0 +1,70 @@
++import { db } from './schema'
++import { generateUUID } from '@/lib/utils/uuid'
++import type { Deck } from '@/types'
++
++export async function getAllDecks(): Promise<Deck[]> {
++  try {
++    return await db.deck.toArray()
++  } catch (error) {
++    console.error('Failed to fetch decks:', error)
++    throw new Error(`Failed to fetch decks: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function getDeckById(id: string): Promise<Deck | null> {
++  try {
++    const deck = await db.deck.get(id)
++    return deck ?? null
++  } catch (error) {
++    console.error('Failed to fetch deck:', error)
++    throw new Error(`Failed to fetch deck: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function createDeck(name: string, description?: string): Promise<Deck> {
++  const now = new Date().toISOString()
++  const deck: Deck = {
++    id: generateUUID(),
++    name,
++    description,
++    cardCount: 0,
++    isBuiltIn: false,
++    createdAt: now,
++    updatedAt: now,
++    syncStatus: 'local',
++  }
++
++  try {
++    await db.deck.add(deck)
++    return deck
++  } catch (error) {
++    console.error('Failed to create deck:', error)
++    throw new Error(`Failed to create deck: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function deleteDeck(id: string): Promise<void> {
++  try {
++    await db.transaction('rw', db.deck, db.card, db.reviewData, async () => {
++      const cards = await db.card.where('deckId').equals(id).toArray()
++      const cardIds = cards.map(c => c.id)
++      await db.card.where('deckId').equals(id).delete()
++      await db.reviewData.where('cardId').anyOf(cardIds).delete()
++      await db.deck.delete(id)
++    })
++  } catch (error) {
++    console.error('Failed to delete deck:', error)
++    throw new Error(`Failed to delete deck: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
++
++export async function updateDeckCardCount(deckId: string): Promise<void> {
++  try {
++    const count = await db.card.where('deckId').equals(deckId).count()
++    const now = new Date().toISOString()
++    await db.deck.update(deckId, { cardCount: count, updatedAt: now })
++  } catch (error) {
++    console.error('Failed to update deck card count:', error)
++    throw new Error(`Failed to update deck card count: ${error instanceof Error ? error.message : String(error)}`)
++  }
++}
+diff --git a/lib/utils/pinyin.ts b/lib/utils/pinyin.ts
+new file mode 100644
+index 0000000..2b1793a
+--- /dev/null
++++ b/lib/utils/pinyin.ts
+@@ -0,0 +1,9 @@
++import { pinyin } from 'pinyin-pro'
++
++export function autoFillPinyin(character: string): string {
++  if (!character) return ''
++  const result = pinyin(character, { toneType: 'symbol', type: 'array' })
++  return result.join(' ')
++}
++
++export { pinyin as pinyinPro }
+diff --git a/package.json b/package.json
+index 80a25eb..e355dd0 100644
+--- a/package.json
++++ b/package.json
+@@ -17,6 +17,7 @@
+     "dexie": "^4.4.2",
+     "happy-dom": "^20.9.0",
+     "next": "16.2.6",
++    "pinyin-pro": "^3.28.1",
+     "react": "19.2.4",
+     "react-dom": "19.2.4",
+     "zod": "^4.4.3"
+diff --git a/pnpm-lock.yaml b/pnpm-lock.yaml
+index be3a178..6ddd7b4 100644
+--- a/pnpm-lock.yaml
++++ b/pnpm-lock.yaml
+@@ -23,6 +23,9 @@ importers:
+       next:
+         specifier: 16.2.6
+         version: 16.2.6(@babel/core@7.29.0)(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
++      pinyin-pro:
++        specifier: ^3.28.1
++        version: 3.28.1
+       react:
+         specifier: 19.2.4
+         version: 19.2.4
+@@ -1995,6 +1998,9 @@ packages:
+     resolution: {integrity: sha512-QP88BAKvMam/3NxH6vj2o21R6MjxZUAd6nlwAS/pnGvN9IVLocLHxGYIzFhg6fUQ+5th6P4dv4eW9jX3DSIj7A==}
+     engines: {node: '>=12'}
+ 
++  pinyin-pro@3.28.1:
++    resolution: {integrity: sha512-oqz8ulwRgtUXRi0vbqEfGNly19zpyCxYrjhkk5TibGcgSW6eNwS5woajCXRwqURi8Ehc2yOFTiB4uNoZ+NJOnA==}
++
+   possible-typed-array-names@1.1.0:
+     resolution: {integrity: sha512-/+5VFTchJDoVj3bhoqi6UeymcD00DAwb1nJwamzPvHEszJ4FpF6SNNbUbOS8yI56qHzdV8eK0qEfOSiodkTdxg==}
+     engines: {node: '>= 0.4'}
+@@ -4393,6 +4399,8 @@ snapshots:
+ 
+   picomatch@4.0.4: {}
+ 
++  pinyin-pro@3.28.1: {}
++
+   possible-typed-array-names@1.1.0: {}
+ 
+   postcss@8.4.31:

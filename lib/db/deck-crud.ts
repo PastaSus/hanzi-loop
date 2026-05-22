@@ -35,6 +35,10 @@ export async function createDeck(name: string, description?: string): Promise<De
   }
 
   try {
+    const existing = await db.deck.where('name').equals(name).first()
+    if (existing) {
+      throw new Error(`A deck named "${name}" already exists`)
+    }
     await db.deck.add(deck)
     return deck
   } catch (error) {
@@ -46,10 +50,11 @@ export async function createDeck(name: string, description?: string): Promise<De
 export async function deleteDeck(id: string): Promise<void> {
   try {
     await db.transaction('rw', db.deck, db.card, db.reviewData, async () => {
-      const cards = await db.card.where('deckId').equals(id).toArray()
-      const cardIds = cards.map(c => c.id)
+      const cardIds = await db.card.where('deckId').equals(id).primaryKeys()
       await db.card.where('deckId').equals(id).delete()
-      await db.reviewData.where('cardId').anyOf(cardIds).delete()
+      if (cardIds.length > 0) {
+        await db.reviewData.where('cardId').anyOf(cardIds).delete()
+      }
       await db.deck.delete(id)
     })
   } catch (error) {

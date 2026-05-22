@@ -3,12 +3,12 @@
 interface SessionCompleteProps {
   totalCards: number
   reviewsCount: number
+  xpEarned: number
+  nextReviewTime?: string
   onRestart: () => void
 }
 
-export function SessionComplete({ totalCards, reviewsCount, onRestart }: SessionCompleteProps) {
-  const xpEarned = reviewsCount * 10
-
+export function SessionComplete({ totalCards, reviewsCount, xpEarned, nextReviewTime, onRestart }: SessionCompleteProps) {
   return (
     <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-4">
       <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full text-center">
@@ -29,7 +29,7 @@ export function SessionComplete({ totalCards, reviewsCount, onRestart }: Session
 
         <p className="text-slate-400 text-sm mb-6">
           {reviewsCount === totalCards
-            ? 'All caught up! Come back tomorrow for more.'
+            ? `All caught up! ${nextReviewTime ? `Next review: ${nextReviewTime}` : 'Come back tomorrow for more.'}`
             : `${totalCards - reviewsCount} card${totalCards - reviewsCount !== 1 ? 's' : ''} remaining. Keep up the habit!`}
         </p>
 

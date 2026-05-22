@@ -1,5 +1,5 @@
 # generated: 2026-05-21T13:36:00Z
-# last_updated: 2026-05-21T20:05:00Z
+# last_updated: 2026-05-22T00:00:00Z
 # project: hanzi-loop
 # project_key: NOKEY
 # tracking_system: file-system
@@ -49,13 +49,13 @@ development_status:
   1-4-first-launch-onboarding-flow: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
+  epic-2: done
   2-1-deck-library-pre-loaded-hsk-1-deck-view: done
   2-2-custom-deck-card-crud: done
   epic-2-retrospective: optional
 
-  epic-3: backlog
-  3-1-streak-tracking-xp-system: backlog
+  epic-3: in-progress
+  3-1-streak-tracking-xp-system: ready-for-dev
   3-2-progress-dashboard-per-deck-statistics: backlog
   3-3-streak-badge-empty-states-feedback-patterns: backlog
   epic-3-retrospective: optional
