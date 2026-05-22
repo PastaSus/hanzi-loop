@@ -348,8 +348,9 @@ So that I understand how to use the app and can start my first review session.
 Users can browse the pre-loaded HSK 1 deck, create custom decks, and add/edit/delete cards with pinyin auto-fill.
 **FRs covered:** FR-003, FR-004
 **UX-DRs covered:** UX-DR4, UX-DR16
+**Status:** COMPLETE 🎉
 
-### Story 2.1: Deck Library & Pre-loaded HSK 1 Deck View
+### Story 2.1: Deck Library & Pre-loaded HSK 1 Deck View ✅
 
 As a learner,
 I want to see all available decks and browse the HSK 1 deck contents,
@@ -367,7 +368,7 @@ So that I understand what vocabulary is available to study.
 **Then** I see a paginated list of all cards in the deck with character, pinyin, and definition
 **And** each card shows its current mastery status (New / Learning / Review / Mastered)
 
-### Story 2.2: Custom Deck & Card CRUD
+### Story 2.2: Custom Deck & Card CRUD ✅
 
 As a learner,
 I want to create custom decks and add my own vocabulary cards,
@@ -399,6 +400,7 @@ So that I can study words beyond the pre-loaded HSK 1 deck.
 Users see their streak, earn XP, track daily goals, and view a dashboard with per-deck stats, mastery levels, and review forecast.
 **FRs covered:** FR-020, FR-021, FR-022, FR-023, FR-024, FR-030, FR-031
 **UX-DRs covered:** UX-DR5, UX-DR6, UX-DR19
+**Status: COMPLETE 🎉**
 
 ### Story 3.1: Streak Tracking & XP System
 
@@ -427,7 +429,7 @@ So that I stay motivated to practice consistently.
 **When** I earn enough XP to meet the goal
 **Then** a visual indicator shows the goal is met for the day
 
-### Story 3.2: Progress Dashboard & Per-Deck Statistics
+### Story 3.2: Progress Dashboard & Per-Deck Statistics ✅
 
 As a learner,
 I want to see my overall progress and per-deck statistics,
@@ -448,7 +450,7 @@ So that I can track my learning velocity and identify areas needing more practic
 **When** viewing the dashboard
 **Then** mastery levels are displayed per deck (percentage in Mastered status)
 
-### Story 3.3: Streak Badge, Empty States & Feedback Patterns
+### Story 3.3: Streak Badge, Empty States & Feedback Patterns ✅
 
 As a learner,
 I want to see my streak prominently and receive encouraging feedback,
