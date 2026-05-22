@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useRef } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useInitializeDb } from '@/hooks/useInitializeDb'
 import { checkOnboardingStatus } from '@/lib/db/onboarding'
@@ -10,6 +10,7 @@ import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
 import { ToastProvider } from '@/components/ui/toast'
 import { db } from '@/lib/db/schema'
+import { UserSchema } from '@/types'
 
 interface RootLayoutClientProps {
   children: ReactNode
@@ -44,32 +45,41 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
   const pathname = usePathname()
   const [onboardingChecked, setOnboardingChecked] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark'>('light')
+  const [themeLoaded, setThemeLoaded] = useState(false)
 
   useEffect(() => {
     if (!isInitialized) return
-    db.user.get('default').then((user) => {
-      if (user) {
-        const t = user.settings?.theme || 'light'
-        setTheme(t)
-        document.documentElement.classList.toggle('dark', t === 'dark')
-      }
-    })
+    let mounted = true
+    db.user.get('default')
+      .then((user) => {
+        if (!mounted) return
+        if (user) {
+          const t = user.settings?.theme || 'light'
+          setTheme(t)
+          document.documentElement.classList.toggle('dark', t === 'dark')
+        }
+        setThemeLoaded(true)
+      })
+      .catch(() => {
+        if (mounted) setThemeLoaded(true)
+      })
+    return () => { mounted = false }
   }, [isInitialized])
 
   const handleThemeToggle = useCallback(async (newTheme: 'light' | 'dark') => {
-    setTheme(newTheme)
-    document.documentElement.classList.toggle('dark', newTheme === 'dark')
     try {
       const user = await db.user.get('default')
-      if (user) {
-        await db.user.put({
-          ...user,
-          settings: { ...user.settings, theme: newTheme },
-          updatedAt: new Date().toISOString(),
-        })
-      }
+      if (!user) return
+      const validated = UserSchema.parse({
+        ...user,
+        settings: { ...user.settings, theme: newTheme },
+        updatedAt: new Date().toISOString(),
+      })
+      await db.user.put(validated)
+      setTheme(newTheme)
+      document.documentElement.classList.toggle('dark', newTheme === 'dark')
     } catch {
-      // fail silently — theme already applied visually
+      // DB write failed — theme stays as-is, no visual change
     }
   }, [])
 
@@ -105,14 +115,14 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
               Reload Page
             </button>
           ) : (
-            <p className="text-sm text-slate-500">Unable to load the database after multiple attempts. Please try again later.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">Unable to load the database after multiple attempts. Please try again later.</p>
           )}
         </div>
       </div>
     )
   }
 
-  if (isLoading || !onboardingChecked) {
+  if (isLoading || !onboardingChecked || !themeLoaded) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-paper dark:bg-ink">
         <div className="text-center">

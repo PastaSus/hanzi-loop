@@ -2,8 +2,14 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@media (prefers-color-scheme: dark) {
+  :root:not(.dark):not(.light) {
+    color-scheme: dark;
+  }
+}
+
 :root {
-  --ink: #1A1A1A;
+  --ink: #0D0D0D;
   --paper: #F5F2EB;
   --vermillion: #E63946;
   --jade: #2A9D8F;
@@ -77,4 +83,8 @@ body {
 
 .animate-float-up {
   animation: float-up 1.5s ease-out forwards;
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

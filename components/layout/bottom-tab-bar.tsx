@@ -13,13 +13,13 @@ const TABS = [
 export function BottomTabBar() {
   const pathname = usePathname()
 
-  if (pathname === '/onboarding') return null
+  if (pathname.startsWith('/onboarding')) return null
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 bg-paper dark:bg-ink border-t border-amber-200 dark:border-slate-700 safe-area-bottom">
       <div className="max-w-6xl mx-auto flex items-center justify-around h-16">
         {TABS.map((tab) => {
-          const isActive = pathname.startsWith(tab.href)
+          const isActive = pathname === tab.href || pathname.startsWith(tab.href + '/')
           return (
             <Link
               key={tab.href}
