@@ -1,14 +1,17 @@
 ---
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+updatedAt: '2026-05-22'
 inputDocuments:
   - brief.md
   - prd.md
+  - prd-hanzi-loop-2026-05-20/prd.md
+  - sprint-change-proposal-2026-05-22.md
 ---
 
 # UX Design Specification HanziLoop
 
 **Author:** User
-**Date:** 2026-05-20
+**Date:** 2026-05-22
 
 ---
 
@@ -36,6 +39,7 @@ A free, open-source Chinese micro-learning app that helps users build real Manda
 2. **Onboarding without friction** — No account required means no barrier to entry, but how do we guide them?
 3. **Offline-first UX** — How to make the "no network" state feel normal, not broken?
 4. **Gamification that feels authentic** — Not shallow badges, but meaningful Chinese-specific mechanics
+5. **Grammar & conversation integration** — Adding lesson-based and dialogue-based learning without disrupting the core SRS loop
 
 ### Design Opportunities
 
@@ -54,7 +58,11 @@ A free, open-source Chinese micro-learning app that helps users build real Manda
 - Average 5-10 minutes per session
 - Primary value: efficient, rewarding vocabulary reinforcement
 
-**Why this matters:** Everything else (decks, stats, settings) is secondary. The review flow IS the product.
+**Secondary Actions:**
+- **Grammar lessons** — Study patterns with sentence breakdowns, generate companion SRS cards
+- **Conversation scenarios** — Read/listen to dialogues, practice with role-play mode
+
+**Why the review loop matters:** The SRS review is the daily habit. Grammar and conversation are deeper dives that feed back into the review loop via companion cards and extracted vocabulary.
 
 ### Platform Strategy
 
@@ -264,6 +272,27 @@ The defining experience is the SRS review session — users do this 90% of the t
 - Shows: cards reviewed, XP earned, next review time
 - "Come back tomorrow" — no pressure
 
+**5. Grammar Lesson:**
+- Open grammar tab → browse patterns by HSK level
+- Select lesson → see pattern explanation + example sentences
+- Tap any example → word-by-word breakdown (character, pinyin, translation, grammatical role)
+- Complete lesson → grammar companion cards added to review queue
+- Lesson marked as "studied" in progress
+
+**6. Conversation Scenario:**
+- Open conversation tab → browse scenarios by HSK level
+- Select scenario → read/listen to multi-turn dialogue
+- Tap any word → dictionary popup (pinyin + definition)
+- Complete → prompted to add new vocab to review queue
+
+**7. Role-Play Mode:**
+- From a scenario, enter role-play
+- Assigned one speaker role
+- Other speaker's lines appear with audio
+- Your lines hidden — tap to reveal answer
+- Rate accuracy (Perfect / Good / Missed)
+- Session ends with score + XP awarded
+
 ---
 
 ## 8. Visual Design Foundation
@@ -406,10 +435,57 @@ flowchart TD
     H --> I[Start reviewing]
 ```
 
+### Studying a Grammar Lesson
+
+For learners studying sentence structure.
+
+```mermaid
+flowchart TD
+    A[Grammar tab] --> B[Browse patterns by HSK level]
+    B --> C[Select lesson: 是...的]
+    C --> D[See pattern explanation]
+    D --> E[Scroll example sentences]
+    E --> F{Tap an example?}
+    F -->|Yes| G[Word-by-word breakdown]
+    G --> H[See: 是=verb 'to be', 的=possession particle...]
+    H --> E
+    F -->|No| I[Mark lesson complete]
+    I --> J[Grammar cards added to review queue]
+    J --> K[Continue or return to Grammar list]
+```
+
+### Practicing a Conversation Scenario
+
+For building contextual listening and speaking.
+
+```mermaid
+flowchart TD
+    A[Conversation tab] --> B[Browse scenarios]
+    B --> C[Select: Ordering food]
+    C --> D[Read/listen to dialogue]
+    D --> E{Tap a word?}
+    E -->|Yes| F[Dictionary popup: pinyin + definition]
+    F --> D
+    E -->|No| G[Complete scenario]
+    G --> H{Add new vocab to queue?}
+    H -->|Yes| I[Words added to Conversation deck]
+    H -->|No| J[Return to scenario list]
+    J --> K[Optional: Enter Role-play mode]
+    K --> L[Assigned role: Customer]
+    L --> M[Waiter lines shown + audio]
+    M --> N[Say/type your line → tap to reveal]
+    N --> O[Rate accuracy: Perfect / Good / Missed]
+    O --> P{More lines?}
+    P -->|Yes| M
+    P -->|No| Q[Score screen + XP awarded]
+```
+
 ### Journey Patterns
 
 - **Review flow**: Open → Do → Rate → Repeat → Done. Every journey is a simple loop.
 - **Onboarding**: Progressive disclosure — no walls of text, learn by doing.
+- **Grammar**: Explain → Show examples → Break down → Generate review cards.
+- **Conversation**: Listen → Read → Tap words → Complete → Optional role-play.
 - **Error handling**: Undo button, always accessible.
 
 ### Flow Optimization Principles
@@ -439,6 +515,10 @@ flowchart TD
 | **Streak Badge** | Fire + streak count in header | 2 |
 | **Audio Button** | Pronunciation replay | 2 |
 | **Tone Indicator** | Colored tone mark on pinyin | 3 |
+| **Grammar Lesson Viewer** | Pattern explanation + word-by-word sentence breakdown | Epic 5 |
+| **Grammar Card** | SRS card with grammar pattern on front, breakdown on back | Epic 5 |
+| **Dialogue Player** | Multi-turn dialogue display with audio + word tap | Epic 5 |
+| **Role-Play Session** | Prompt → reveal → rate (Perfect/Good/Missed) flow | Epic 5 |
 
 ### Component Spec — Flashcard
 
@@ -451,9 +531,10 @@ flowchart TD
 
 ### Implementation Roadmap
 
-- **Phase 1** (MVP): Flashcard, Rating Bar, Progress Bar, Deck Card
-- **Phase 2**: Empty States, Streak Badge, Audio Button
-- **Phase 3**: Tone Indicator, animations, polish
+- **Phase 1** (Epic 1–2): Flashcard, Rating Bar, Progress Bar, Deck Card
+- **Phase 2** (Epic 3): Empty States, Streak Badge, Audio Button
+- **Phase 3** (Epic 4): Tone Indicator, animations, polish
+- **Phase 4** (Epic 5): Grammar Lesson Viewer, Grammar Card, Dialogue Player, Role-Play Session
 
 ---
 
@@ -476,8 +557,10 @@ flowchart TD
 
 ### Navigation
 
-- Bottom tab bar: **Review | Decks | Progress | Settings**
+- Bottom tab bar: **Review | Decks | Grammar | Conversation | Progress | Settings**
 - Review is default landing tab
+- Grammar tab: browse lessons by HSK level
+- Conversation tab: browse scenarios by HSK level
 - No back button on Review — always actionable
 
 ### Empty States

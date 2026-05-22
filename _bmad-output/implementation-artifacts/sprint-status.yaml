@@ -49,9 +49,9 @@ development_status:
   1-4-first-launch-onboarding-flow: done
   epic-1-retrospective: optional
 
-  epic-2: backlog
-  2-1-deck-library-pre-loaded-hsk-1-deck-view: backlog
-  2-2-custom-deck-card-crud: backlog
+  epic-2: in-progress
+  2-1-deck-library-pre-loaded-hsk-1-deck-view: done
+  2-2-custom-deck-card-crud: done
   epic-2-retrospective: optional
 
   epic-3: backlog
@@ -66,3 +66,10 @@ development_status:
   4-3-pwa-install-prompt-service-worker: backlog
   4-4-design-token-system-tone-indicators-responsive-accessibility: backlog
   epic-4-retrospective: optional
+
+  epic-5: backlog
+  5-1-grammar-lesson-viewer-example-card-integration: backlog
+  5-2-conversation-scenario-player: backlog
+  5-3-role-play-dialogue-mode: backlog
+  5-4-grammar-conversation-progress-tracking: backlog
+  epic-5-retrospective: optional
