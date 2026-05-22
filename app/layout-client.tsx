@@ -25,12 +25,9 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     async function check() {
       const needsOnboarding = await checkOnboardingStatus()
       setOnboardingChecked(true)
-
-      const isOnboardingPath = pathname === ONBOARDING_PATH
-
-      if (needsOnboarding && !isOnboardingPath) {
+      if (needsOnboarding && pathname !== ONBOARDING_PATH) {
         router.replace(ONBOARDING_PATH)
-      } else if (!needsOnboarding && isOnboardingPath) {
+      } else if (!needsOnboarding && pathname === ONBOARDING_PATH) {
         router.replace(REVIEW_PATH)
       }
     }
@@ -42,21 +39,9 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-red-50 p-4">
         <div className="bg-white rounded-lg shadow-lg p-6 max-w-md text-center">
-          <h1 className="text-2xl font-bold text-red-600 mb-2">
-            Database Error
-          </h1>
-          <p className="text-slate-700 mb-4">
-            {error.message || 'Failed to initialize the database'}
-          </p>
-          <button
-            onClick={() => window.location.reload()}
-            className="
-              bg-blue-600 text-white px-4 py-2 rounded
-              hover:bg-blue-700 transition-colors
-            "
-          >
-            Reload Page
-          </button>
+          <h1 className="text-2xl font-bold text-red-600 mb-2">Database Error</h1>
+          <p className="text-slate-700 mb-4">{error.message || 'Failed to initialize the database'}</p>
+          <button onClick={() => window.location.reload()} className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors">Reload Page</button>
         </div>
       </div>
     )
@@ -77,5 +62,19 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
     )
   }
 
-  return <>{children}</>
+  return (
+    <div>
+      <nav className="bg-white/90 backdrop-blur-sm border-b border-amber-200 sticky top-0 z-40">
+        <div className="max-w-6xl mx-auto px-4 py-2 flex items-center justify-center gap-6 text-sm">
+          <a href="/review" className={`font-medium transition-colors ${pathname.startsWith('/review') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
+            Review
+          </a>
+          <a href="/decks" className={`font-medium transition-colors ${pathname.startsWith('/decks') ? 'text-red-500' : 'text-slate-600 hover:text-slate-900'}`}>
+            Decks
+          </a>
+        </div>
+      </nav>
+      {children}
+    </div>
+  )
 }
