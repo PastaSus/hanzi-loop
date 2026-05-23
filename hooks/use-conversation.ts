@@ -74,6 +74,8 @@ export function useConversation(): UseConversationReturn {
           createdAt: now,
           updatedAt: now,
           syncStatus: 'local' as const,
+          extractedVocabularyCount: 0,
+          lastRolePlayXp: 0,
         }
         ConversationProgressSchema.parse(record)
         await db.conversationProgress.add(record)
@@ -89,6 +91,8 @@ export function useConversation(): UseConversationReturn {
         createdAt: prev[scenarioId]?.createdAt || now,
         updatedAt: now,
         syncStatus: 'local' as const,
+        extractedVocabularyCount: prev[scenarioId]?.extractedVocabularyCount ?? 0,
+        lastRolePlayXp: prev[scenarioId]?.lastRolePlayXp ?? 0,
       } as ConversationProgress,
     }))
   }, [])
