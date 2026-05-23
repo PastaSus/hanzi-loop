@@ -47,13 +47,14 @@ export default function RolePlayPage() {
 
   const handleBack = async () => {
     if (isComplete && scenario) {
-      await completeScenario(scenario.id)
+      try {
+        await completeScenario(scenario.id)
+      } catch (err) {
+        console.error("Failed to complete scenario on back navigation:", err)
+        // Optionally, show a toast or error message to the user
+      }
     }
     router.back()
-  }
-
-  const handleRate = async (rating: 'perfect' | 'good' | 'missed') => {
-    rateLine(rating)
   }
 
   return (
@@ -71,7 +72,7 @@ export default function RolePlayPage() {
       error={error}
       onSelectRole={setSelectedRole}
       onReveal={revealLine}
-      onRate={handleRate}
+      onRate={rateLine} // P9: Pass rateLine directly
       onStartOver={startOver}
       onBack={handleBack}
     />

@@ -36,3 +36,29 @@
 - **Race condition on rapid theme toggle** — Interleaved read-modify-write cycles on rapid toggles. Deferred: IndexedDB writes are <5ms, acceptable MVP behavior.
 - **Flash of light mode on reload before theme loads from IndexedDB** — `dark` class applied after async read. Deferred: proper fix requires SSR prefers-color-scheme detection, can add later.
 - **BottomTabBar has no per-page opt-out mechanism** — No current page needs full-screen mode. Deferred: add when needed.
+
+## Deferred from: code review of story 5.2 (2026-05-23)
+
+- **Race condition in speakingIndex with rapid clicks** — `components/conversation/dialogue-player.tsx:29-36` — Stale finally closure from rapid taps clears wrong line's audio indicator. Deferred: acceptable MVP behavior.
+- **wordPopup overlay missing ARIA dialog roles** — `components/conversation/dialogue-player.tsx:193-214` — No `role="dialog"`, `aria-modal="true"`, or focus trapping. Deferred: accessibility improvement, acceptable MVP.
+- **Duplicate extractWordsFromText logic** — `hooks/use-conversation.ts:8-17` and `dialogue-player.tsx:73-83` — Same longest-match HSK1 extraction duplicated. Deferred: minor code quality, acceptable MVP.
+- **Array index key={i} used for dialogue and character maps** — `components/conversation/dialogue-player.tsx:127,160` — Array index used as React key in two .map() calls. Deferred: acceptable MVP behavior.
+- **Missing component tests for Dialogue Player** — `components/conversation/` — Spec requires component tests for Dialogue Player, none created. Deferred: systemic testing gap, can be addressed in dedicated test pass.
+
+## Deferred from: code review of story 5.4 (2026-05-23)
+
+- **Missing conversation card badge for conversation: deckId cards** — `app/review/page.tsx:252` — Only grammar badge implemented. Deferred: only Grammar badge required by AC-5.4-3.
+- **Array index key={i} used for rolePlayScores** — `components/dashboard/conversation-progress-section.tsx:86` — Array index used as React key. Deferred: acceptable MVP behavior.
+- **Misleading "Scenario N" labels in role-play scores** — `components/dashboard/conversation-progress-section.tsx:87` — Labels use index instead of semantic scenario IDs. Deferred: minor UX, acceptable MVP.
+- **Zod parse may throw unhandled in use-conversation** — `hooks/use-conversation.ts:84` — `ConversationProgressSchema.parse(record)` with no try-catch. Deferred: pre-existing from Story 5.2.
+- **deckStats setter missing from loadData** — `app/progress/page.tsx:37` — `loadData` doesn't set `deckStats` (populated by separate useEffect). Deferred: pre-existing pattern.
+
+## Deferred from: code review of story 5.3 (2026-05-22)
+
+- **Missing unit and component tests (Task 5.3.5)** — Spec requires unit tests for XP calculation and component tests for RolePlaySession. Deferred: systemic lack of testing infrastructure across the project, can be addressed in a dedicated test/quality pass.
+- **O(n²) partnerLinesBeforeCurrent computation** — `components/conversation/role-play-session.tsx:136-137` — O(n*k) lookup complexity using indexOf is negligible for small scenarios, but scales poorly. Deferred: acceptable MVP performance.
+- **Array index key={i} used for PartnerLine** — `components/conversation/role-play-session.tsx:185` — Array index used as React key with local state in PartnerLine could cause issues if the list ever reordered. Deferred: acceptable MVP behavior.
+- **Out-of-bounds currentIndex blank screen** — `components/conversation/role-play-session.tsx:134-138` — If currentIndex is out of bounds, currentUserLine is undefined, causing partnerLinesBeforeCurrent filter to return empty array and blank screen. Deferred: defensive-only, can't happen in normal flow.
+- **Inline XP calc vs lib/gamification/xp.ts pattern** — `hooks/use-role-play.ts` — Defines calculateRolePlayXp inline in hook instead of extending the shared XP module in `lib/gamification/xp.ts`. Deferred: acceptable pattern deviation.
+- **completeScenario tied to navigation** — `page.tsx:45-49` — Scenario status persisted only when user clicks in-app back/Done button. Browser back/tab close bypasses it. Deferred: pre-existing pattern, acceptable MVP behavior.
+- **userLines/partnerLines recomputed every render** — `hooks/use-role-play.ts:57-62` — Recomputed on every render when selectedRole is null, could be memoized. Deferred: negligible cost.

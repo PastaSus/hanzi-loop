@@ -4,14 +4,39 @@ import { useState, useCallback, useEffect } from 'react'
 import type { ConversationScenario, DialogueLine } from '@/types'
 import { speak } from '@/lib/utils/audio'
 import { HSK1_DECK_DATA } from '@/lib/db/hsk1-seed'
+import { pinyin } from 'pinyin-pro'
 
 function lookupWord(word: string): { pinyin: string; definition: string } | null {
   const match = HSK1_DECK_DATA.find((c) => c.character === word)
   if (match) return { pinyin: match.pinyin, definition: match.definition }
-  return null
+  const autoPinyin = pinyin(word, { toneType: 'symbol' })
+  return { pinyin: autoPinyin || word, definition: '(learned from conversation)' }
 }
 
-const PUNCTUATION_RE = /[？！。，、·：；—…·「」『』《》（）【】]/u
+const PUNCTUATION_RE = /[？！。，、·：；—…「」『』《》（）【】"'（）]/u
+const CJK_RE = /[\u4e00-\u9fff]/u
+
+function splitTextIntoWords(text: string): string[] {
+  const words: string[] = []
+  let remaining = text
+  const sorted = [...HSK1_DECK_DATA].sort((a, b) => b.character.length - a.character.length)
+  while (remaining.length > 0) {
+    let matched = false
+    for (const entry of sorted) {
+      if (remaining.startsWith(entry.character)) {
+        words.push(entry.character)
+        remaining = remaining.slice(entry.character.length)
+        matched = true
+        break
+      }
+    }
+    if (!matched) {
+      words.push(remaining[0])
+      remaining = remaining.slice(1)
+    }
+  }
+  return words
+}
 
 interface DialoguePlayerProps {
   scenario: ConversationScenario
@@ -25,6 +50,7 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null)
   const [wordPopup, setWordPopup] = useState<{ lineIndex: number; word: string; pinyin: string; definition: string } | null>(null)
   const [showVocabPrompt, setShowVocabPrompt] = useState(false)
+  const [completing, setCompleting] = useState(false)
 
   const playAudio = useCallback(async (line: DialogueLine, index: number) => {
     setSpeakingIndex(index)
@@ -40,7 +66,7 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
     if (scenario.dialogues.length > 0) {
       playAudio(scenario.dialogues[0], 0)
     }
-  }, [])
+  }, [playAudio, scenario])
 
   const handleLineClick = useCallback((line: DialogueLine, index: number) => {
     setActiveIndex(index)
@@ -58,10 +84,16 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
     })
   }, [])
 
-  const handleComplete = useCallback(() => {
+  const handleComplete = useCallback(async () => {
+    if (completing) return
+    setCompleting(true)
+    try {
+      await onComplete?.()
+    } catch {
+    }
     setShowVocabPrompt(true)
-    onComplete?.()
-  }, [onComplete])
+    setCompleting(false)
+  }, [onComplete, completing])
 
   const handleAddVocabulary = useCallback(() => {
     const allText = scenario.dialogues.map((l) => l.chinese).join('')
@@ -133,17 +165,17 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
                 </span>
                 <div className={`rounded-lg px-3 py-2 ${isSpeakerA ? 'bg-white dark:bg-slate-700' : 'bg-amber-50 dark:bg-slate-700'}`}>
                   <p className="font-['Noto_Sans_SC'] text-base text-slate-900 dark:text-slate-100">
-                    {line.chinese.split('').map((char, ci) => {
-                      if (PUNCTUATION_RE.test(char)) {
-                        return <span key={ci}>{char}</span>
+                    {splitTextIntoWords(line.chinese).map((word, wi) => {
+                      if (PUNCTUATION_RE.test(word) || !CJK_RE.test(word)) {
+                        return <span key={wi}>{word}</span>
                       }
                       return (
                         <span
-                          key={ci}
-                          onClick={(e) => handleWordClick(e, i, char)}
+                          key={wi}
+                          onClick={(e) => handleWordClick(e, i, word)}
                           className="cursor-pointer hover:text-vermillion hover:underline transition-colors"
                         >
-                          {char}
+                          {word}
                         </span>
                       )
                     })}
@@ -199,9 +231,10 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
       {!isCompleted && !showVocabPrompt && onComplete && (
         <button
           onClick={handleComplete}
-          className="w-full font-['Inter'] font-semibold text-base text-white bg-vermillion hover:bg-vermillion/90 active:bg-vermillion/80 px-6 py-3 rounded-lg transition-colors"
+          disabled={completing}
+          className="w-full font-['Inter'] font-semibold text-base text-white bg-vermillion hover:bg-vermillion/90 active:bg-vermillion/80 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 rounded-lg transition-colors"
         >
-          Complete Scenario
+          {completing ? 'Completing...' : 'Complete Scenario'}
         </button>
       )}
 

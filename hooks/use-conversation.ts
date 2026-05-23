@@ -60,12 +60,14 @@ export function useConversation(): UseConversationReturn {
     await db.transaction('rw', db.conversationProgress, async () => {
       const existing = await db.conversationProgress.where({ scenarioId }).first()
       if (existing?.id) {
-        await db.conversationProgress.update(existing.id, {
+        const update = {
           completed: true,
           completedAt: now,
           updatedAt: now,
-          syncStatus: 'local',
-        })
+          syncStatus: 'local' as const,
+        }
+        ConversationProgressSchema.partial().parse(update)
+        await db.conversationProgress.update(existing.id, update)
       } else {
         const record = {
           scenarioId,
@@ -82,19 +84,21 @@ export function useConversation(): UseConversationReturn {
       }
     })
 
-    setProgressMap((prev) => ({
-      ...prev,
-      [scenarioId]: {
+    setProgressMap((prev) => {
+      const existing = prev[scenarioId]
+      const updated: ConversationProgress = {
         scenarioId,
         completed: true,
         completedAt: now,
-        createdAt: prev[scenarioId]?.createdAt || now,
+        createdAt: existing?.createdAt || now,
         updatedAt: now,
-        syncStatus: 'local' as const,
-        extractedVocabularyCount: prev[scenarioId]?.extractedVocabularyCount ?? 0,
-        lastRolePlayXp: prev[scenarioId]?.lastRolePlayXp ?? 0,
-      } as ConversationProgress,
-    }))
+        syncStatus: 'local',
+        extractedVocabularyCount: existing?.extractedVocabularyCount ?? 0,
+        lastRolePlayXp: existing?.lastRolePlayXp ?? 0,
+      }
+      ConversationProgressSchema.parse(updated)
+      return { ...prev, [scenarioId]: updated }
+    })
   }, [])
 
   const addVocabularyToDeck = useCallback(async (_scenarioId: string, words: string[]) => {
@@ -128,8 +132,11 @@ export function useConversation(): UseConversationReturn {
         syncStatus: 'local'
       }> = []
 
+      const allUserCards = await db.card.toArray()
+      const allKnownCharacters = new Set(allUserCards.map((c) => c.character))
+
       for (const word of words) {
-        if (existingCharacters.has(word)) continue
+        if (existingCharacters.has(word) || allKnownCharacters.has(word)) continue
         const cardId = generateUUID()
         const info = HSK1_DECK_DATA.find((c) => c.character === word)
         cards.push({

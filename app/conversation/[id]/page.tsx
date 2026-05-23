@@ -42,7 +42,11 @@ export default function ConversationScenarioPage() {
   const isCompleted = progress?.completed ?? false
 
   const handleComplete = async () => {
-    await completeScenario(scenario.id)
+    try {
+      await completeScenario(scenario.id)
+    } catch (err) {
+      console.error('Failed to complete scenario:', err)
+    }
   }
 
   const handleAddVocabulary = async (words: string[]) => {

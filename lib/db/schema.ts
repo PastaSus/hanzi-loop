@@ -11,15 +11,15 @@ export class HanziLoopDB extends Dexie {
 
   constructor() {
     super('hanzi-loop')
-    this.version(5).stores({
+    this.version(6).stores({
       user: 'id',
       deck: 'id, isBuiltIn',
       card: 'id, deckId, character',
       reviewData: '++id, cardId, nextReviewDate',
       grammarProgress: '++id, grammarLessonId, status',
-      conversationProgress: '++id, scenarioId',
+      conversationProgress: '++id, scenarioId, extractedVocabularyCount, lastRolePlayXp',
     })
-    this.version(4).stores({
+    this.version(5).stores({
       user: 'id',
       deck: 'id, isBuiltIn',
       card: 'id, deckId, character',

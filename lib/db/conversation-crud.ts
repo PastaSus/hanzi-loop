@@ -1,5 +1,6 @@
 import { db } from './schema'
 import type { ConversationProgress, ConversationStats } from '@/types'
+import { ConversationProgressSchema } from '@/types'
 
 export async function getConversationProgress(scenarioId: string): Promise<ConversationProgress | undefined> {
   try {
@@ -25,6 +26,8 @@ export async function upsertConversationProgress(
   const now = new Date().toISOString()
 
   try {
+    ConversationProgressSchema.omit({ id: true, createdAt: true, updatedAt: true, syncStatus: true }).parse(progress)
+
     await db.transaction('rw', db.conversationProgress, async () => {
       const existing = await db.conversationProgress.where({ scenarioId: progress.scenarioId }).first()
 

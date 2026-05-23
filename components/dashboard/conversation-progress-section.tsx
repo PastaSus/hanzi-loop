@@ -32,13 +32,15 @@ export function ConversationProgressSection({
     return (
       <div className="bg-white rounded-xl p-6 border border-red-200">
         <h3 className="text-lg font-semibold text-slate-800 mb-2">Conversations</h3>
-        <p className="text-sm text-red-600">Failed to load conversation progress</p>
+        <p className="text-sm text-red-600">{error.message || 'Failed to load conversation progress'}</p>
       </div>
     )
   }
 
   const completionPercentage =
-    totalAvailable > 0 ? Math.round((stats.completedScenarios / totalAvailable) * 100) : 0
+    totalAvailable > 0
+      ? Math.min(100, Math.max(0, Math.round((stats.completedScenarios / totalAvailable) * 100)))
+      : 0
 
   return (
     <div className="bg-gradient-to-br from-cyan-50 to-blue-50 rounded-xl p-6 border border-cyan-200">

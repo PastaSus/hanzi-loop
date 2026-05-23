@@ -29,26 +29,45 @@ export default function ProgressPage() {
   const [conversationError, setConversationError] = useState<Error | null>(null)
 
   const loadData = useCallback(async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const [stats, fc, summaries, gStats, cStats] = await Promise.all([
-        getUserStats(),
-        getReviewForecast(7),
-        getAllDeckSummaries(),
-        getGrammarStats(),
-        getConversationStats(),
-      ])
-      setUserStats(stats)
-      setForecast(fc)
-      setDeckSummaries(summaries)
-      setGrammarStats(gStats)
-      setConversationStats(cStats)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load progress data')
-    } finally {
-      setLoading(false)
+    setLoading(true)
+    setError(null)
+    setGrammarError(null)
+    setConversationError(null)
+
+    const [statsResult, fcResult, summariesResult, gStatsResult, cStatsResult] = await Promise.allSettled([
+      getUserStats(),
+      getReviewForecast(7),
+      getAllDeckSummaries(),
+      getGrammarStats(),
+      getConversationStats(),
+    ])
+
+    if (statsResult.status === 'fulfilled') {
+      setUserStats(statsResult.value)
+    } else {
+      setError(statsResult.reason instanceof Error ? statsResult.reason.message : 'Failed to load progress data')
     }
+
+    if (fcResult.status === 'fulfilled') {
+      setForecast(fcResult.value)
+    }
+    if (summariesResult.status === 'fulfilled') {
+      setDeckSummaries(summariesResult.value)
+    }
+
+    if (gStatsResult.status === 'fulfilled') {
+      setGrammarStats(gStatsResult.value)
+    } else {
+      setGrammarError(gStatsResult.reason instanceof Error ? gStatsResult.reason : new Error('Failed to load grammar stats'))
+    }
+
+    if (cStatsResult.status === 'fulfilled') {
+      setConversationStats(cStatsResult.value)
+    } else {
+      setConversationError(cStatsResult.reason instanceof Error ? cStatsResult.reason : new Error('Failed to load conversation stats'))
+    }
+
+    setLoading(false)
   }, [])
 
   useEffect(() => {

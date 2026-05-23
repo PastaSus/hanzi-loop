@@ -132,6 +132,20 @@ const cardBadge = currentCard?.deckId?.startsWith('grammar:')
 - [Source: lib/gamification/streak.test.ts] Test pattern for stats functions
 - [Source: components/dashboard/stats-overview.tsx] Dashboard section component pattern
 
+### Review Findings
+
+- [x] [Review][Patch] grammarError/conversationError states are dead code [app/progress/page.tsx:17-18,28-29,48] — Fixed: switched to Promise.allSettled, wiring per-error setters.
+- [x] [Review][Patch] Promise.all kills all data on single fetch failure [app/progress/page.tsx:37] — Fixed: migrated to Promise.allSettled with per-result handling.
+- [x] [Review][Patch] NaN percentage when totalAvailable is negative [components/dashboard/conversation-progress-section.tsx:54] — Fixed: clamped with Math.min(100, Math.max(0, ...)).
+- [x] [Review][Patch] Error message swallowed in ConversationProgressSection [components/dashboard/conversation-progress-section.tsx:42] — Fixed: surfaces error.message.
+- [x] [Review][Patch] upsertConversationProgress doesn't validate negative counts [lib/db/conversation-crud.ts:37-44] — Fixed: added ConversationProgressSchema.omit().parse() before write.
+
+- [x] [Review][Defer] Missing conversation card badge for conversation: deckId cards [app/review/page.tsx:252] — Deferred: only Grammar badge required by AC-5.4-3.
+- [x] [Review][Defer] Array index key={i} used for rolePlayScores [components/dashboard/conversation-progress-section.tsx:86] — Deferred: acceptable MVP behavior.
+- [x] [Review][Defer] Misleading "Scenario N" labels in role-play scores [components/dashboard/conversation-progress-section.tsx:87] — Deferred: labels use index instead of semantic scenario IDs.
+- [x] [Review][Defer] Zod parse may throw unhandled in use-conversation [hooks/use-conversation.ts:84] — Deferred: pre-existing from Story 5.2.
+- [x] [Review][Defer] deckStats setter missing from loadData [app/progress/page.tsx:37] — Deferred: pre-existing pattern, deckStats populated by separate useEffect.
+
 ## Dev Agent Record
 
 ### Agent Model Used

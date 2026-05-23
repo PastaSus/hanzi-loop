@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ConversationScenario, DialogueLine } from '@/types'
 import { speak } from '@/lib/utils/audio'
 import type { RolePlayRating } from '@/hooks/use-role-play'
@@ -159,7 +159,7 @@ export function RolePlaySession({
         <div className="bg-slate-100 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
           <div
             className="bg-gradient-to-r from-amber-500 to-red-500 h-full transition-all duration-300 ease-out"
-            style={{ width: `${userLines.length > 0 ? (currentIndex / userLines.length) * 100 : 0}%` }}
+            style={{ width: `${userLines.length > 0 ? ((currentIndex + (isComplete ? 1 : 0)) / userLines.length) * 100 : 0}%` }}
           />
         </div>
         <div className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500 text-right mt-1">
@@ -242,11 +242,15 @@ function PartnerLine({ line }: { line: DialogueLine }) {
   const [speaking, setSpeaking] = useState(false)
 
   useEffect(() => {
+    let cancelled = false
     if (!spokenRef.current) {
       spokenRef.current = true
       setSpeaking(true)
-      speak(line.chinese, 'zh-CN').finally(() => setSpeaking(false))
+      speak(line.chinese, 'zh-CN').finally(() => { 
+        if (!cancelled) setSpeaking(false) 
+      })
     }
+    return () => { cancelled = true }
   }, [line.chinese])
 
   return (
