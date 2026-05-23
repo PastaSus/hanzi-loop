@@ -1,0 +1,100 @@
+---
+story_id: 7-3
+story_key: 7-3-podcast-links-page
+epic: 7
+title: Podcast Links Page
+status: ready-for-dev
+created: 2026-05-23
+modified: 2026-05-23
+---
+
+# Story 7.3: Podcast Links Page
+
+## Story Header
+
+**Story ID:** 7.3
+**Epic:** 7 — Active Recall Modes
+**Key:** 7-3-podcast-links-page
+**Status:** ready-for-dev
+**Priority:** Medium
+
+---
+
+## User Story Statement
+
+As a learner,
+I want a curated page of Chinese-learning podcasts organized by level and topic,
+So that I can find listening practice resources outside the app.
+
+---
+
+## Acceptance Criteria (BDD Format)
+
+### Criterion 1: Podcast Listing
+
+```gherkin
+Given I open the Podcasts page
+When the page loads
+Then I see a list of external Chinese-learning podcasts with: name, description, language level, topic, and approximate episode length
+And podcasts are filterable by HSK level (1-6) and topic (daily life, news, culture, business)
+```
+
+### Criterion 2: External Links
+
+```gherkin
+Given I find a podcast I'm interested in
+When I tap its link
+Then it opens in the system browser (external URL)
+```
+
+### Criterion 3: Progress Tracking
+
+```gherkin
+Given I listen to a podcast
+When I return to the app
+Then I can check "Mark as listened" (persisted to podcastProgress IndexedDB table)
+```
+
+### Criterion 4: Data Source
+
+```gherkin
+Given podcast data is stored
+When the page loads
+Then listings are read from bundled podcasts.json — no external API calls
+```
+
+---
+
+## Dev Notes
+
+### Files to Create/Modify
+
+**`app/podcasts/page.tsx`** — Podcast links page
+- Filter bar: HSK level dropdown + topic dropdown
+- Podcast list with cards (name, description, level badge, topic tags, length)
+- "Mark listened" checkbox per item
+
+**`lib/data/podcasts.json`** — Podcast data bundle
+```typescript
+interface PodcastEntry {
+  id: string
+  name: string
+  description: string
+  level: 1 | 2 | 3 | 4 | 5 | 6 | 'all'
+  topic: 'daily-life' | 'news' | 'culture' | 'business'
+  url: string
+  approximateLength: string  // e.g., "15-20 min"
+  hostLanguage: 'Chinese' | 'English' | 'Bilingual'
+}
+```
+
+### New Dexie.js Table
+- `podcastProgress`: `{ podcastId, markedListened, timestamp }`
+
+### UI States
+- **Default**: All podcasts shown (no filter selected)
+- **Filtered**: Only matching podcasts shown
+- **Empty filter**: "No podcasts match this filter."
+- **Listened toggled**: Visual checkmark, persisted on toggle
+
+---

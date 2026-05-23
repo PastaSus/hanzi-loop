@@ -1,10 +1,12 @@
 ---
-stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
-updatedAt: '2026-05-22'
+stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+updatedAt: '2026-05-23'
 inputDocuments:
   - brief.md
   - prd.md
   - prd-hanzi-loop-2026-05-20/prd.md
+  - prd-hanzi-loop-2026-05-23/prd.md (Phase 2)
+  - architecture-phase2.md (Phase 2)
   - sprint-change-proposal-2026-05-22.md
 ---
 
@@ -613,6 +615,326 @@ Tailwind defaults: 640px / 768px / 1024px
 
 ---
 
-## Next Step
+---
 
-**[C]** Continue to design directions
+# Phase 2 UX Design — Epics 6-8 Expansion
+
+_This section extends the Phase 1 UX design for Phase 2 features (Content Expansion, Active Recall Modes, Reference & Reading). All Phase 1 design tokens, typography, color system, accessibility standards, and component conventions carry forward. New features are additive — no existing flows are replaced._
+
+---
+
+## 15. Phase 2 Defining Experiences
+
+### Dictionary Lookup & Search
+
+**Core Action:** Look up any Chinese word in under 2 seconds — either by tapping it inline or searching the dedicated dictionary page.
+
+**Secondary Actions:**
+- Browse dictionary search results, filter by HSK level
+- Add dictionary words to custom decks for SRS review
+
+**Why this matters:** The dictionary is the most-used reference tool for any language learner. Making lookup instant and always accessible (inline tap) removes friction from every other learning activity.
+
+### Active Recall Practice (Cloze & Typing)
+
+**Core Action:** Produce Chinese characters from pinyin/definition prompts, and fill in blanked words from familiar sentences — beyond just recognizing flashcards.
+
+**Secondary Actions:**
+- Review incorrect cloze/typing results as SRS cards
+- Track accuracy improvement over time
+
+**Why this matters:** Flashcards test recognition. Cloze and typing test **production** — a harder, more effective skill that builds real fluency.
+
+### Reading & Reference
+
+**Core Action:** Read a graded passage at your level with instant dictionary lookup, then test comprehension.
+
+**Secondary Actions:**
+- Browse grammar reference by HSK level
+- Study pinyin/tones interactively with audio
+
+**Why this matters:** Reading connected text at the right level bridges vocabulary learning and real-world language use. Grammar reference and pinyin tutorial turn the app into a self-contained learning resource.
+
+---
+
+## 16. Phase 2 User Journeys
+
+### Dictionary Search Flow
+
+```mermaid
+flowchart TD
+    A[Open Dictionary tab] --> B[Search bar focused]
+    B --> C[Type: character / pinyin / English]
+    C --> D{Results found?}
+    D -->|Yes| E[Show results list with HSK badges]
+    D -->|No| F[Show "No results" with suggestion]
+    E --> G{Tap a result?}
+    G -->|Yes| H[Show full entry]
+    H --> I[Character, pinyin, definition, examples]
+    I --> J[Option: Add to Custom Deck]
+    J --> K[Continue searching or close]
+    G -->|No| B
+```
+
+### Inline Lookup Flow
+
+```mermaid
+flowchart TD
+    A[Reading any Chinese text] --> B[Tap a word]
+    B --> C[Longest CEDICT match resolved]
+    C --> D[Popup appears: character, pinyin, def, HSK level]
+    D --> E{Tap outside or close?}
+    E -->|Yes| F[Popup dismisses]
+    E -->|No| G[Continue reading / interacting]
+```
+
+### HSK Mock Test Flow
+
+```mermaid
+flowchart TD
+    A[Mock Test tab] --> B[Select HSK level 1-6]
+    B --> C[See test info: # questions, time limit]
+    C --> D[Start test]
+    D --> E[Question 1 of 40]
+    E --> F[Answer: multiple choice / ordering]
+    F --> G[Next question or flag for review]
+    G --> H{Time remaining?}
+    H -->|Timer expires| I[Auto-submit]
+    H -->|All answers done| I
+    I --> J[Results screen: score, pass/fail, breakdown]
+    J --> K[Review wrong answers]
+    K --> L[Option: "Review These" creates SRS session]
+```
+
+### Cloze Exercise Flow
+
+```mermaid
+flowchart TD
+    A[Cloze tab or post-review suggestion] --> B[Session starts]
+    B --> C[Show sentence with blank]
+    C --> D{User responds}
+    D -->|Select from 4 choices| E[Answer checked]
+    D -->|Type answer| E
+    E --> F{Correct?}
+    F -->|Yes| G[Green feedback, next sentence]
+    F -->|No| H[Show correct answer, log for review]
+    G --> I{More sentences?}
+    H --> I
+    I -->|Yes| C
+    I -->|No| J[Session complete: score + XP]
+```
+
+### Typing Practice Flow
+
+```mermaid
+flowchart TD
+    A[Typing tab] --> B[Show prompt: pinyin + definition]
+    B --> C[User types Chinese characters]
+    C --> D{Character input detected?}
+    D -->|No IME| E[Warning: enable Chinese IME]
+    E --> C
+    D -->|Yes| F{Match exact?}
+    F -->|Yes| G[Correct, next prompt]
+    F -->|No| H[Incorrect. 2 attempts total]
+    H --> I{Attempts remaining?}
+    I -->|Yes| C
+    I -->|No| J[Show correct answer, mark "Needs Review"]
+    G --> K{More prompts?}
+    J --> K
+    K -->|Yes| B
+    K -->|No| L[Session complete: accuracy + XP]
+```
+
+### Reading Passage Flow
+
+```mermaid
+flowchart TD
+    A[Reading tab] --> B[Browse passages by HSK level]
+    B --> C[Select passage]
+    C --> D[Passage viewer: title + body text]
+    D --> E{Tap a word?}
+    E -->|Yes| F[Inline lookup popup]
+    F --> D
+    E -->|No| G[Scroll to comprehension questions]
+    G --> H[Answer 3-5 MCQs]
+    H --> I[Score shown + progress persisted]
+    I --> J[Option: Save vocabulary to SRS]
+    J --> K[Return to passage list or other tab]
+```
+
+### Grammar Reference Flow
+
+```mermaid
+flowchart TD
+    A[Grammar Reference tab] --> B[Browse by HSK level 1-6 or search]
+    B --> C[Select grammar point]
+    C --> D[Pattern explanation + examples]
+    D --> E{Tap example sentence?}
+    E -->|Yes| F[Word-by-word breakdown]
+    F --> D
+    E -->|No| G[Tap "Add to Review"]
+    G --> H[Companion SRS card created]
+    H --> I[Continue browsing or close]
+```
+
+### Pinyin Tutorial Flow
+
+```mermaid
+flowchart TD
+    A[Tutorial tab > Pinyin] --> B[Section: initials, finals, tones, tone pairs, spelling rules]
+    B --> C[Select section]
+    C --> D[Interactive content with Play Audio buttons]
+    D --> E{In quiz mode?}
+    E -->|Yes| F[Play audio → identify tone]
+    F --> G[Track accuracy]
+    G --> H{More quiz?}
+    H -->|Yes| F
+    H -->|No| I[Show accuracy summary]
+    I --> B
+    E -->|No| B
+```
+
+---
+
+## 17. Phase 2 Components
+
+### New Components
+
+| Component | Purpose | Epic |
+|-----------|---------|------|
+| **Dictionary Search Bar** | Real-time search input with debounced CEDICT lookup | 6 |
+| **Dictionary Search Results** | Results list with HSK level badges, add-to-deck action | 6 |
+| **Inline Lookup Popup** | Floating popup over any text: character, pinyin, definition, HSK level | 6 |
+| **Mock Test Session** | Timed question-by-question test UI with progress and timer | 6 |
+| **Mock Test Results** | Score, pass/fail, question breakdown, "Review These" action | 6 |
+| **Cloze Exercise** | Sentence with blanked word(s), 4-choice or type-in answer | 7 |
+| **Typing Exercise** | Pinyin/definition prompt with character input field, 2-attempt limit | 7 |
+| **Podcast List** | Filterable podcast links with "Mark listened" toggle | 7 |
+| **Passage Viewer** | Graded reading passage with inline lookup, level highlights | 8 |
+| **Comprehension Quiz** | 3-5 MCQs after passage, score + save vocabulary action | 8 |
+| **Grammar Reference Viewer** | Browsable grammar points by HSK level with word-by-word breakdown | 8 |
+| **Pinyin Tutorial Sections** | Interactive tabs: initials, finals, tones, tone pairs, spelling rules | 8 |
+| **Tone Identification Quiz** | Play audio → identify tone (4-choice), accuracy tracking | 8 |
+
+### Component Spec — Inline Lookup Popup
+
+| Property | Detail |
+|----------|--------|
+| States | Hidden, Visible (shown on tap) |
+| Trigger | Tap any Chinese character sequence in text |
+| Animation | Fade in < 100ms |
+| Content | Character (large), pinyin with tone-colored marks, English definition, HSK level badge (1-6 or gray for unlisted) |
+| Dismiss | Tap outside or close button |
+| Position | Above or below tapped text (viewport-aware) |
+| Accessibility | ARIA live region on popup content |
+
+### Component Spec — Mock Test Session
+
+| Property | Detail |
+|----------|--------|
+| States | Setup (level select), Active (question-by-question), Paused, Complete |
+| Timer | Countdown, auto-submit on expiry |
+| Question Types | Multiple choice (character/pinyin matching), sentence ordering, gap-fill |
+| Progress | Question X of 40 + progress bar |
+| Navigation | Next / Previous / Flag for review |
+| Result | Score percentage, pass/fail (60% threshold), per-question breakdown |
+
+### Component Spec — Passage Viewer
+
+| Property | Detail |
+|----------|--------|
+| States | Loading, Active, Quiz mode, Complete |
+| Content | Title, body text, word count, HSK level badge |
+| Highlighting | Target-level vocabulary subtly highlighted |
+| Inline Lookup | Tap any word → Inline Lookup Popup |
+| Comprehension | 3-5 MCQs at end, scored on submit |
+| Action | "Save to Review" adds passage vocabulary to SRS |
+
+---
+
+## 18. Phase 2 Navigation & Tab Updates
+
+### Updated Bottom Tab Bar
+
+The Phase 1 bottom tab bar (Review | Decks | Grammar | Conversation | Progress | Settings) is extended for Phase 2:
+
+**Phase 2 navigation structure:**
+- **Review** (default) — always the primary landing
+- **Decks** — deck library, unchanged
+- **Dictionary** — NEW: dedicated search + inline lookup history
+- **Practice** — NEW: replaces individual Grammar/Conversation tabs; sub-navigation to:
+  - Cloze exercises
+  - Typing practice
+  - Mock tests
+  - Reading passages
+- **Reference** — NEW: sub-navigation to:
+  - Grammar reference
+  - Pinyin tutorial
+  - Podcast links
+- **Progress** — updated: adds mock test history, cloze/typing stats, reading progress
+- **Settings** — unchanged
+
+### Dictionary Access Patterns
+
+1. **Dedicated Dictionary tab** — full search experience with browse and browse-by-HSK-level
+2. **Inline lookup** — tap-to-define from any text view (flashcard, grammar, conversation, reading)
+3. **Long-pill search widget** (optional) — a compact search bar accessible from the header on any page
+
+---
+
+## 19. Phase 2 UX Consistency Patterns
+
+### Feedback Patterns (Phase 2 additions)
+
+| Event | Feedback |
+|-------|----------|
+| Inline lookup triggered | Subtle highlight on tapped word, popup fades in |
+| Dictionary search typing | Debounced results, clear "no results" state |
+| Mock test timer < 1 min | Gentle visual warning (amber countdown) |
+| Cloze correct | Green highlight on filled blank, +XP toast |
+| Cloze incorrect | Red highlight, correct answer shown, "Will review later" note |
+| Typing correct | Green checkmark, smooth transition to next |
+| Typing 2nd failure | Show correct answer, add to "Needs Review" |
+| Reading passage complete | "Passage completed" + comprehension score |
+| Grammar card added to SRS | Subtle "Grammar card created" toast |
+
+### Empty States (Phase 2 additions)
+
+| Feature | Empty State |
+|---------|-------------|
+| Dictionary search | "No results for [query]. Try a different spelling or keyword." |
+| Mock tests | No tests attempted yet. "Take your first mock test!" |
+| Reading passages | No passages loaded. "Passages will be available after content loads." |
+| Podcasts | "No podcasts match this filter." |
+| Pinyin tutorial | N/A — all content bundled |
+
+### Phase 2 Error States
+
+| Error | Handling |
+|-------|----------|
+| CEDICT load failure | "Dictionary data failed to load. Please restart the app." + retry button |
+| Web Speech API unavailable | "Audio not supported on this browser." with fallback text-only mode |
+| Dexie.js migration failure | "Database update needed. Please refresh the app." with refresh button |
+
+---
+
+## 20. Phase 2 Responsive & Accessibility Additions
+
+### New Responsive Patterns
+
+| Screen Size | Dictionary | Mock Test | Passage Viewer |
+|-------------|------------|-----------|----------------|
+| Mobile (320px+) | Search bar full width, results single column | Question full width, timer compact | Passage text readable, inline lookup tap |
+| Tablet (768px+) | Sidebar with HSK level filter, results wider | Question + timer side by side | Split: passage left, dictionary right |
+| Desktop (1024px+) | Max-width centered, advanced filters | Desktop-optimized question layout | Centered max-width, wider text |
+
+### Accessibility Additions
+
+| Feature | Requirement |
+|---------|-------------|
+| Inline lookup popup | ARIA live region announces entry content |
+| Mock test timer | Screen reader announces time remaining every 5 min, then every 1 min |
+| Cloze/typing feedback | ARIA announcement of correct/incorrect status |
+| Reading passage | Semantic HTML (article, section, h1-h3), skip-to-content link |
+| Pinyin tutorial audio | All audio buttons have ARIA labels describing the sound |
+| Tone identification quiz | ARIA live region for quiz results |

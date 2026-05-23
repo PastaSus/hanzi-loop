@@ -2,10 +2,12 @@
 stepsCompleted: [1, 2, 3, 4]
 status: complete
 completedAt: '2026-05-21'
-updatedAt: '2026-05-22'
+updatedAt: '2026-05-23'
 inputDocuments:
   - prds/prd-hanzi-loop-2026-05-20/prd.md
+  - prds/prd-hanzi-loop-2026-05-23/prd.md (Phase 2)
   - architecture.md
+  - architecture-phase2.md (Phase 2)
   - ux-design-specification.md
   - sprint-change-proposal-2026-05-22.md
 ---
@@ -693,3 +695,364 @@ So that I know what to review next and can see my growth.
 **Given** grammar cards are due for review
 **When** grammar cards are due
 **Then** they appear in the normal review queue with a "Grammar" badge
+
+---
+
+# Phase 2 — Epics 6-8: Content Expansion, Active Recall & Reference
+
+_This section (Epics 6-8) is the Phase 2 expansion. It builds on the Phase 1 foundation (Epics 1-5) and adds dictionary, mock tests, cloze/typing exercises, reading passages, grammar reference, and pinyin tutorial features. All Phase 1 FRs, UX-DRs, and architectural decisions carry forward unless explicitly overridden._
+
+_FR numbering continues from Phase 1 (FR-065 onward)._
+
+**Input docs:**
+- `prds/prd-hanzi-loop-2026-05-23/prd.md` (Phase 2 PRD)
+- `architecture-phase2.md` (Phase 2 Architecture)
+
+---
+
+## Epic 6: Content Expansion — CEDICT Dictionary & HSK Mock Tests
+
+Users can search the bundled CEDICT dictionary (100k+ entries), tap any Chinese word inline for instant lookup, and take timed HSK mock tests for levels 1-6 — all offline.
+
+**FRs covered:** FR-065, FR-066, FR-067, FR-068
+**Architecture:** CEDICT in-memory index (Map + prefix trie), `DictionaryProvider` context, inline lookup popup, dedicated dictionary search page, mock test state machine, 5 new Dexie.js tables
+
+### Story 6.1: CEDICT Bundle & In-Memory Index
+
+As a learner,
+I want the app to load the full CEDICT dictionary (100k+ entries) bundled offline,
+So that I can look up any Chinese word without internet access.
+
+**Acceptance Criteria:**
+
+**Given** the app is first launched
+**When** a dictionary feature is accessed for the first time
+**Then** the CEDICT JSON file (~2-3MB) is loaded from the local bundle
+**And** an in-memory Map (exact character lookup) and prefix trie (partial-match search) are built
+**And** the total CEDICT bundle is < 5MB uncompressed
+
+**Given** the CEDICT index is built
+**When** any dictionary lookup is performed
+**Then** each entry returns: simplified character, traditional character (if different), pinyin with tone marks, English definition, and HSK level tag (or null for non-HSK words)
+
+**Given** the app starts cold
+**When** no dictionary feature is accessed
+**Then** the CEDICT file is NOT loaded at app init (lazy-load on first access)
+
+### Story 6.2: Dedicated Dictionary Search Page
+
+As a learner,
+I want a dedicated Dictionary tab where I can search by character, pinyin, or English keyword,
+So that I can quickly find word definitions and usage.
+
+**Acceptance Criteria:**
+
+**Given** I am on the Dictionary page
+**When** I type a Chinese character, pinyin (with or without tone marks), or English keyword
+**Then** search results appear in real-time within 200ms of the last keystroke
+
+**Given** I search by pinyin
+**When** I type "ni3 hao3" or "ni hao"
+**Then** both searches find 你好
+
+**Given** I search by English keyword
+**When** the keyword matches multiple entries
+**Then** all matching results are shown
+
+**Given** search results are displayed
+**When** I view a result
+**Then** it shows: character, pinyin with tone marks, English definition, and HSK level badge (1-6 or "Unlisted")
+
+**Given** I find a word in the dictionary
+**When** it is part of the HSK vocabulary
+**Then** I can tap "Add to Custom Deck" to create an SRS card from that word
+
+### Story 6.3: Inline Tap-to-Lookup
+
+As a learner,
+I want to tap any Chinese word in review cards, grammar lessons, conversation dialogues, or reading passages to see a dictionary popup,
+So that I never have to leave my current view to look up a word.
+
+**Acceptance Criteria:**
+
+**Given** I am viewing any Chinese text (flashcard front/back, grammar sentence, conversation dialogue, reading passage)
+**When** I tap a Chinese character sequence
+**Then** the longest CEDICT match is looked up (e.g., tapping 我们 shows 我们, not 我)
+**And** a popup appears within 100ms showing the dictionary entry (character, pinyin, definition, HSK level)
+
+**Given** an inline lookup popup is displayed
+**When** I tap outside the popup or tap the close button
+**Then** the popup dismisses
+
+**Given** I am in a reading passage
+**When** text is selected
+**Then** word boundaries are respected (not individual characters where multi-character words exist)
+
+### Story 6.4: HSK Mock Tests
+
+As an HSK exam candidate,
+I want to take timed mock tests for any HSK level (1-6),
+So that I can assess my readiness for the real exam.
+
+**Acceptance Criteria:**
+
+**Given** I open the Mock Test page
+**When** I select an HSK level (1-6)
+**Then** a test session starts with questions drawn from HSK-tagged CEDICT vocabulary and grammar points
+**And** the default test has ~40 questions matching the real HSK format (character recognition, pinyin matching, sentence word order, gap-fill)
+
+**Given** a test is in progress
+**When** the timer counts down
+**Then** the test auto-submits when time expires
+
+**Given** I complete or submit a test
+**When** results are shown
+**Then** I see: total score (percentage), pass/fail status (60% threshold), breakdown by question type, and a list of wrong answers with correct answers
+**And** a "Review These" button creates an SRS review session from missed items
+
+**Given** I partially complete a test and navigate away
+**When** I return to mock tests
+**Then** the test progress is persisted and I can resume
+
+**Given** question data is stored
+**When** a test loads
+**Then** questions are read from bundled JSON (< 200KB per HSK level)
+
+### Story 6.5: Mock Test Results Persistence
+
+As an exam candidate,
+I want my mock test results saved locally,
+So that I can track my progress across multiple attempts.
+
+**Acceptance Criteria:**
+
+**Given** I complete a mock test
+**When** the results screen appears
+**Then** the result is persisted to the `mockTestResults` IndexedDB table with: level, score, date, and per-question answers (questionId, selected answer, correct answer)
+
+**Given** I have taken multiple mock tests
+**When** I view the Progress tab
+**Then** I can see a history of past test attempts and scores per HSK level
+
+---
+
+## Epic 7: Active Recall Modes — Cloze, Typing & Podcasts
+
+Users can practice active recall beyond flashcards through algorithmic cloze exercises (blanking words from existing content), pinyin-to-character typing practice, and discover curated Chinese-learning podcasts.
+
+**FRs covered:** FR-069, FR-070, FR-071
+**Architecture:** Cloze generation engine (`lib/exercises/cloze.ts`), typing engine (`lib/exercises/typing.ts`), exercise UI components, podcast data JSON
+
+### Story 7.1: Algorithmic Cloze Exercise Generation
+
+As a learner,
+I want to practice filling in blanked words from sentences I've already seen,
+So that I strengthen active recall of vocabulary in context.
+
+**Acceptance Criteria:**
+
+**Given** I have existing sentence content (card example sentences, grammar examples, conversation dialogues)
+**When** I start a cloze exercise session
+**Then** sentences are algorithmically scanned and 1-3 words are blanked per sentence
+**And** blanked words are shown as "____" (character recall mode) or pinyin hint (tone/character mapping mode)
+
+**Given** a cloze exercise is displayed
+**When** I respond
+**Then** I can either select the correct word from 4 multiple-choice options or type the answer
+**And** the correct answer is revealed after I submit or tap "Show Answer"
+
+**Given** I complete a cloze exercise
+**When** the answer is logged
+**Then** the result is saved to `clozeResults` IndexedDB table with: sentence, blanked word, correct/incorrect, and timestamp
+**And** incorrect responses are flagged for spaced repetition review
+
+**Given** cloze generation is invoked
+**When** sentences are analyzed
+**Then** the generation completes in < 100ms (algorithmic from in-memory content)
+
+### Story 7.2: Typing Practice (Pinyin-to-Character)
+
+As a learner,
+I want to see a pinyin prompt + English definition and type the corresponding Chinese characters,
+So that I practice active character production, not just recognition.
+
+**Acceptance Criteria:**
+
+**Given** I start a typing practice session
+**When** a prompt appears
+**Then** I see: pinyin (with tone marks) + English definition
+**And** I type the matching Chinese characters into a text input
+
+**Given** I submit a typed answer
+**When** the characters match the target entry exactly
+**Then** it is marked correct
+**When** they do not match
+**Then** I get up to 2 attempts; after 2 failures, the correct character is shown and the item is marked "Needs Review"
+
+**Given** a typing exercise is completed
+**When** results are logged
+**Then** they are saved to `typingResults` IndexedDB table with: cardId, character, correct/total attempts, timestamp
+
+**Given** I am on desktop
+**When** no Chinese IME is detected
+**Then** a warning message suggests enabling a Chinese input method
+
+### Story 7.3: Podcast Links Page
+
+As a learner,
+I want a curated page of Chinese-learning podcasts organized by level and topic,
+So that I can find listening practice resources outside the app.
+
+**Acceptance Criteria:**
+
+**Given** I open the Podcasts page
+**When** the page loads
+**Then** I see a list of external Chinese-learning podcasts with: name, description, language level, topic, and approximate episode length
+**And** podcasts are filterable by HSK level (1-6) and topic (daily life, news, culture, business)
+
+**Given** I find a podcast I'm interested in
+**When** I tap its link
+**Then** it opens in the system browser (external URL)
+
+**Given** I listen to a podcast
+**When** I return to the app
+**Then** I can check "Mark as listened" (persisted to `podcastProgress` IndexedDB table)
+
+**Given** podcast data is stored
+**When** the page loads
+**Then** listings are read from bundled `podcasts.json` — no external API calls
+
+---
+
+## Epic 8: Reference & Reading — Passages, Grammar Reference & Pinyin Tutorial
+
+Users can read graded Chinese passages at their HSK level with inline dictionary lookup, browse a structured grammar reference indexed by level, and learn pinyin and tones through an interactive tutorial with Web Speech API audio.
+
+**FRs covered:** FR-072, FR-073, FR-074
+**Architecture:** Passage viewer component, comprehension quiz component, grammar reference data (reuses Phase 1 Grammar Lesson Viewer), pinyin tutorial with Web Speech API, content JSON bundles
+
+### Story 8.1: Graded Reading Passages
+
+As a learner,
+I want to read short Chinese passages written to my HSK level with inline dictionary lookup,
+So that I practice reading comprehension with appropriate-level material.
+
+**Acceptance Criteria:**
+
+**Given** I open the Reading page
+**When** the page loads
+**Then** I see a list of available passages grouped by HSK level (1-6)
+**And** each level has at least 5 passages at launch
+
+**Given** I select a passage
+**When** the passage viewer loads
+**Then** the title, body text, word count, and HSK level are displayed
+**And** all words are within the target HSK level vocabulary (or lower-level words for reinforcement)
+**And** words at the passage's target HSK level are subtly highlighted
+
+**Given** I am reading a passage
+**When** I tap any Chinese word
+**Then** the inline lookup popup (Story 6.3) shows the dictionary entry
+
+**Given** I finish reading a passage
+**When** I scroll to the bottom
+**Then** 3-5 comprehension questions (multiple choice) are displayed
+
+**Given** I answer the comprehension questions
+**When** I submit my answers
+**Then** my score is shown and progress is persisted to `passageProgress` IndexedDB table
+**And** I can tap "Save to Review" to generate SRS cards from the passage's vocabulary
+
+**Given** passage data is stored
+**When** passages are loaded
+**Then** they are read from bundled JSON files (`data/passages/hsk*.json`) — no network request
+
+### Story 8.2: Structured Grammar Reference
+
+As a learner,
+I want to browse a complete grammar reference organized by HSK level,
+So that I can quickly look up grammar patterns and study their usage.
+
+**Acceptance Criteria:**
+
+**Given** I open the Grammar Reference page
+**When** the page loads
+**Then** grammar points are grouped by HSK level (1-6)
+**And** each level has at least 10 grammar points at launch
+**And** I can search by grammar pattern name or keywords
+
+**Given** I select a grammar point
+**When** the detail view loads
+**Then** I see: pattern name, explanation, usage rules, and 2-4 example sentences
+**And** each example sentence uses the Phase 1 word-by-word breakdown component (character, pinyin, translation, grammatical role)
+
+**Given** I study a grammar point
+**When** I tap "Add to Review"
+**Then** a companion SRS card is created (same mechanism as Phase 1 FR-053)
+**And** the card shows the grammar pattern on front and explanation + breakdown on back
+
+### Story 8.3: Pinyin & Tones Tutorial
+
+As a beginner-intermediate learner,
+I want an interactive tutorial covering pinyin initials, finals, and tones,
+So that I can learn correct pronunciation from the start.
+
+**Acceptance Criteria:**
+
+**Given** I open the Pinyin Tutorial
+**When** the page loads
+**Then** it is sectioned into: initials, finals, tones (1-4), tone pairs, tone sandhi rules, and spelling rules (ü, y/w changes)
+
+**Given** I am viewing any initial or final
+**When** I tap "Play Audio"
+**Then** the Web Speech API speaks the sound
+
+**Given** I am viewing the tone demonstration
+**When** I see a syllable with all 4 tones (e.g., mā, má, mǎ, mà)
+**Then** each tone has a "Play Audio" button
+**And** a tone diagram shows pitch contours
+
+**Given** I start the interactive quiz
+**When** audio plays a syllable
+**Then** I identify which tone it is (multiple choice, 4 options)
+**And** my quiz accuracy is tracked over time
+
+**Given** the tutorial is used
+**When** any section is accessed
+**Then** all content is bundled — no network requests
+
+---
+
+## FR Coverage Map (Phase 2)
+
+| FR | Epic | Description |
+|----|------|-------------|
+| FR-065 | Epic 6 — Content Expansion | HSK 1-6 vocabulary bundled via CEDICT |
+| FR-066 | Epic 6 — Content Expansion | Dedicated dictionary search |
+| FR-067 | Epic 6 — Content Expansion | Inline tap-to-lookup |
+| FR-068 | Epic 6 — Content Expansion | HSK mock tests |
+| FR-069 | Epic 7 — Active Recall Modes | Cloze/deletion exercises |
+| FR-070 | Epic 7 — Active Recall Modes | Typing practice |
+| FR-071 | Epic 7 — Active Recall Modes | Podcast links page |
+| FR-072 | Epic 8 — Reference & Reading | Graded HSK reading passages |
+| FR-073 | Epic 8 — Reference & Reading | Structured grammar reference |
+| FR-074 | Epic 8 — Reference & Reading | Pinyin/tones tutorial |
+
+## Architecture Coverage Map (Phase 2)
+
+| Component | Epic | Works With |
+|-----------|------|------------|
+| `lib/dictionary/cedict.ts` | Epic 6 | CEDICT JSON data, DictionaryProvider |
+| `lib/dictionary/search.ts` | Epic 6 | In-memory prefix trie |
+| `components/dictionary/inline-lookup.tsx` | Epic 6, 7, 8 | DictionaryProvider, all text views |
+| `components/dictionary/dictionary-search.tsx` | Epic 6 | `lib/dictionary/search.ts` |
+| `components/dictionary/dictionary-entry.tsx` | Epic 6 | Dictionary search results |
+| `hooks/use-dictionary.ts` | Epic 6 | DictionaryProvider context |
+| `hooks/use-mock-test.ts` | Epic 6 | Mock test state machine |
+| `lib/exercises/cloze.ts` | Epic 7 | Existing sentence content |
+| `lib/exercises/typing.ts` | Epic 7 | CEDICT vocabulary |
+| `components/exercises/cloze-exercise.tsx` | Epic 7 | `hooks/use-cloze` |
+| `components/exercises/typing-exercise.tsx` | Epic 7 | `hooks/use-typing` |
+| `components/reading/passage-viewer.tsx` | Epic 8 | Inline lookup, passage JSON |
+| `components/reading/comprehension-quiz.tsx` | Epic 8 | Passage comprehension questions |
+| `hooks/use-reading.ts` | Epic 8 | Passage progress + inline lookup |
