@@ -1,28 +1,47 @@
 import Dexie, { type Table } from 'dexie'
-import type { User, Deck, Card, ReviewData } from '@/types'
+import type { User, Deck, Card, ReviewData, GrammarLesson, GrammarProgress, ConversationProgress } from '@/types'
 
-/**
- * HanziLoopDB: IndexedDB database for hanzi-loop application.
- * 
- * Tables:
- * - user: Singleton user record for first-time setup detection
- * - deck: Metadata about vocabulary decks (HSK 1, HSK 2, etc.)
- * - card: Individual vocabulary cards (character + pinyin + definition)
- * - reviewData: Spaced repetition data per card (SM-2 algorithm)
- */
 export class HanziLoopDB extends Dexie {
   user!: Table<User>
   deck!: Table<Deck>
   card!: Table<Card>
   reviewData!: Table<ReviewData>
+  grammarProgress!: Table<GrammarProgress>
+  conversationProgress!: Table<ConversationProgress>
 
   constructor() {
     super('hanzi-loop')
+    this.version(6).stores({
+      user: 'id',
+      deck: 'id, isBuiltIn',
+      card: 'id, deckId, character',
+      reviewData: '++id, cardId, nextReviewDate',
+      grammarProgress: '++id, grammarLessonId, status',
+      conversationProgress: '++id, scenarioId, extractedVocabularyCount, lastRolePlayXp',
+    })
+    this.version(5).stores({
+      user: 'id',
+      deck: 'id, isBuiltIn',
+      card: 'id, deckId, character',
+      reviewData: '++id, cardId, nextReviewDate',
+    })
     this.version(3).stores({
       user: 'id',
       deck: 'id, isBuiltIn',
       card: 'id, deckId, character',
       reviewData: '++id, cardId, nextReviewDate',
+    })
+    this.version(2).stores({
+      user: 'id',
+      deck: 'id, isBuiltIn',
+      card: 'id, deckId, character',
+      reviewData: '++id, cardId, nextReviewDate',
+    })
+    this.version(1).stores({
+      user: 'id',
+      deck: 'id',
+      card: 'id, deckId',
+      reviewData: '++id, cardId',
     })
   }
 }

@@ -2,38 +2,72 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { getUserStats, getReviewForecast, getDeckStats, getAllDeckSummaries, type UserStats, type ForecastDay, type DeckStats, type DeckSummary } from '@/lib/db/stats-crud'
+import { getGrammarStats } from '@/lib/db/grammar-crud'
+import { getConversationStats } from '@/lib/db/conversation-crud'
+import { GRAMMAR_LESSONS } from '@/lib/grammar/lessons'
+import { CONVERSATION_SCENARIOS } from '@/lib/conversation/scenarios'
+import type { GrammarStats, ConversationStats } from '@/types'
 import { StatsOverview } from '@/components/dashboard/stats-overview'
 import { MasteryBar } from '@/components/dashboard/mastery-bar'
 import { ReviewForecast } from '@/components/dashboard/review-forecast'
 import { DeckSelector } from '@/components/dashboard/deck-selector'
 import { PerDeckStats } from '@/components/dashboard/per-deck-stats'
+import { GrammarProgressSection } from '@/components/dashboard/grammar-progress-section'
+import { ConversationProgressSection } from '@/components/dashboard/conversation-progress-section'
 
 export default function ProgressPage() {
   const [userStats, setUserStats] = useState<UserStats | null>(null)
   const [forecast, setForecast] = useState<ForecastDay[]>([])
   const [deckStats, setDeckStats] = useState<DeckStats[]>([])
   const [deckSummaries, setDeckSummaries] = useState<DeckSummary[]>([])
+  const [grammarStats, setGrammarStats] = useState<GrammarStats | null>(null)
+  const [conversationStats, setConversationStats] = useState<ConversationStats | null>(null)
   const [selectedDeckId, setSelectedDeckId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [grammarError, setGrammarError] = useState<Error | null>(null)
+  const [conversationError, setConversationError] = useState<Error | null>(null)
 
   const loadData = useCallback(async () => {
-    try {
-      setLoading(true)
-      setError(null)
-      const [stats, fc, summaries] = await Promise.all([
-        getUserStats(),
-        getReviewForecast(7),
-        getAllDeckSummaries(),
-      ])
-      setUserStats(stats)
-      setForecast(fc)
-      setDeckSummaries(summaries)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load progress data')
-    } finally {
-      setLoading(false)
+    setLoading(true)
+    setError(null)
+    setGrammarError(null)
+    setConversationError(null)
+
+    const [statsResult, fcResult, summariesResult, gStatsResult, cStatsResult] = await Promise.allSettled([
+      getUserStats(),
+      getReviewForecast(7),
+      getAllDeckSummaries(),
+      getGrammarStats(),
+      getConversationStats(),
+    ])
+
+    if (statsResult.status === 'fulfilled') {
+      setUserStats(statsResult.value)
+    } else {
+      setError(statsResult.reason instanceof Error ? statsResult.reason.message : 'Failed to load progress data')
     }
+
+    if (fcResult.status === 'fulfilled') {
+      setForecast(fcResult.value)
+    }
+    if (summariesResult.status === 'fulfilled') {
+      setDeckSummaries(summariesResult.value)
+    }
+
+    if (gStatsResult.status === 'fulfilled') {
+      setGrammarStats(gStatsResult.value)
+    } else {
+      setGrammarError(gStatsResult.reason instanceof Error ? gStatsResult.reason : new Error('Failed to load grammar stats'))
+    }
+
+    if (cStatsResult.status === 'fulfilled') {
+      setConversationStats(cStatsResult.value)
+    } else {
+      setConversationError(cStatsResult.reason instanceof Error ? cStatsResult.reason : new Error('Failed to load conversation stats'))
+    }
+
+    setLoading(false)
   }, [])
 
   useEffect(() => {
@@ -106,6 +140,20 @@ export default function ProgressPage() {
       <h2 className="text-lg font-semibold text-slate-700 mb-3">Deck Statistics</h2>
       <DeckSelector decks={deckSummaries} selectedDeckId={selectedDeckId} onSelect={setSelectedDeckId} />
       <PerDeckStats stats={deckStats} />
+
+      <h2 className="text-lg font-semibold text-slate-700 mb-3 mt-8">Learning Progress</h2>
+      <div className="space-y-4">
+        {grammarStats && (
+          <GrammarProgressSection stats={grammarStats} totalAvailable={GRAMMAR_LESSONS.length} error={grammarError} />
+        )}
+        {conversationStats && (
+          <ConversationProgressSection
+            stats={conversationStats}
+            totalAvailable={CONVERSATION_SCENARIOS.length}
+            error={conversationError}
+          />
+        )}
+      </div>
     </div>
   )
 }
