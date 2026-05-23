@@ -73,37 +73,51 @@ export default function GrammarPage() {
         ))}
       </div>
 
-      <div className="space-y-3">
-        {filtered.map((lesson) => {
-          const progress = progressMap[lesson.id]
-          const isCompleted = progress?.status === 'learning' || progress?.status === 'mastered'
-          return (
-            <Link
-              key={lesson.id}
-              href={`/grammar/${lesson.id}`}
-              className="block border border-amber-200 dark:border-slate-700 rounded-lg p-4 hover:bg-amber-50 dark:hover:bg-slate-800/50 transition-colors"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <h2 className="font-['Noto_Sans_SC'] text-lg font-bold text-slate-900 dark:text-slate-100">
-                    {lesson.patternName}
-                  </h2>
-                  <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
-                    {lesson.explanation}
-                  </p>
-                </div>
-                <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className="text-xs font-medium text-vermillion bg-vermillion/10 px-2 py-0.5 rounded">
-                    HSK {lesson.hskLevel}
-                  </span>
-                  {isCompleted && (
-                    <span className="text-xs text-jade">✓ Completed</span>
-                  )}
-                </div>
-              </div>
-            </Link>
-          )
-        })}
+      <div className="space-y-6">
+        {Object.entries(
+          filtered.reduce<Record<number, typeof filtered>>((acc, lesson) => {
+            (acc[lesson.hskLevel] ??= []).push(lesson)
+            return acc
+          }, {}),
+        ).map(([level, lessons]) => (
+          <div key={level}>
+            <h2 className="font-['Inter'] text-sm font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">
+              HSK {level}
+            </h2>
+            <div className="space-y-3">
+              {lessons.map((lesson) => {
+                const progress = progressMap[lesson.id]
+                const isCompleted = progress?.status === 'learning' || progress?.status === 'mastered'
+                return (
+                  <Link
+                    key={lesson.id}
+                    href={`/grammar/${lesson.id}`}
+                    className="block border border-amber-200 dark:border-slate-700 rounded-lg p-4 hover:bg-amber-50 dark:hover:bg-slate-800/50 transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <h2 className="font-['Noto_Sans_SC'] text-lg font-bold text-slate-900 dark:text-slate-100">
+                          {lesson.patternName}
+                        </h2>
+                        <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                          {lesson.explanation}
+                        </p>
+                      </div>
+                      <div className="flex flex-col items-end gap-1 shrink-0">
+                        <span className="text-xs font-medium text-vermillion bg-vermillion/10 px-2 py-0.5 rounded">
+                          HSK {lesson.hskLevel}
+                        </span>
+                        {isCompleted && (
+                          <span className="text-xs text-jade">✓ Completed</span>
+                        )}
+                      </div>
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       {filtered.length === 0 && (

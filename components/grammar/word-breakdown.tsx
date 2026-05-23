@@ -66,7 +66,7 @@ export function WordBreakdown({ example, patternName }: WordBreakdownProps) {
             <div key={i} className="flex items-center gap-3 px-4 py-2.5">
               <div className="flex-1 min-w-0">
                 <p className="font-['Noto_Sans_SC'] text-base text-slate-900 dark:text-slate-100">
-                  {hasPattern && patternChars.includes(item.word) ? (
+                  {hasPattern && patternChars.some(c => item.word.includes(c)) ? (
                     <span className="text-vermillion font-bold">{item.word}</span>
                   ) : (
                     item.word
