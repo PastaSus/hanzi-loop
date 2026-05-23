@@ -25,6 +25,17 @@ export interface ConversationProgress {
   createdAt: string
   updatedAt: string
   syncStatus: 'local' | 'synced'
+  extractedVocabularyCount: number
+  lastRolePlayXp: number
+}
+
+export interface ConversationStats {
+  completedScenarios: number
+  totalVocabularyExtracted: number
+  rolePlayScores: Array<{
+    scenarioId: string
+    lastRolePlayXp: number
+  }>
 }
 
 const ISO8601DateString = z.string().datetime()
@@ -55,4 +66,6 @@ export const ConversationProgressSchema = z.object({
   createdAt: ISO8601DateString,
   updatedAt: ISO8601DateString,
   syncStatus: SyncStatus,
+  extractedVocabularyCount: z.number().int().min(0).default(0),
+  lastRolePlayXp: z.number().int().min(0).default(0),
 })
