@@ -46,6 +46,16 @@ export interface GrammarCard {
   backBreakdown: WordBreakdown[]
 }
 
+export interface GrammarStats {
+  totalStudied: number
+  byStatus: {
+    new: number
+    learning: number
+    mastered: number
+  }
+  dueForReviewCount: number
+}
+
 const ISO8601DateString = z.string().datetime()
 const SyncStatus = z.enum(['local', 'synced'])
 const GrammaticalRoleEnum = z.enum(['subject', 'verb', 'object', 'modifier', 'particle', 'other'])
