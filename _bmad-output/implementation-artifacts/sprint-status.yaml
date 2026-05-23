@@ -73,3 +73,52 @@ development_status:
   5-3-role-play-dialogue-mode: done
   5-4-grammar-conversation-progress-tracking: done
   epic-5-retrospective: optional
+
+  epic-6: ready-for-dev
+  6-1-cedict-bundle-and-in-memory-index: ready-for-dev
+  6-2-dedicated-dictionary-search-page: ready-for-dev
+  6-3-inline-tap-to-lookup: ready-for-dev
+  6-4-hsk-mock-tests: ready-for-dev
+  6-5-mock-test-results-persistence: ready-for-dev
+  epic-6-retrospective: optional
+
+  epic-7: ready-for-dev
+  7-1-algorithmic-cloze-exercise-generation: ready-for-dev
+  7-2-typing-practice-pinyin-to-character: ready-for-dev
+  7-3-podcast-links-page: ready-for-dev
+  epic-7-retrospective: optional
+
+  epic-8: ready-for-dev
+  8-1-graded-reading-passages: ready-for-dev
+  8-2-structured-grammar-reference: ready-for-dev
+  8-3-pinyin-and-tones-tutorial: ready-for-dev
+  epic-8-retrospective: optional
+
+sprint_plan:
+  current_sprint: Sprint 2
+  status: planning
+  sprint_goal: "Implement Phase 2 (Epics 6-8): CEDICT dictionary, HSK mock tests, cloze/typing exercises, reading passages, grammar reference, and pinyin tutorial — transforming HanziLoop from a flashcard app into a complete Chinese learning companion."
+  stories:
+    epic-6-1: "6-1-cedict-bundle-and-in-memory-index"
+    epic-6-2: "6-2-dedicated-dictionary-search-page"
+    epic-6-3: "6-3-inline-tap-to-lookup"
+    epic-6-4: "6-4-hsk-mock-tests"
+    epic-6-5: "6-5-mock-test-results-persistence"
+    epic-7-1: "7-1-algorithmic-cloze-exercise-generation"
+    epic-7-2: "7-2-typing-practice-pinyin-to-character"
+    epic-7-3: "7-3-podcast-links-page"
+    epic-8-1: "8-1-graded-reading-passages"
+    epic-8-2: "8-2-structured-grammar-reference"
+    epic-8-3: "8-3-pinyin-and-tones-tutorial"
+  implementation_order:
+    - "6-1-cedict-bundle-and-in-memory-index"
+    - "6-2-dedicated-dictionary-search-page"
+    - "6-3-inline-tap-to-lookup"
+    - "6-4-hsk-mock-tests"
+    - "6-5-mock-test-results-persistence"
+    - "7-1-algorithmic-cloze-exercise-generation"
+    - "7-2-typing-practice-pinyin-to-character"
+    - "7-3-podcast-links-page"
+    - "8-1-graded-reading-passages"
+    - "8-2-structured-grammar-reference"
+    - "8-3-pinyin-and-tones-tutorial"
