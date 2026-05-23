@@ -249,6 +249,11 @@ export default function ReviewPage() {
               card={currentCard}
               showAnswer={showAnswer}
               onFlip={() => { if (!showAnswer) flip() }}
+              badge={
+                currentCard?.deckId?.startsWith('grammar:')
+                  ? { text: 'Grammar', className: 'bg-green-100 text-green-700 border border-green-300' }
+                  : undefined
+              }
             />
           </div>
         </div>

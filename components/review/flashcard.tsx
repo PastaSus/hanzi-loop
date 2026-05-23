@@ -7,6 +7,7 @@ interface FlashcardProps {
   card: Card
   showAnswer?: boolean
   onFlip?: (showAnswer: boolean) => void
+  badge?: { text: string; className?: string }
 }
 
 /**
@@ -28,6 +29,7 @@ export function Flashcard({
   card,
   showAnswer = false,
   onFlip,
+  badge,
 }: FlashcardProps) {
   const handleClick = () => {
     onFlip?.(!showAnswer)
@@ -69,6 +71,13 @@ export function Flashcard({
             p-6
           "
         >
+          {badge && (
+            <span
+              className={`absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full ${badge.className || 'bg-green-100 text-green-700'}`}
+            >
+              {badge.text}
+            </span>
+          )}
           <div className="flex flex-col items-center justify-center gap-4">
             <div
               className="
@@ -98,6 +107,13 @@ export function Flashcard({
             p-6
           "
         >
+          {badge && (
+            <span
+              className={`absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full ${badge.className || 'bg-green-100 text-green-700'}`}
+            >
+              {badge.text}
+            </span>
+          )}
           <div className="flex flex-col items-center justify-center gap-4 text-center">
             <div
               className="
