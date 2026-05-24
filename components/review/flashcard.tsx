@@ -2,6 +2,7 @@
 
 import type { Card } from '@/types'
 import { ToneIndicator } from '@/components/ui/tone-indicator'
+import { LookupWord } from '@/components/dictionary/lookup-word'
 
 interface FlashcardProps {
   card: Card
@@ -51,7 +52,6 @@ export function Flashcard({
         style={{
           transform: showAnswer ? 'rotateY(180deg)' : 'rotateY(0deg)',
         }}
-        role="button"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -59,6 +59,7 @@ export function Flashcard({
           }
         }}
         aria-label={`Flashcard for ${card.character}: ${showAnswer ? `${card.pinyin} - ${card.definition}` : 'Click to reveal answer'}`}
+        data-testid="flashcard"
       >
         <div
           className="
@@ -79,17 +80,19 @@ export function Flashcard({
             </span>
           )}
           <div className="flex flex-col items-center justify-center gap-4">
-            <div
-              className="
-                font-['Noto_Sans_SC']
-                font-bold
-                text-4xl md:text-5xl
-                text-slate-900
-                select-none
-              "
-            >
-              {card.character}
-            </div>
+            <LookupWord word={card.character}>
+              <div
+                className="
+                  font-['Noto_Sans_SC']
+                  font-bold
+                  text-4xl md:text-5xl
+                  text-slate-900
+                  select-none
+                "
+              >
+                {card.character}
+              </div>
+            </LookupWord>
             <div className="text-xs md:text-sm text-slate-500 font-medium">
               Click to reveal answer
             </div>
@@ -115,18 +118,20 @@ export function Flashcard({
             </span>
           )}
           <div className="flex flex-col items-center justify-center gap-4 text-center">
-            <div
-              className="
-                font-['Noto_Sans_SC']
-                font-bold
-                text-[32px] md:text-[40px]
-                text-slate-900
-                mb-2
-                select-none
-              "
-            >
-              {card.character}
-            </div>
+            <LookupWord word={card.character}>
+              <div
+                className="
+                  font-['Noto_Sans_SC']
+                  font-bold
+                  text-[32px] md:text-[40px]
+                  text-slate-900
+                  mb-2
+                  select-none
+                "
+              >
+                {card.character}
+              </div>
+            </LookupWord>
             <div
               className="
                 font-['Inter']

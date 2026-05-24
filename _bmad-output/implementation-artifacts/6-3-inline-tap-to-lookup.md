@@ -3,7 +3,7 @@ story_id: 6-3
 story_key: 6-3-inline-tap-to-lookup
 epic: 6
 title: Inline Tap-to-Lookup
-status: ready-for-dev
+status: done
 created: 2026-05-23
 modified: 2026-05-23
 ---
@@ -15,7 +15,7 @@ modified: 2026-05-23
 **Story ID:** 6.3
 **Epic:** 6 — Content Expansion
 **Key:** 6-3-inline-tap-to-lookup
-**Status:** ready-for-dev
+**Status:** done
 **Priority:** High
 
 ---

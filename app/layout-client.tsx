@@ -11,6 +11,7 @@ import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
 import { ToastProvider } from '@/components/ui/toast'
 import { PWAInstallPrompt } from '@/components/layout/pwa-install-prompt'
 import { DictionaryProvider } from '@/contexts/dictionary-context'
+import { InlineLookup } from '@/components/dictionary/inline-lookup'
 import { db } from '@/lib/db/schema'
 import { useServiceWorker } from '@/hooks/use-service-worker'
 
@@ -197,6 +198,7 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
         </header>
       )}
       <DictionaryProvider>
+        <InlineLookup />
         <ToastProvider>
           <main className={pathname !== ONBOARDING_PATH ? 'pb-20' : ''}>
             {children}
