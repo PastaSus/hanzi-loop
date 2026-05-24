@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie'
 import type { User, Deck, Card, ReviewData, GrammarLesson, GrammarProgress, ConversationProgress } from '@/types'
 import type { MockTestResult } from '@/types/mock-test'
+import type { ClozeResult } from '@/types/cloze'
 
 export class HanziLoopDB extends Dexie {
   user!: Table<User>
@@ -10,10 +11,11 @@ export class HanziLoopDB extends Dexie {
   grammarProgress!: Table<GrammarProgress>
   conversationProgress!: Table<ConversationProgress>
   mockTestResult!: Table<MockTestResult>
+  clozeResult!: Table<ClozeResult>
 
   constructor() {
     super('hanzi-loop')
-    this.version(7).stores({
+    this.version(8).stores({
       user: 'id',
       deck: 'id, isBuiltIn',
       card: 'id, deckId, character',
@@ -21,6 +23,7 @@ export class HanziLoopDB extends Dexie {
       grammarProgress: '++id, grammarLessonId, status',
       conversationProgress: '++id, scenarioId, extractedVocabularyCount, lastRolePlayXp',
       mockTestResult: '++id, level, date',
+      clozeResult: '++id, exerciseId',
     })
     this.version(6).stores({
       user: 'id',

@@ -9,6 +9,7 @@ const TABS = [
   { href: '/dictionary', label: 'Dictionary', icon: '📖' },
   { href: '/grammar', label: 'Grammar', icon: '文' },
   { href: '/conversation', label: 'Conversation', icon: '💬' },
+  { href: '/cloze', label: 'Cloze', icon: '✎' },
   { href: '/progress', label: 'Progress', icon: '◈' },
   { href: '/settings', label: 'Settings', icon: '⚙' },
 ]
