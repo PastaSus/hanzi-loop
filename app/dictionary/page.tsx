@@ -22,7 +22,7 @@ export default function DictionaryPage() {
     try {
       await createCard(deckId, {
         character: pendingEntry.simplified,
-        pinyin: pendingEntry.pinyin || pendingEntry.pinyinNumeric,
+        pinyin: pendingEntry.pinyin || pendingEntry.pinyinNumeric || '',
         definition: pendingEntry.definition,
       })
       showToast(`Added "${pendingEntry.simplified}" to deck`, 'xp')
