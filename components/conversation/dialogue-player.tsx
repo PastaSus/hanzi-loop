@@ -4,14 +4,7 @@ import { useState, useCallback, useEffect } from 'react'
 import type { ConversationScenario, DialogueLine } from '@/types'
 import { speak } from '@/lib/utils/audio'
 import { HSK1_DECK_DATA } from '@/lib/db/hsk1-seed'
-import { pinyin } from 'pinyin-pro'
-
-function lookupWord(word: string): { pinyin: string; definition: string } | null {
-  const match = HSK1_DECK_DATA.find((c) => c.character === word)
-  if (match) return { pinyin: match.pinyin, definition: match.definition }
-  const autoPinyin = pinyin(word, { toneType: 'symbol' })
-  return { pinyin: autoPinyin || word, definition: '(learned from conversation)' }
-}
+import { LookupWord } from '@/components/dictionary/lookup-word'
 
 const PUNCTUATION_RE = /[？！。，、·：；—…「」『』《》（）【】"'（）]/u
 const CJK_RE = /[\u4e00-\u9fff]/u
@@ -48,7 +41,6 @@ interface DialoguePlayerProps {
 export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAddVocabulary }: DialoguePlayerProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const [speakingIndex, setSpeakingIndex] = useState<number | null>(null)
-  const [wordPopup, setWordPopup] = useState<{ lineIndex: number; word: string; pinyin: string; definition: string } | null>(null)
   const [showVocabPrompt, setShowVocabPrompt] = useState(false)
   const [completing, setCompleting] = useState(false)
 
@@ -72,17 +64,6 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
     setActiveIndex(index)
     playAudio(line, index)
   }, [playAudio])
-
-  const handleWordClick = useCallback((e: React.MouseEvent, lineIndex: number, word: string) => {
-    e.stopPropagation()
-    const info = lookupWord(word)
-    setWordPopup({
-      lineIndex,
-      word,
-      pinyin: info?.pinyin || '',
-      definition: info?.definition || '(unknown word)',
-    })
-  }, [])
 
   const handleComplete = useCallback(async () => {
     if (completing) return
@@ -170,13 +151,9 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
                         return <span key={wi}>{word}</span>
                       }
                       return (
-                        <span
-                          key={wi}
-                          onClick={(e) => handleWordClick(e, i, word)}
-                          className="cursor-pointer hover:text-vermillion hover:underline transition-colors"
-                        >
+                        <LookupWord key={wi} word={word}>
                           {word}
-                        </span>
+                        </LookupWord>
                       )
                     })}
                   </p>
@@ -199,34 +176,6 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
           )
         })}
       </div>
-
-      {wordPopup && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20"
-          onClick={() => setWordPopup(null)}
-        >
-          <div
-            className="bg-white dark:bg-slate-800 rounded-lg shadow-xl p-6 max-w-xs mx-4"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="font-['Noto_Sans_SC'] text-3xl font-bold text-slate-900 dark:text-slate-100 text-center mb-2">
-              {wordPopup.word}
-            </p>
-            <p className="font-['Inter'] text-base text-slate-600 dark:text-slate-300 text-center mb-1">
-              {wordPopup.pinyin}
-            </p>
-            <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 text-center">
-              {wordPopup.definition}
-            </p>
-            <button
-              onClick={() => setWordPopup(null)}
-              className="mt-4 w-full font-['Inter'] text-sm text-vermillion hover:underline"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       {!isCompleted && !showVocabPrompt && onComplete && (
         <button

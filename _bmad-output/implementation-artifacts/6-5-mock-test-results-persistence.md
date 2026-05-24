@@ -3,7 +3,7 @@ story_id: 6-5
 story_key: 6-5-mock-test-results-persistence
 epic: 6
 title: Mock Test Results Persistence
-status: ready-for-dev
+status: done
 created: 2026-05-23
 modified: 2026-05-23
 ---

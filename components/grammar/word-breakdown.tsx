@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import type { GrammarExample } from '@/types'
 import { ToneIndicator } from '@/components/ui/tone-indicator'
+import { LookupWord } from '@/components/dictionary/lookup-word'
 
 const ROLE_STYLES: Record<string, string> = {
   subject: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
@@ -67,9 +68,11 @@ export function WordBreakdown({ example, patternName }: WordBreakdownProps) {
               <div className="flex-1 min-w-0">
                 <p className="font-['Noto_Sans_SC'] text-base text-slate-900 dark:text-slate-100">
                   {hasPattern && patternChars.some(c => item.word.includes(c)) ? (
-                    <span className="text-vermillion font-bold">{item.word}</span>
+                    <LookupWord word={item.word}>
+                      <span className="text-vermillion font-bold">{item.word}</span>
+                    </LookupWord>
                   ) : (
-                    item.word
+                    <LookupWord word={item.word}>{item.word}</LookupWord>
                   )}
                 </p>
                 <p className="font-['Inter'] text-xs text-slate-500 dark:text-slate-400">

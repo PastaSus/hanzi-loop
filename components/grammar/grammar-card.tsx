@@ -2,6 +2,7 @@
 
 import type { Card, ReviewData, WordBreakdown } from '@/types'
 import { ToneIndicator } from '@/components/ui/tone-indicator'
+import { LookupWord } from '@/components/dictionary/lookup-word'
 
 interface GrammarCardData {
   card: Card
@@ -104,9 +105,11 @@ export function GrammarCard({ data, showAnswer = false, onFlip }: GrammarCardPro
             Grammar
           </span>
           <div className="flex flex-col items-center gap-2 text-center">
-            <p className="font-['Noto_Sans_SC'] text-xl font-bold text-slate-900 dark:text-slate-100 select-none">
-              {data.card.character}
-            </p>
+            <LookupWord word={data.card.character}>
+              <p className="font-['Noto_Sans_SC'] text-xl font-bold text-slate-900 dark:text-slate-100 select-none">
+                {data.card.character}
+              </p>
+            </LookupWord>
             <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 select-none">
               <ToneIndicator pinyin={data.card.pinyin} />
             </p>

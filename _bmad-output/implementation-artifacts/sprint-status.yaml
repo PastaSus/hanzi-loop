@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review
 
 generated: 2026-05-22T12:00:00Z
-last_updated: 2026-05-23T12:00:00Z
+last_updated: 2026-05-24T10:11:00Z
 project: hanzi-loop
 project_key: NOKEY
 tracking_system: file-system
@@ -67,19 +67,19 @@ development_status:
   4-4-design-token-system-tone-indicators-responsive-accessibility: done
   epic-4-retrospective: optional
 
-  epic-5: in-progress
+  epic-5: done
   5-1-grammar-lesson-viewer-example-card-integration: done
   5-2-conversation-scenario-player: done
   5-3-role-play-dialogue-mode: done
   5-4-grammar-conversation-progress-tracking: done
   epic-5-retrospective: optional
 
-  epic-6: ready-for-dev
-  6-1-cedict-bundle-and-in-memory-index: ready-for-dev
-  6-2-dedicated-dictionary-search-page: ready-for-dev
-  6-3-inline-tap-to-lookup: ready-for-dev
-  6-4-hsk-mock-tests: ready-for-dev
-  6-5-mock-test-results-persistence: ready-for-dev
+  epic-6: done
+  6-1-cedict-bundle-and-in-memory-index: done
+  6-2-dedicated-dictionary-search-page: done
+  6-3-inline-tap-to-lookup: done
+  6-4-hsk-mock-tests: done
+  6-5-mock-test-results-persistence: done
   epic-6-retrospective: optional
 
   epic-7: ready-for-dev
@@ -96,7 +96,7 @@ development_status:
 
 sprint_plan:
   current_sprint: Sprint 2
-  status: planning
+  status: in-progress
   sprint_goal: "Implement Phase 2 (Epics 6-8): CEDICT dictionary, HSK mock tests, cloze/typing exercises, reading passages, grammar reference, and pinyin tutorial — transforming HanziLoop from a flashcard app into a complete Chinese learning companion."
   stories:
     epic-6-1: "6-1-cedict-bundle-and-in-memory-index"
