@@ -16,6 +16,7 @@ export function ClozeExerciseView({
   exercise,
   answers,
   onAnswer,
+  mode,
   exerciseNumber,
   totalExercises,
 }: ClozeExerciseProps) {
@@ -63,7 +64,7 @@ export function ClozeExerciseView({
             {part}
             {i < arr.length - 1 && (
               <span className="inline-block min-w-[80px] border-b-2 border-dashed border-vermillion mx-1 text-vermillion">
-                {revealed && blank ? blank.correctAnswer : '____'}
+                {revealed && blank ? blank.correctAnswer : mode === 'pinyin' && blank ? blank.pinyinHint : '____'}
               </span>
             )}
           </span>

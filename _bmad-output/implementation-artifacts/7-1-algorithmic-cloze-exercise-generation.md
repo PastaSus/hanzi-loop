@@ -3,7 +3,7 @@ story_id: 7-1
 story_key: 7-1-algorithmic-cloze-exercise-generation
 epic: 7
 title: Algorithmic Cloze Exercise Generation
-status: review
+status: done
 created: 2026-05-23
 modified: 2026-05-24
 ---
@@ -176,6 +176,36 @@ Then the generation completes in < 100ms (algorithmic from in-memory content)
 
 - 2026-05-24: Initial implementation — cloze generation engine, hook, UI component, route, tests (337/337 pass)
 
+## Review Findings
+
+### `decision-needed`
+
+- [x] [Review][Decision] Blank count: 1 vs 1-2 — Deferred. Left at 1 blank. Easy to add later (type system already supports ClozeBlank[]).
+
+### `patch`
+
+- [x] [Review][Patch] Regex replacement missing /g flag [lib/exercises/cloze.ts:94-96]
+- [x] [Review][Patch] Component hardcodes blanks[0], ignores multi-blank [components/exercises/cloze-exercise.tsx:51] — Deferred alongside 1-2 blank decision.
+- [x] [Review][Patch] No sentence deduplication [lib/db/cloze-crud.ts:13-54]
+- [x] [Review][Patch] Distractor fallback uses `___` (3 underscores) [lib/exercises/cloze.ts:69-71]
+- [x] [Review][Patch] saveClozeResult sequential loop aborts on first error [hooks/use-cloze.ts:144-155]
+- [x] [Review][Patch] startSession re-fetches sentences wastefully [hooks/use-cloze.ts:117-118]
+- [x] [Review][Patch] finish callback captures stale state [hooks/use-cloze.ts:139-165]
+- [x] [Review][Patch] setMode is dead code in setup buttons [app/cloze/page.tsx:63]
+- [x] [Review][Patch] saveClozeResult unnecessary type cast [lib/db/cloze-crud.ts:52]
+- [x] [Review][Patch] Mount effect race with startSession [hooks/use-cloze.ts:18-24, 47-53]
+- [x] [Review][Patch] startSession lacks error handling [hooks/use-cloze.ts:47-53]
+- [x] [Review][Patch] startSession silently no-ops when sources empty [hooks/use-cloze.ts:49] — Dismissed: setup screen already handles `sentenceCount === 0` with correct messaging.
+- [x] [Review][Patch] Zero-blank exercises reach UI [lib/exercises/cloze.ts:72-77]
+- [x] [Review][Patch] answeredCount counts exercises, not blanks [hooks/use-cloze.ts:163]
+- [x] [Review][Patch] finish double-invoke causes duplicate DB rows [hooks/use-cloze.ts:66-89]
+- [x] [Review][Patch] Pinyin mode unused in component [components/exercises/cloze-exercise.tsx]
+
+### `defer`
+
+- [x] [Review][Defer] Biased Math.random() shuffle [lib/exercises/cloze.ts:119,31] — `.sort(() => Math.random() - 0.5)` is not uniformly random. Fisher-Yates would be better but fine for small arrays in a learning app.
+- [x] [Review][Defer] ClozeResult lacks blankIndex field — Only needed once multi-blank exercises are supported. Not actionable until blankCount is randomized to 1-2.
+
 ## Status
 
-**Current Status:** review
+**Current Status:** done

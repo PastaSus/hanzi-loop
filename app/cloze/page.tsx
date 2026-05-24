@@ -62,13 +62,13 @@ export default function ClozePage() {
             <div className="space-y-3">
               <div className="flex gap-2">
                 <button
-                  onClick={() => { setMode('character'); startSession('character') }}
+                  onClick={() => { startSession('character') }}
                   className="flex-1 py-3 rounded-xl font-['Inter'] font-semibold text-sm bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
                 >
                   Character Mode
                 </button>
                 <button
-                  onClick={() => { setMode('pinyin'); startSession('pinyin') }}
+                  onClick={() => { startSession('pinyin') }}
                   className="flex-1 py-3 rounded-xl font-['Inter'] font-semibold text-sm border border-amber-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-800 transition-colors"
                 >
                   Pinyin Mode

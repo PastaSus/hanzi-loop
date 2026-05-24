@@ -1,9 +1,10 @@
 'use client'
 
-import { useReducer, useCallback, useEffect, useState } from 'react'
+import { useReducer, useCallback, useEffect, useState, useRef } from 'react'
 import type { ClozeMode } from '@/types/cloze'
 import { generateClozeBatch } from '@/lib/exercises/cloze'
 import { collectSentences, saveClozeResult } from '@/lib/db/cloze-crud'
+import type { SentenceSource } from '@/lib/exercises/cloze'
 
 type SessionStatus = 'loading' | 'setup' | 'active' | 'complete'
 
@@ -40,8 +41,9 @@ const initialState: ClozeState = {
 function clozeReducer(state: ClozeState, action: ClozeAction): ClozeState {
   switch (action.type) {
     case 'LOAD_SENTENCES':
+      if (state.status !== 'loading') return state
       return { ...state, status: 'setup', sentenceCount: action.count }
-    case 'START': {
+    case 'START':
       return {
         ...state,
         status: 'active',
@@ -52,20 +54,19 @@ function clozeReducer(state: ClozeState, action: ClozeAction): ClozeState {
         total: 0,
         mode: action.mode,
       }
-    }
     case 'ANSWER': {
       const blankAnswers = state.answers[action.exerciseId] ?? {}
-      const updated = {
-        ...state.answers,
-        [action.exerciseId]: { ...blankAnswers, [action.blankIndex]: action.answer },
+      return {
+        ...state,
+        answers: {
+          ...state.answers,
+          [action.exerciseId]: { ...blankAnswers, [action.blankIndex]: action.answer },
+        },
       }
-      return { ...state, answers: updated }
     }
     case 'NEXT': {
       const nextIndex = state.currentIndex + 1
-      if (nextIndex >= state.exercises.length) {
-        return state
-      }
+      if (nextIndex >= state.exercises.length) return state
       return { ...state, currentIndex: nextIndex }
     }
     case 'FINISH': {
@@ -100,10 +101,15 @@ function calculateScore(
 export function useCloze() {
   const [state, dispatch] = useReducer(clozeReducer, initialState)
   const [saving, setSaving] = useState(false)
+  const sentencesCache = useRef<SentenceSource[]>([])
+  const stateRef = useRef(state)
+  const finishingRef = useRef(false)
+  stateRef.current = state
 
   useEffect(() => {
     collectSentences()
       .then((sources) => {
+        sentencesCache.current = sources
         dispatch({ type: 'LOAD_SENTENCES', count: sources.length })
       })
       .catch(() => {
@@ -112,10 +118,17 @@ export function useCloze() {
   }, [])
 
   const startSession = useCallback(async (mode: ClozeMode = 'character') => {
-    const sources = await collectSentences()
-    if (sources.length === 0) return
-    const exercises = generateClozeBatch(sources, 10)
-    dispatch({ type: 'START', exercises, mode })
+    try {
+      let sources = sentencesCache.current
+      if (sources.length === 0) {
+        sources = await collectSentences()
+      }
+      if (sources.length === 0) return
+      const exercises = generateClozeBatch(sources, 10)
+      dispatch({ type: 'START', exercises, mode })
+    } catch {
+      dispatch({ type: 'LOAD_SENTENCES', count: 0 })
+    }
   }, [])
 
   const answer = useCallback((exerciseId: string, blankIndex: number, answer: string) => {
@@ -127,28 +140,31 @@ export function useCloze() {
   }, [])
 
   const finish = useCallback(async () => {
+    if (finishingRef.current) return
+    finishingRef.current = true
     dispatch({ type: 'FINISH' })
     setSaving(true)
-    try {
-      for (const ex of state.exercises) {
-        for (const blank of ex.blanks) {
-          const userAnswer = state.answers[ex.id]?.[blank.blankIndex] ?? ''
-          await saveClozeResult({
+    const { exercises, answers, mode } = stateRef.current
+    const savePromises: Promise<void>[] = []
+    for (const ex of exercises) {
+      for (const blank of ex.blanks) {
+        const userAnswer = answers[ex.id]?.[blank.blankIndex] ?? ''
+        savePromises.push(
+          saveClozeResult({
             exerciseId: ex.id,
             sentence: ex.sentence,
             blankedWord: blank.correctAnswer,
             correct: userAnswer.trim() === blank.correctAnswer.trim(),
-            mode: state.mode,
+            mode,
             timestamp: new Date().toISOString(),
-          })
-        }
+          }),
+        )
       }
-    } catch {
-      // Silently handle save errors
-    } finally {
-      setSaving(false)
     }
-  }, [state.exercises, state.answers, state.mode])
+    await Promise.allSettled(savePromises)
+    setSaving(false)
+    finishingRef.current = false
+  }, [])
 
   const setMode = useCallback((mode: ClozeMode) => {
     dispatch({ type: 'SET_MODE', mode })
@@ -160,7 +176,10 @@ export function useCloze() {
       ? ((state.currentIndex + 1) / state.exercises.length) * 100
       : 0
 
-  const answeredCount = Object.keys(state.answers).length
+  const answeredCount = Object.values(state.answers).reduce(
+    (sum, blanks) => sum + Object.keys(blanks).length,
+    0,
+  )
 
   return {
     ...state,

@@ -6,11 +6,13 @@ import { CONVERSATION_SCENARIOS } from '@/lib/conversation/scenarios'
 import type { SentenceSource } from '@/lib/exercises/cloze'
 
 export async function collectSentences(): Promise<SentenceSource[]> {
+  const seen = new Set<string>()
   const sources: SentenceSource[] = []
 
   const cards = await db.card.toArray()
   for (const card of cards) {
-    if (card.exampleSentence) {
+    if (card.exampleSentence && !seen.has(card.exampleSentence)) {
+      seen.add(card.exampleSentence)
       sources.push({
         text: card.exampleSentence,
         source: 'card',
@@ -21,21 +23,27 @@ export async function collectSentences(): Promise<SentenceSource[]> {
 
   for (const lesson of GRAMMAR_LESSONS) {
     for (const example of lesson.examples) {
-      sources.push({
-        text: example.sentence,
-        source: 'grammar',
-        sourceId: lesson.id,
-      })
+      if (!seen.has(example.sentence)) {
+        seen.add(example.sentence)
+        sources.push({
+          text: example.sentence,
+          source: 'grammar',
+          sourceId: lesson.id,
+        })
+      }
     }
   }
 
   for (const scenario of CONVERSATION_SCENARIOS) {
     for (const dialogue of scenario.dialogues) {
-      sources.push({
-        text: dialogue.chinese,
-        source: 'conversation',
-        sourceId: scenario.id,
-      })
+      if (!seen.has(dialogue.chinese)) {
+        seen.add(dialogue.chinese)
+        sources.push({
+          text: dialogue.chinese,
+          source: 'conversation',
+          sourceId: scenario.id,
+        })
+      }
     }
   }
 
@@ -49,7 +57,7 @@ export async function getSentenceCount(): Promise<number> {
 
 export async function saveClozeResult(result: Omit<ClozeResult, 'id'>): Promise<void> {
   ClozeResultSchema.parse(result)
-  await db.clozeResult.add(result as ClozeResult)
+  await db.clozeResult.add(result)
 }
 
 export async function getClozeHistory(): Promise<ClozeResult[]> {

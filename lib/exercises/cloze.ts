@@ -10,6 +10,8 @@ const PARTICLE_SET = new Set([
   '得', '地', '着', '过', '要',
 ])
 
+const FALLBACK_DISTRACTORS = ['什么', '那个', '这个', '怎么', '为什么']
+
 export interface SentenceSource {
   text: string
   source: 'card' | 'grammar' | 'conversation'
@@ -79,7 +81,7 @@ export function generateClozeExercise(
   const blanks: ClozeBlank[] = toBlank.map((word, idx) => {
     const distractors = generateDistractors(word, tokens, 3)
     while (distractors.length < 3) {
-      distractors.push('___')
+      distractors.push(FALLBACK_DISTRACTORS[distractors.length])
     }
     const options = [word, ...distractors].sort(() => Math.random() - 0.5)
     return {
@@ -92,8 +94,8 @@ export function generateClozeExercise(
 
   let displaySentence = source.text
   for (const blank of blanks) {
-    const regex = new RegExp(blank.correctAnswer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    displaySentence = displaySentence.replace(regex, '____')
+    const escaped = blank.correctAnswer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    displaySentence = displaySentence.replace(new RegExp(escaped, 'g'), '____')
   }
 
   return {
@@ -112,7 +114,9 @@ export function generateClozeBatch(
 ): ClozeExercise[] {
   const shuffled = [...sources].sort(() => Math.random() - 0.5)
   const selected = shuffled.slice(0, batchSize)
-  return selected.map((source) => generateClozeExercise(source))
+  return selected
+    .map((source) => generateClozeExercise(source))
+    .filter((ex) => ex.blanks.length > 0)
 }
 
 export function getBlankDisplay(blank: ClozeBlank, mode: ClozeMode): string {

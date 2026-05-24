@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review
 
 generated: 2026-05-22T12:00:00Z
-last_updated: 2026-05-24T10:11:00Z
+last_updated: 2026-05-24T10:51:00Z
 project: hanzi-loop
 project_key: NOKEY
 tracking_system: file-system
@@ -83,7 +83,7 @@ development_status:
   epic-6-retrospective: optional
 
   epic-7: in-progress
-  7-1-algorithmic-cloze-exercise-generation: review
+  7-1-algorithmic-cloze-exercise-generation: done
   7-2-typing-practice-pinyin-to-character: ready-for-dev
   7-3-podcast-links-page: ready-for-dev
   epic-7-retrospective: optional

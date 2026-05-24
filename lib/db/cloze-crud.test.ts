@@ -95,10 +95,9 @@ describe('collectSentences', () => {
     ])
 
     const sources = await collectSentences()
-    const cardSentences = sources.filter((s) => s.source === 'card').map((s) => s.text)
-    const grammarSentences = sources.filter((s) => s.source === 'grammar').map((s) => s.text)
-    const overlap = cardSentences.filter((t) => grammarSentences.includes(t))
-    expect(overlap.length).toBe(1) // '我是学生。' appears in both
-    expect(sources.length).toBe(5) // 1 card + 2 grammar + 2 conversation
+    expect(sources.filter((s) => s.source === 'card').length).toBe(1)
+    expect(sources.filter((s) => s.source === 'grammar').length).toBe(1)
+    expect(sources.filter((s) => s.source === 'conversation').length).toBe(2)
+    expect(sources.length).toBe(4) // 1 card + 1 grammar (non-dup) + 2 conversation — '我是学生。' deduped
   })
 })
