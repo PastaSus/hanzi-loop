@@ -3,7 +3,7 @@ story_id: 6-4
 story_key: 6-4-hsk-mock-tests
 epic: 6
 title: HSK Mock Tests
-status: ready-for-dev
+status: review
 created: 2026-05-23
 modified: 2026-05-23
 ---
@@ -15,7 +15,7 @@ modified: 2026-05-23
 **Story ID:** 6.4
 **Epic:** 6 — Content Expansion
 **Key:** 6-4-hsk-mock-tests
-**Status:** ready-for-dev
+**Status:** review
 **Priority:** High
 
 ---
@@ -104,5 +104,58 @@ Then questions are read from bundled JSON (< 200KB per HSK level)
 - **Paused/Resume**: Prompt to continue on return
 - **Complete**: Score breakdown + "Review These" action
 - **Timer warning**: Amber countdown when < 1 min remaining
+
+### Tasks / Subtasks
+
+#### Task 1: Types & Data Infrastructure
+- [x] Create `types/mock-test.ts` with Zod schemas for MockTestQuestion, MockTestData, MockTestResult
+- [x] Create `lib/data/mock-tests/hsk1.json` with 12 sample questions
+- [x] Create `lib/data/mock-tests/hsk2.json` with 10 sample questions
+- [x] Create `lib/data/mock-tests/index.ts` with loadTestData, shuffleQuestions, LEVEL_INFO
+- [x] Add tests for shuffleQuestions and loadTestData
+
+#### Task 2: State Machine & Database
+- [x] Create `hooks/use-mock-test.ts` with useReducer state machine (setup/active/complete)
+- [x] Actions: START, ANSWER, NEXT, PREV, FLAG, UNFLAG, TICK, SUBMIT, TIMEOUT, SET_INDEX
+- [x] Add timer with auto-submit on timeout
+- [x] Add Dexie v7 table `mockTestResult` in schema.ts
+- [x] Create `lib/db/mock-test-crud.ts` for CRUD operations
+- [x] Write unit tests for the hook (9 tests covering all transitions)
+
+#### Task 3: Level Selection Page
+- [x] Create `app/mock-test/page.tsx` with HSK 1-6 level cards
+- [x] Show question count, time limit, description per level
+
+#### Task 4: Active Test Session
+- [x] Create `app/mock-test/[level]/page.tsx` with question-by-question UI
+- [x] Timer display with warning state (< 1 min = red)
+- [x] Progress bar
+- [x] Next/Previous navigation
+- [x] Flag/unflag questions
+- [x] Submit test button
+
+#### Task 5: Results & Persistence
+- [x] Create `components/mock-test/question-view.tsx` with all question types
+- [x] Create `components/mock-test/mock-test-results.tsx` with score display
+- [x] Save results via saveMockTestResult
+- [x] Result shows score, percentage, pass/fail
+
+### Change Log
+- 2026-05-24: Implemented Story 6.4 — HSK Mock Tests
+
+### File List
+- types/mock-test.ts (new)
+- lib/data/mock-tests/index.ts (new)
+- lib/data/mock-tests/index.test.ts (new)
+- lib/data/mock-tests/hsk1.json (new)
+- lib/data/mock-tests/hsk2.json (new)
+- lib/db/schema.ts (modified)
+- lib/db/mock-test-crud.ts (new)
+- hooks/use-mock-test.ts (new)
+- hooks/use-mock-test.test.ts (new)
+- app/mock-test/page.tsx (new)
+- app/mock-test/[level]/page.tsx (new)
+- components/mock-test/question-view.tsx (new)
+- components/mock-test/mock-test-results.tsx (new)
 
 ---
