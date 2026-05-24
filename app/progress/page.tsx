@@ -14,6 +14,9 @@ import { DeckSelector } from '@/components/dashboard/deck-selector'
 import { PerDeckStats } from '@/components/dashboard/per-deck-stats'
 import { GrammarProgressSection } from '@/components/dashboard/grammar-progress-section'
 import { ConversationProgressSection } from '@/components/dashboard/conversation-progress-section'
+import { MockTestHistory } from '@/components/dashboard/mock-test-history'
+import { getMockTestStats } from '@/lib/db/mock-test-crud'
+import type { MockTestResult } from '@/types/mock-test'
 
 export default function ProgressPage() {
   const [userStats, setUserStats] = useState<UserStats | null>(null)
@@ -27,19 +30,27 @@ export default function ProgressPage() {
   const [error, setError] = useState<string | null>(null)
   const [grammarError, setGrammarError] = useState<Error | null>(null)
   const [conversationError, setConversationError] = useState<Error | null>(null)
+  const [mockTestStats, setMockTestStats] = useState<{
+    totalAttempts: number
+    byLevel: Record<number, { totalAttempts: number; bestScore: number; bestPercentage: number; bestDate: string | null }>
+    recentResults: MockTestResult[]
+  } | null>(null)
+  const [mockTestError, setMockTestError] = useState<Error | null>(null)
 
   const loadData = useCallback(async () => {
     setLoading(true)
     setError(null)
     setGrammarError(null)
     setConversationError(null)
+    setMockTestError(null)
 
-    const [statsResult, fcResult, summariesResult, gStatsResult, cStatsResult] = await Promise.allSettled([
+    const [statsResult, fcResult, summariesResult, gStatsResult, cStatsResult, mtResult] = await Promise.allSettled([
       getUserStats(),
       getReviewForecast(7),
       getAllDeckSummaries(),
       getGrammarStats(),
       getConversationStats(),
+      getMockTestStats(),
     ])
 
     if (statsResult.status === 'fulfilled') {
@@ -65,6 +76,12 @@ export default function ProgressPage() {
       setConversationStats(cStatsResult.value)
     } else {
       setConversationError(cStatsResult.reason instanceof Error ? cStatsResult.reason : new Error('Failed to load conversation stats'))
+    }
+
+    if (mtResult.status === 'fulfilled') {
+      setMockTestStats(mtResult.value)
+    } else {
+      setMockTestError(mtResult.reason instanceof Error ? mtResult.reason : new Error('Failed to load mock test stats'))
     }
 
     setLoading(false)
@@ -143,17 +160,39 @@ export default function ProgressPage() {
 
       <h2 className="text-lg font-semibold text-slate-700 mb-3 mt-8">Learning Progress</h2>
       <div className="space-y-4">
-        {grammarStats && (
-          <GrammarProgressSection stats={grammarStats} totalAvailable={GRAMMAR_LESSONS.length} error={grammarError} />
+        {(grammarStats || grammarError) && (
+          <GrammarProgressSection
+            stats={grammarStats ?? { totalStudied: 0, byStatus: { mastered: 0, learning: 0, new: 0 }, dueForReviewCount: 0 }}
+            totalAvailable={GRAMMAR_LESSONS.length}
+            error={grammarError}
+          />
         )}
-        {conversationStats && (
+        {(conversationStats || conversationError) && (
           <ConversationProgressSection
-            stats={conversationStats}
+            stats={conversationStats ?? { completedScenarios: 0, totalVocabularyExtracted: 0, rolePlayScores: [] }}
             totalAvailable={CONVERSATION_SCENARIOS.length}
             error={conversationError}
           />
         )}
       </div>
+
+      <h2 className="text-lg font-semibold text-slate-700 mb-3 mt-8">Mock Test History</h2>
+      {mockTestStats ? (
+        <MockTestHistory
+          totalAttempts={mockTestStats.totalAttempts}
+          byLevel={mockTestStats.byLevel}
+          recentResults={mockTestStats.recentResults}
+          error={mockTestError}
+        />
+      ) : (
+        <MockTestHistory
+          totalAttempts={0}
+          byLevel={{}}
+          recentResults={[]}
+          isLoading={!mockTestError}
+          error={mockTestError}
+        />
+      )}
     </div>
   )
 }
