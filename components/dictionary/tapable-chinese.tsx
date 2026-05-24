@@ -35,7 +35,7 @@ export function TapableChinese({ text, className = '', children }: TapableChines
     const fullText = textNode.textContent || ''
     let tapIndex = offset
 
-    const nodeIndex = Array.from(textNode.parentElement?.childNodes || []).indexOf(textNode)
+    const nodeIndex = Array.from(textNode.parentElement?.childNodes || []).indexOf(textNode as ChildNode)
     if (nodeIndex > 0) {
       let precedingLength = 0
       const nodes = textNode.parentElement?.childNodes || []
