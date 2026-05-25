@@ -5,11 +5,11 @@ import podcastData from '@/lib/data/podcasts.json'
 import type { PodcastEntry } from '@/types/podcast'
 import { PodcastEntrySchema } from '@/types/podcast'
 
-const validatedPodcasts: PodcastEntry[] = podcastData.map((entry) =>
+const validatedPodcasts = podcastData.map((entry) =>
   PodcastEntrySchema.parse(entry),
 )
 
-export function getPodcastData(): PodcastEntry[] {
+export function getPodcastData() {
   return validatedPodcasts
 }
 

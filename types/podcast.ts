@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-export type PodcastLevel = 1 | 2 | 3 | 4 | 5 | 6 | 'all'
+export type PodcastLevel = number | 'all'
 export type PodcastTopic = 'daily-life' | 'news' | 'culture' | 'business'
 
 export interface PodcastEntry {
