@@ -1,5 +1,6 @@
 import { db } from './schema'
 import { HSK1_DECK_DATA } from './hsk1-seed'
+import { cleanupDuplicateBuiltInDecks } from './cleanup'
 import { generateUUID } from '@/lib/utils/uuid'
 import { UserSchema, DeckSchema, CardSchema, ReviewDataSchema } from '@/types'
 import type { User, Deck, Card, ReviewData, UserSettings } from '@/types'
@@ -40,6 +41,11 @@ export async function initializeDatabase(): Promise<void> {
   try {
     await doInitialize()
     await seedAdditionalHskDecks()
+    // Clean up any duplicate built-in decks from previous initialization bug
+    const duplicatesRemoved = await cleanupDuplicateBuiltInDecks()
+    if (duplicatesRemoved > 0) {
+      console.log(`Cleaned up ${duplicatesRemoved} duplicate built-in decks`)
+    }
   } catch (error) {
     console.error('Database seed failed:', error)
     throw new Error('Failed to initialize app data.')
@@ -68,7 +74,9 @@ async function seedAdditionalHskDecks(): Promise<void> {
       const deckName = HSK_LEVEL_NAMES[level]
       if (!deckName) continue
 
-      const existing = await db.deck.where({ isBuiltIn: 1 }).filter((d) => d.name === deckName).first()
+      const existing = await db.deck.toArray().then(decks => 
+        decks.find(d => d.isBuiltIn && d.name === deckName)
+      )
       if (existing) continue
 
       const deckId = generateUUID()

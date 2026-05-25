@@ -8,6 +8,7 @@ import { useState } from 'react'
 export default function GrammarPage() {
   const { lessons, progressMap, loading, error } = useGrammarLesson()
   const [filterLevel, setFilterLevel] = useState<number | null>(null)
+  const [searchQuery, setSearchQuery] = useState('')
 
   if (loading) {
     return (
@@ -39,13 +40,26 @@ export default function GrammarPage() {
   }
 
   const hskLevels = getAllHskLevels()
-  const filtered = filterLevel ? lessons.filter((l) => l.hskLevel === filterLevel) : lessons
+  const q = searchQuery.toLowerCase()
+  const filtered = lessons.filter((l) => {
+    if (filterLevel && l.hskLevel !== filterLevel) return false
+    if (q && !l.patternName.toLowerCase().includes(q) && !l.explanation.toLowerCase().includes(q)) return false
+    return true
+  })
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
       <h1 className="font-['Inter'] text-xl font-bold text-slate-900 dark:text-slate-100 mb-4">
         Grammar Lessons
       </h1>
+
+      <input
+        type="text"
+        placeholder="Search grammar patterns..."
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+        className="w-full mb-4 px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-['Inter'] text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-vermillion/50"
+      />
 
       <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
         <button
@@ -123,7 +137,9 @@ export default function GrammarPage() {
       {filtered.length === 0 && (
         <div className="text-center py-12">
           <p className="font-['Inter'] text-slate-500 dark:text-slate-400">
-            No lessons found for HSK {filterLevel}.
+            {searchQuery
+              ? `No lessons matching "${searchQuery}".`
+              : `No lessons found for HSK ${filterLevel}.`}
           </p>
         </div>
       )}
