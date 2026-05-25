@@ -1,14 +1,5 @@
 import type { MockTestQuestion } from '@/types/mock-test'
 
-interface QuestionViewProps {
-  question: MockTestQuestion
-  selectedAnswer: string
-  onAnswer: (answer: string) => void
-  isFlagged: boolean
-  onToggleFlag: () => void
-  showExplanation: boolean
-}
-
 const TYPE_LABELS: Record<string, string> = {
   'character-pinyin': 'Character → Pinyin',
   'pinyin-character': 'Pinyin → Character',
@@ -16,7 +7,29 @@ const TYPE_LABELS: Record<string, string> = {
   'gap-fill': 'Gap Fill',
 }
 
-export function QuestionView({ question, selectedAnswer, onAnswer, isFlagged, onToggleFlag, showExplanation }: QuestionViewProps) {
+interface QuestionViewProps {
+  question: MockTestQuestion
+  selectedAnswer: string
+  onAnswer: (answer: string) => void
+  isFlagged: boolean
+  onToggleFlag: () => void
+  showExplanation: boolean
+  onConfirm?: () => void
+  isLastQuestion?: boolean
+}
+
+export function QuestionView({
+  question,
+  selectedAnswer,
+  onAnswer,
+  isFlagged,
+  onToggleFlag,
+  showExplanation,
+  onConfirm,
+  isLastQuestion,
+}: QuestionViewProps) {
+  const hasAnswer = selectedAnswer.length > 0
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -64,6 +77,15 @@ export function QuestionView({ question, selectedAnswer, onAnswer, isFlagged, on
           </button>
         ))}
       </div>
+
+      {hasAnswer && onConfirm && (
+        <button
+          onClick={onConfirm}
+          className="w-full py-3 rounded-xl font-['Inter'] font-semibold text-sm bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
+        >
+          {isLastQuestion ? 'Confirm & Submit Test' : 'Confirm & Next'}
+        </button>
+      )}
 
       {question.explanation && showExplanation && selectedAnswer && (
         <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3">
