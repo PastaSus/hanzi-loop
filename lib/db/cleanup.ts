@@ -8,7 +8,7 @@ import type { Deck } from '@/types'
  */
 export async function cleanupDuplicateBuiltInDecks(): Promise<number> {
   try {
-    const allBuiltInDecks = await db.deck.where({ isBuiltIn: true }).toArray()
+    const allBuiltInDecks = await db.deck.toArray().then(decks => decks.filter(d => d.isBuiltIn))
 
     // Group decks by name
     const decksByName = new Map<string, Deck[]>()

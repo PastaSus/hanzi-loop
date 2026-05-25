@@ -74,7 +74,9 @@ async function seedAdditionalHskDecks(): Promise<void> {
       const deckName = HSK_LEVEL_NAMES[level]
       if (!deckName) continue
 
-      const existing = await db.deck.where({ isBuiltIn: true }).filter((d) => d.name === deckName).first()
+      const existing = await db.deck.toArray().then(decks => 
+        decks.find(d => d.isBuiltIn && d.name === deckName)
+      )
       if (existing) continue
 
       const deckId = generateUUID()
