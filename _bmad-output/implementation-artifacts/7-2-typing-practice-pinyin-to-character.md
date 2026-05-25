@@ -19,6 +19,32 @@
 ### Change Log
 - 2026-05-25: Initial implementation — typing engine, hook, UI, route, tests (368/368 pass)
 
+## Review Findings
+
+### Decision Needed
+
+- [ ] [Review][Decision] AC 3: auto-reveal correct answer after 2 failures — Current implementation shows a "Show Answer" button after 2 incorrect attempts instead of revealing the answer automatically. The AC says "reveal the correct answer" which could mean automatic reveal or reveal-on-interaction. Choose: (a) auto-reveal, remove the button; (b) keep button, clarifying AC intent was reveal-on-demand.
+
+### Patch
+
+- [ ] [Review][Patch] `pickRandom` biased shuffle produces non-uniform question selection [`lib/exercises/typing.ts:4`] — `arr.sort(() => Math.random() - 0.5)` is a well-known biased shuffle. Use Fisher-Yates for uniform random selection.
+- [ ] [Review][Patch] CEDICT loading polls indefinitely on failure [`hooks/use-typing.ts:91-98`] — If `loadCedictIndex()` fails, `setInterval` polls `isCedictLoaded()` every 200ms forever. No timeout or retry limit. User stuck on "Loading dictionary..." with no error feedback.
+- [ ] [Review][Patch] `finish()` silently loses data on save failure [`hooks/use-typing.ts:140`] — `Promise.allSettled` swallows Zod validation errors and IndexedDB write failures. No error feedback to user. Unanswered questions cause Zod `min(1)` failure on `attempts` field.
+- [ ] [Review][Patch] Un-attempted questions saved as results (AC 6 deviation) [`hooks/use-typing.ts:125-126`] — `finish()` iterates ALL questions including un-attempted ones. AC 6 says "save results for completed questions." Should skip questions with 0 attempts.
+- [ ] [Review][Patch] `userAnswer` can mismatch `correct` flag [`hooks/use-typing.ts:132`] — Stores `attempts[length-1]` as `userAnswer` but derives `correct` via `attempts.some()`. If correct was attempt 1 and wrong was attempt 2, `correct=true` but `userAnswer` is wrong.
+- [ ] [Review][Patch] Double-submit on rapid Enter/click inflates attempts [`components/exercises/typing-exercise.tsx:43-56`] — Disabled button with ref guard needed; React state alone is insufficient for click race conditions.
+- [ ] [Review][Patch] `setTimeout` leak on correct answer auto-advance [`components/exercises/typing-exercise.tsx:51-54`] — 800ms timeout has no cleanup. Fires `setInput`/`setSubmitted` on unmounted component.
+- [ ] [Review][Patch] Silent no-op when CEDICT generates 0 questions [`hooks/use-typing.ts:105-106`] — `if (questions.length === 0) return` silently aborts. User clicks "Start Practice" and nothing happens.
+
+### Defer
+
+- [x] [Review][Defer] `generateDistractorCharacters` exported but unused [`lib/exercises/typing.ts`] — Utility for potential future MCQ mode. Harmless dead code.
+- [x] [Review][Defer] `toId` uses `charCodeAt(0)` for ID prefix — Not unique across characters starting with same Hanzi, but IDs are runtime-only and not used for deduplication.
+
+### Dismissed
+
+- 1 finding dismissed as noise during triage.
+
 ---
 # Story 7.2: Typing Practice (Pinyin-to-Character)
 

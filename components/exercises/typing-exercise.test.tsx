@@ -131,8 +131,7 @@ describe('TypingExerciseView', () => {
     expect(screen.getByText(/Incorrect/)).toBeInTheDocument()
   })
 
-  it('shows Show Answer button after exhausting attempts', async () => {
-    const user = userEvent.setup()
+  it('auto-reveals the correct answer after exhausting attempts', () => {
     render(
       <TypingExerciseView
         question={mockQuestion}
@@ -142,26 +141,8 @@ describe('TypingExerciseView', () => {
         totalQuestions={10}
       />,
     )
-    const btn = screen.queryByText('Show Answer')
-    expect(btn).toBeInTheDocument()
-  })
-
-  it('shows the correct answer when revealed', async () => {
-    const user = userEvent.setup()
-    render(
-      <TypingExerciseView
-        question={mockQuestion}
-        attempts={['wrong', 'wrong2']}
-        onAnswer={vi.fn()}
-        questionNumber={1}
-        totalQuestions={10}
-      />,
-    )
-    const btn = screen.queryByText('Show Answer')
-    if (btn) {
-      await user.click(btn)
-      expect(screen.getByText('学生')).toBeInTheDocument()
-    }
+    expect(screen.getByText('学生')).toBeInTheDocument()
+    expect(screen.queryByText('Show Answer')).not.toBeInTheDocument()
   })
 
   it('disables input after max attempts', () => {

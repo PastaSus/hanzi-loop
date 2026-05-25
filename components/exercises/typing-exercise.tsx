@@ -22,18 +22,24 @@ export function TypingExerciseView({
   const [input, setInput] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [isCorrect, setIsCorrect] = useState(false)
-  const [showAnswer, setShowAnswer] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const canSubmitRef = useRef(true)
+  const advanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const maxAttempts = 2
   const attemptCount = attempts.length
   const canSubmit = !submitted && attemptCount < maxAttempts
+  const needsReview = attemptCount >= maxAttempts && !isCorrect
 
   useEffect(() => {
     setInput('')
     setSubmitted(false)
     setIsCorrect(false)
-    setShowAnswer(false)
+    canSubmitRef.current = true
+    if (advanceTimerRef.current) {
+      clearTimeout(advanceTimerRef.current)
+      advanceTimerRef.current = null
+    }
   }, [question.id])
 
   useEffect(() => {
@@ -41,25 +47,23 @@ export function TypingExerciseView({
   }, [question.id, attemptCount])
 
   const handleSubmit = () => {
-    if (!canSubmit || !input.trim()) return
+    if (!canSubmitRef.current || !canSubmit || !input.trim()) return
+    canSubmitRef.current = false
     const correct = checkTypingAnswer(input, question.character)
     setIsCorrect(correct)
     setSubmitted(true)
     onAnswer(input.trim())
 
     if (correct) {
-      setTimeout(() => {
+      advanceTimerRef.current = setTimeout(() => {
         setInput('')
         setSubmitted(false)
+        canSubmitRef.current = true
       }, 800)
+    } else {
+      canSubmitRef.current = true
     }
   }
-
-  const handleShowAnswer = () => {
-    setShowAnswer(true)
-  }
-
-  const needsReview = attemptCount >= maxAttempts && !isCorrect
 
   return (
     <div className="space-y-6">
@@ -84,7 +88,7 @@ export function TypingExerciseView({
       </div>
 
       <div className="space-y-3">
-        {showAnswer && (
+        {needsReview && (
           <div className="bg-jade/5 border border-jade/30 rounded-lg p-3 text-center">
             <p className="font-['Inter'] text-xs text-slate-500 dark:text-slate-400 mb-1">Correct answer:</p>
             <p className="font-['Noto_Sans_SC'] text-xl text-jade font-bold">{question.character}</p>
@@ -134,16 +138,7 @@ export function TypingExerciseView({
         </div>
       )}
 
-      {needsReview && !showAnswer && (
-        <button
-          onClick={handleShowAnswer}
-          className="w-full py-2.5 rounded-lg font-['Inter'] text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
-        >
-          Show Answer
-        </button>
-      )}
-
-      {showAnswer && needsReview && (
+      {needsReview && (
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
           <p className="font-['Inter'] text-sm font-medium text-amber-700 dark:text-amber-300">
             Needs Review

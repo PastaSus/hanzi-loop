@@ -86,13 +86,21 @@ export function useTyping() {
   const finishingRef = useRef(false)
   stateRef.current = state
 
+  const [cedictError, setCedictError] = useState(false)
+
   useEffect(() => {
     if (!isCedictLoaded()) {
+      let retries = 0
+      const MAX_RETRIES = 30
       loadCedictIndex().catch(() => {})
       const check = setInterval(() => {
+        retries++
         if (isCedictLoaded()) {
           clearInterval(check)
           dispatch({ type: 'SETUP' })
+        } else if (retries >= MAX_RETRIES) {
+          clearInterval(check)
+          setCedictError(true)
         }
       }, 200)
       return () => clearInterval(check)
@@ -103,7 +111,10 @@ export function useTyping() {
 
   const startSession = useCallback(() => {
     const questions = generateTypingQuestionsFromCedict()
-    if (questions.length === 0) return
+    if (questions.length === 0) {
+      setCedictError(true)
+      return
+    }
     dispatch({ type: 'START', questions })
   }, [])
 
@@ -115,29 +126,38 @@ export function useTyping() {
     dispatch({ type: 'NEXT' })
   }, [])
 
+  const [saveError, setSaveError] = useState(false)
+
   const finish = useCallback(async () => {
     if (finishingRef.current) return
     finishingRef.current = true
     dispatch({ type: 'FINISH' })
     setSaving(true)
+    setSaveError(false)
     const { questions, answers } = stateRef.current
-    const savePromises: Promise<void>[] = []
+    let hasError = false
     for (const q of questions) {
       const attempts = answers[q.id] ?? []
+      if (attempts.length === 0) continue
       const correct = attempts.some((a) => a.trim() === q.character.trim())
-      savePromises.push(
-        saveTypingResult({
+      const correctAttempt = correct
+        ? attempts.find((a) => a.trim() === q.character.trim()) ?? attempts[attempts.length - 1]
+        : attempts[attempts.length - 1]
+      try {
+        await saveTypingResult({
           questionId: q.id,
           character: q.character,
-          userAnswer: attempts[attempts.length - 1] ?? '',
+          userAnswer: correctAttempt,
           correctAnswer: q.character,
           correct,
           attempts: Math.min(attempts.length, 2),
           timestamp: new Date().toISOString(),
-        }),
-      )
+        })
+      } catch {
+        hasError = true
+      }
     }
-    await Promise.allSettled(savePromises)
+    if (hasError) setSaveError(true)
     setSaving(false)
     finishingRef.current = false
   }, [])
@@ -155,6 +175,8 @@ export function useTyping() {
     progress,
     answeredCount,
     saving,
+    saveError,
+    cedictError,
     startSession,
     answer,
     next,
