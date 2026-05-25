@@ -112,4 +112,21 @@ interface PodcastEntry {
 ### Change Log
 - 2026-05-25: Initial implementation — podcast data, CRUD, route, filters (368/368 pass)
 
+## Review Findings
+
+### Patch
+
+- [ ] [Review][Patch] Module-level Zod `.parse()` crashes app at import if `podcasts.json` invalid [`lib/db/podcast-crud.ts:8-9`] — `PodcastEntrySchema.parse(entry)` runs at module evaluation time. Any data validation error is fatal (ZodError at import) and unrecoverable. Wrap in a lazy function called from `getPodcastData()`.
+- [ ] [Review][Patch] `handleToggle` optimistic update with no rollback on DB error [`app/podcasts/page.tsx:57-69`] — React state is optimistically toggled before `toggleMarkedListened` resolves. If the DB write fails, UI is permanently out of sync with no recovery path.
+- [ ] [Review][Patch] Flash of unfiltered podcasts before progress loads [`app/podcasts/page.tsx`] — Podcast list renders immediately from synchronous `getPodcastData()`, while listened progress is async. Content briefly shows without listened indicators.
+- [ ] [Review][Patch] `getPodcastData()` returns mutable shared reference [`lib/db/podcast-crud.ts:12-14`] — Returns the module-level `validatedPodcasts` array. Caller mutation (e.g., `.sort()`) corrupts the shared cache globally.
+
+### Defer
+
+- [x] [Review][Defer] No cross-tab sync for podcast progress — Pre-existing architecture pattern; entire app uses per-tab Dexie queries without BroadcastChannel or observers.
+
+### Dismissed
+
+- `TOPIC_LABELS` unused — false positive, IS referenced at line 156 in topic badge rendering.
+
 ---

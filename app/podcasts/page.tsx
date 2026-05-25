@@ -56,7 +56,6 @@ export default function PodcastsPage() {
 
   const handleToggle = async (podcastId: string) => {
     const currentlyMarked = listened.has(podcastId)
-    await toggleMarkedListened(podcastId, currentlyMarked)
     setListened((prev) => {
       const next = new Set(prev)
       if (currentlyMarked) {
@@ -66,6 +65,19 @@ export default function PodcastsPage() {
       }
       return next
     })
+    try {
+      await toggleMarkedListened(podcastId, currentlyMarked)
+    } catch {
+      setListened((prev) => {
+        const next = new Set(prev)
+        if (currentlyMarked) {
+          next.add(podcastId)
+        } else {
+          next.delete(podcastId)
+        }
+        return next
+      })
+    }
   }
 
   const filtered = podcasts.filter((p) => {
@@ -123,7 +135,7 @@ export default function PodcastsPage() {
         </div>
       )}
 
-      <div className="space-y-4">
+      {loaded && <div className="space-y-4">
         {filtered.map((podcast) => {
           const isListened = listened.has(podcast.id)
           return (
@@ -188,7 +200,7 @@ export default function PodcastsPage() {
             </div>
           )
         })}
-      </div>
+      </div>}
     </div>
   )
 }
