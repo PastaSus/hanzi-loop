@@ -13,6 +13,7 @@ const PRIMARY_TABS = [
 ]
 
 const MORE_TABS = [
+  { href: '/reading', label: 'Reading', icon: '📖' },
   { href: '/grammar', label: 'Grammar', icon: '文' },
   { href: '/conversation', label: 'Conversation', icon: '💬' },
   { href: '/cloze', label: 'Cloze', icon: '✎' },

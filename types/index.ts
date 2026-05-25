@@ -112,6 +112,7 @@ export const CardSchema = z.object({
 export * from './grammar'
 export * from './conversation'
 export * from './typing'
+export * from './passage'
 
 export const ReviewDataSchema = z.object({
   id: z.number().int().optional(),
