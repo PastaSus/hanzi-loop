@@ -35,18 +35,16 @@ export function useOnboarding(): UseOnboardingResult {
 
   const next = useCallback(() => {
     if (step === 'tutorial') {
-      setTutorialCardIndex((prev) => {
-        if (prev >= 2) {
-          setStep('goal-set')
-          return prev
-        }
-        return prev + 1
-      })
+      if (tutorialCardIndex >= 2) {
+        setStep('goal-set')
+      } else {
+        setTutorialCardIndex((prev) => prev + 1)
+      }
       return
     }
 
     setStep(STEP_TRANSITIONS[step])
-  }, [step])
+  }, [step, tutorialCardIndex])
 
   const onComplete = useCallback(async () => {
     try {
