@@ -3,9 +3,9 @@ story_id: 7-3
 story_key: 7-3-podcast-links-page
 epic: 7
 title: Podcast Links Page
-status: ready-for-dev
+status: done
 created: 2026-05-23
-modified: 2026-05-23
+modified: 2026-05-25
 ---
 
 # Story 7.3: Podcast Links Page
@@ -15,7 +15,7 @@ modified: 2026-05-23
 **Story ID:** 7.3
 **Epic:** 7 — Active Recall Modes
 **Key:** 7-3-podcast-links-page
-**Status:** ready-for-dev
+**Status:** done
 **Priority:** Medium
 
 ---
@@ -96,5 +96,20 @@ interface PodcastEntry {
 - **Filtered**: Only matching podcasts shown
 - **Empty filter**: "No podcasts match this filter."
 - **Listened toggled**: Visual checkmark, persisted on toggle
+
+## Implementation Record
+
+### Files Created
+- `types/podcast.ts` — PodcastEntry, PodcastProgress type definitions + Zod schema
+- `lib/data/podcasts.json` — 12 curated Chinese-learning podcasts (all levels/topics)
+- `lib/db/podcast-crud.ts` — getPodcastData, getPodcastProgress, toggleMarkedListened
+- `app/podcasts/page.tsx` — Route page with HSK level + topic filters, mark-listened toggle
+
+### Files Modified
+- `lib/db/schema.ts` — Added podcastProgress table (version 10)
+- `components/layout/bottom-tab-bar.tsx` — Added More tab with overflow panel
+
+### Change Log
+- 2026-05-25: Initial implementation — podcast data, CRUD, route, filters (368/368 pass)
 
 ---
