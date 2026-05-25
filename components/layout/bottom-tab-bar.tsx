@@ -16,8 +16,8 @@ const MORE_TABS = [
   { href: '/reading', label: 'Reading', icon: '📖' },
   { href: '/grammar', label: 'Grammar', icon: '文' },
   { href: '/conversation', label: 'Conversation', icon: '💬' },
-  { href: '/cloze', label: 'Cloze', icon: '✎' },
   { href: '/typing', label: 'Typing', icon: '⌨' },
+  { href: '/tutorial', label: 'Pinyin', icon: '🔤' },
   { href: '/podcasts', label: 'Podcasts', icon: '🎧' },
 ]
 
