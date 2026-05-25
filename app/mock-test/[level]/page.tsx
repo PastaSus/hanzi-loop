@@ -18,23 +18,26 @@ function formatTime(seconds: number): string {
 export default function MockTestLevelPage() {
   const params = useParams()
   const router = useRouter()
-  const level = Number(params.level)
+  const [level] = useState(() => Number(params.level))
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [questions, setQuestions] = useState<MockTestQuestion[]>([])
   const [showResumePrompt, setShowResumePrompt] = useState(false)
   const session = useMockTest()
+  const sessionRef = useRef(session)
+  sessionRef.current = session
   const disposedRef = useRef(false)
   const [submitting, setSubmitting] = useState(false)
   const [showConfirmSubmit, setShowConfirmSubmit] = useState(false)
+  const levelRef = useRef(level)
 
   const initTest = useCallback((data: MockTestData) => {
     if (disposedRef.current) return
     const shuffled = shuffleQuestions(data.questions)
     setQuestions(shuffled)
-    session.start(level, shuffled, data.timeLimit)
+    sessionRef.current.start(levelRef.current, shuffled, data.timeLimit)
     setLoading(false)
-  }, [level, session])
+  }, [])
 
   useEffect(() => {
     disposedRef.current = false
@@ -68,20 +71,20 @@ export default function MockTestLevelPage() {
     return () => {
       disposedRef.current = true
     }
-  }, [level, initTest])
+  }, [level])
 
   const handleResume = () => {
     const saved = getSavedSession()
     if (saved) {
       setQuestions(saved.questions)
-      session.restore(saved)
+      sessionRef.current.restore(saved)
       setShowResumePrompt(false)
     }
   }
 
   const handleDiscard = () => {
-    session.start(level, [], 0)
-    loadTestData(level).then((data: MockTestData | null) => {
+    sessionRef.current.start(levelRef.current, [], 0)
+    loadTestData(levelRef.current).then((data) => {
       if (data) initTest(data)
     })
     setShowResumePrompt(false)
@@ -94,7 +97,7 @@ export default function MockTestLevelPage() {
   const confirmSubmit = () => {
     setShowConfirmSubmit(false)
     setSubmitting(true)
-    session.submit()
+    sessionRef.current.submit()
   }
 
   if (loading) {
@@ -153,7 +156,7 @@ export default function MockTestLevelPage() {
         questions={questions}
         level={level}
         onRetry={() => {
-          session.start(level, [], 0)
+          sessionRef.current.start(level, [], 0)
           setLoading(true)
           loadTestData(level).then((data: MockTestData | null) => {
             if (data) initTest(data)
@@ -244,6 +247,14 @@ export default function MockTestLevelPage() {
             isFlagged={session.flagged.includes(session.currentQuestion.id)}
             onToggleFlag={() => session.toggleFlag(session.currentQuestion.id)}
             showExplanation={session.answeredCount > 0}
+            onConfirm={() => {
+              if (session.currentIndex >= session.questions.length - 1) {
+                handleSubmit()
+              } else {
+                session.next()
+              }
+            }}
+            isLastQuestion={session.currentIndex >= session.questions.length - 1}
           />
         )}
       </main>
@@ -260,7 +271,7 @@ export default function MockTestLevelPage() {
             </button>
             <button
               onClick={session.next}
-              disabled={session.currentIndex >= session.questions.length - 1}
+              disabled={session.currentIndex >= session.questions.length - 1 || !answered}
               className="px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-40 transition-colors"
             >
               Next

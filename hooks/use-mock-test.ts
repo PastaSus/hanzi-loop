@@ -1,4 +1,4 @@
-import { useReducer, useCallback, useEffect, useRef } from 'react'
+import { useReducer, useCallback, useEffect, useRef, useMemo } from 'react'
 import type { MockTestQuestion, MockTestResult } from '@/types/mock-test'
 
 type SessionStatus = 'setup' | 'active' | 'complete'
@@ -20,8 +20,7 @@ type MockTestAction =
   | { type: 'ANSWER'; questionId: string; answer: string }
   | { type: 'NEXT' }
   | { type: 'PREV' }
-  | { type: 'FLAG'; questionId: string }
-  | { type: 'UNFLAG'; questionId: string }
+  | { type: 'TOGGLE_FLAG'; questionId: string }
   | { type: 'TICK' }
   | { type: 'SUBMIT' }
   | { type: 'TIMEOUT' }
@@ -89,17 +88,12 @@ function mockTestReducer(state: MockTestState, action: MockTestAction): MockTest
         ...state,
         currentIndex: Math.max(state.currentIndex - 1, 0),
       }
-    case 'FLAG':
+    case 'TOGGLE_FLAG':
       return {
         ...state,
         flagged: state.flagged.includes(action.questionId)
-          ? state.flagged
+          ? state.flagged.filter((id) => id !== action.questionId)
           : [...state.flagged, action.questionId],
-      }
-    case 'UNFLAG':
-      return {
-        ...state,
-        flagged: state.flagged.filter((id) => id !== action.questionId),
       }
     case 'TICK':
       if (state.status !== 'active') return state
@@ -166,9 +160,10 @@ export function useMockTest() {
   const [state, dispatch] = useReducer(mockTestReducer, initialState)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
+  const { status, level: persistLevel, questions: persistQuestions, answers, flagged, timeLimit, currentIndex } = state
   useEffect(() => {
     persistState(state)
-  }, [state])
+  }, [status, persistLevel, persistQuestions, answers, flagged, timeLimit, currentIndex])
 
   useEffect(() => {
     if (state.status === 'active') {
@@ -198,12 +193,8 @@ export function useMockTest() {
   const submit = useCallback(() => dispatch({ type: 'SUBMIT' }), [])
 
   const toggleFlag = useCallback((questionId: string) => {
-    if (state.flagged.includes(questionId)) {
-      dispatch({ type: 'UNFLAG', questionId })
-    } else {
-      dispatch({ type: 'FLAG', questionId })
-    }
-  }, [state.flagged])
+    dispatch({ type: 'TOGGLE_FLAG', questionId })
+  }, [])
 
   const goTo = useCallback((index: number) => {
     dispatch({ type: 'SET_INDEX', index })
@@ -213,7 +204,10 @@ export function useMockTest() {
     dispatch({ type: 'RESTORE', state: saved })
   }, [])
 
-  const currentQuestion = state.questions[state.currentIndex] ?? null
+  const currentQuestion = useMemo(
+    () => state.questions[state.currentIndex] ?? null,
+    [state.questions, state.currentIndex]
+  )
   const progress = state.questions.length > 0
     ? ((state.currentIndex + 1) / state.questions.length) * 100
     : 0
@@ -221,7 +215,7 @@ export function useMockTest() {
   const answeredCount = Object.keys(state.answers).length
   const flaggedCount = state.flagged.length
 
-  return {
+  return useMemo(() => ({
     ...state,
     currentQuestion,
     progress,
@@ -235,5 +229,19 @@ export function useMockTest() {
     toggleFlag,
     goTo,
     restore,
-  }
+  }), [
+    state,
+    currentQuestion,
+    progress,
+    answeredCount,
+    flaggedCount,
+    start,
+    answer,
+    next,
+    prev,
+    submit,
+    toggleFlag,
+    goTo,
+    restore,
+  ])
 }
