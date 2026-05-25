@@ -1,7 +1,7 @@
 'use client'
 
 import { useReducer, useCallback, useEffect, useState, useRef } from 'react'
-import type { ClozeMode } from '@/types/cloze'
+import type { ClozeExercise, ClozeMode } from '@/types/cloze'
 import { generateClozeBatch } from '@/lib/exercises/cloze'
 import { collectSentences, saveClozeResult } from '@/lib/db/cloze-crud'
 import type { SentenceSource } from '@/lib/exercises/cloze'
