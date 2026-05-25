@@ -1,0 +1,122 @@
+[
+  {
+    "id": "chinese-pod",
+    "name": "ChinesePod",
+    "description": "One of the largest libraries of Chinese-learning podcasts with lessons for all levels, covering daily conversations, grammar, and culture.",
+    "level": "all",
+    "topic": "daily-life",
+    "url": "https://www.chinesepod.com",
+    "approximateLength": "10-20 min",
+    "hostLanguage": "Bilingual"
+  },
+  {
+    "id": "slow-chinese",
+    "name": "Slow Chinese",
+    "description": "Short news and cultural stories read slowly in clear Mandarin, perfect for intermediate learners to build listening comprehension.",
+    "level": 3,
+    "topic": "culture",
+    "url": "https://www.slow-chinese.com",
+    "approximateLength": "5-10 min",
+    "hostLanguage": "Chinese"
+  },
+  {
+    "id": "tea-time-chinese",
+    "name": "Tea Time Chinese",
+    "description": "A cozy podcast that explains Chinese culture, history, and modern life through engaging storytelling at a learner-friendly pace.",
+    "level": 3,
+    "topic": "culture",
+    "url": "https://teatimechinese.com",
+    "approximateLength": "15-25 min",
+    "hostLanguage": "Chinese"
+  },
+  {
+    "id": "talk-chinese-now",
+    "name": "Talk Chinese Now",
+    "description": "Daily conversational Chinese podcast covering real-life topics, slang, and modern expressions used by native speakers.",
+    "level": 4,
+    "topic": "daily-life",
+    "url": "https://www.talkchinesenow.com",
+    "approximateLength": "10-15 min",
+    "hostLanguage": "Bilingual"
+  },
+  {
+    "id": "chinese-news",
+    "name": "Chinese News Podcast",
+    "description": "Weekly roundup of top Chinese news stories delivered in clear Mandarin, with transcripts available for intermediate to advanced learners.",
+    "level": 5,
+    "topic": "news",
+    "url": "https://www.chinesenewspodcast.com",
+    "approximateLength": "15-20 min",
+    "hostLanguage": "Chinese"
+  },
+  {
+    "id": "mandarin-corner",
+    "name": "Mandarin Corner",
+    "description": "HSK-graded listening practice with full transcripts, pinyin annotations, and vocabulary lists for each episode.",
+    "level": "all",
+    "topic": "daily-life",
+    "url": "https://mandarincorner.org",
+    "approximateLength": "10-30 min",
+    "hostLanguage": "Bilingual"
+  },
+  {
+    "id": "chinese-business",
+    "name": "Business Chinese Now",
+    "description": "Learn Chinese business vocabulary, etiquette, and negotiation skills through real-world business scenarios and interviews.",
+    "level": 5,
+    "topic": "business",
+    "url": "https://www.businesschinesenow.com",
+    "approximateLength": "15-20 min",
+    "hostLanguage": "Bilingual"
+  },
+  {
+    "id": "little-fox-chinese",
+    "name": "Little Fox Chinese",
+    "description": "Animated stories and songs in Mandarin for beginner to intermediate learners, with subtitles and分级 reading materials.",
+    "level": 2,
+    "topic": "culture",
+    "url": "https://www.littlefoxchinese.com",
+    "approximateLength": "3-8 min",
+    "hostLanguage": "Chinese"
+  },
+  {
+    "id": "chinese-learners",
+    "name": "Chinese Learners Podcast",
+    "description": "Conversations between a Chinese teacher and her students discussing language challenges, tips, and cultural insights.",
+    "level": 3,
+    "topic": "daily-life",
+    "url": "https://www.chineselearnerspodcast.com",
+    "approximateLength": "15-25 min",
+    "hostLanguage": "Bilingual"
+  },
+  {
+    "id": "yoyo-chinese",
+    "name": "Yoyo Chinese",
+    "description": "Structured video and audio lessons from beginner to advanced, with a focus on tones, pronunciation, and real-world Chinese.",
+    "level": "all",
+    "topic": "daily-life",
+    "url": "https://www.yoyochinese.com",
+    "approximateLength": "10-20 min",
+    "hostLanguage": "Bilingual"
+  },
+  {
+    "id": "china-economy",
+    "name": "China Economy & Business",
+    "description": "In-depth analysis of China's economy, tech industry, and business trends for advanced learners interested in professional Chinese.",
+    "level": 6,
+    "topic": "business",
+    "url": "https://www.chinaeconomypodcast.com",
+    "approximateLength": "20-35 min",
+    "hostLanguage": "Chinese"
+  },
+  {
+    "id": "chinese-culture",
+    "name": "Chinese Culture Explained",
+    "description": "Deep dives into Chinese festivals, traditions, philosophy, and modern pop culture, designed for intermediate learners.",
+    "level": 4,
+    "topic": "culture",
+    "url": "https://www.chinesecultureexplained.com",
+    "approximateLength": "15-25 min",
+    "hostLanguage": "Bilingual"
+  }
+]
