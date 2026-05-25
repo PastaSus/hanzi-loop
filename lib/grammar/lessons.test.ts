@@ -2,9 +2,16 @@ import { GRAMMAR_LESSONS, getGrammarLessonById, getGrammarLessonsByHskLevel, get
 import { GrammarLessonSchema } from '@/types/grammar'
 
 describe('Grammar Lessons Data', () => {
-  it('should have at least 5 grammar lessons', () => {
-    expect(GRAMMAR_LESSONS.length).toBeGreaterThanOrEqual(5)
-  })
+    it('should have at least 10 grammar lessons per HSK level', () => {
+      expect(GRAMMAR_LESSONS.length).toBeGreaterThanOrEqual(60)
+      const levelCounts: Record<number, number> = {}
+      for (const l of GRAMMAR_LESSONS) {
+        levelCounts[l.hskLevel] = (levelCounts[l.hskLevel] || 0) + 1
+      }
+      for (const [level, count] of Object.entries(levelCounts)) {
+        expect(count).toBeGreaterThanOrEqual(10)
+      }
+    })
 
   it('should have all lessons matching the GrammarLesson schema', () => {
     for (const lesson of GRAMMAR_LESSONS) {
@@ -17,9 +24,10 @@ describe('Grammar Lessons Data', () => {
     expect(new Set(ids).size).toBe(ids.length)
   })
 
-  it('should have lessons at HSK level 1 only', () => {
+  it('should have lessons at valid HSK levels 1-6', () => {
+    const validLevels = [1, 2, 3, 4, 5, 6]
     for (const lesson of GRAMMAR_LESSONS) {
-      expect(lesson.hskLevel).toBe(1)
+      expect(validLevels).toContain(lesson.hskLevel)
     }
   })
 
@@ -68,7 +76,7 @@ describe('Grammar Lessons Data', () => {
     })
 
     it('should return empty array for unknown level', () => {
-      expect(getGrammarLessonsByHskLevel(6)).toEqual([])
+      expect(getGrammarLessonsByHskLevel(0)).toEqual([])
     })
   })
 
