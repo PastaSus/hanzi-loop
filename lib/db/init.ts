@@ -1,10 +1,15 @@
 import { db } from './schema'
 import { HSK1_DECK_DATA } from './hsk1-seed'
+import { HSK2_DECK_DATA } from './hsk2-seed'
+import { HSK3_DECK_DATA } from './hsk3-seed'
+import { HSK4_DECK_DATA } from './hsk4-seed'
+import { HSK5_DECK_DATA } from './hsk5-seed'
+import { HSK6_DECK_DATA } from './hsk6-seed'
 import { cleanupDuplicateBuiltInDecks } from './cleanup'
 import { generateUUID } from '@/lib/utils/uuid'
 import { UserSchema, DeckSchema, CardSchema, ReviewDataSchema } from '@/types'
 import type { User, Deck, Card, ReviewData, UserSettings } from '@/types'
-import type { CedictEntry } from '@/types/dictionary'
+import type { HSK1SeedCard } from './hsk1-seed'
 
 const DB_TIMEOUT = 10000
 
@@ -27,12 +32,12 @@ function isLevelDbError(error: unknown): boolean {
     msg.includes('write operation')
 }
 
-const HSK_LEVEL_NAMES: Record<number, string> = {
-  2: 'HSK 2',
-  3: 'HSK 3',
-  4: 'HSK 4',
-  5: 'HSK 5',
-  6: 'HSK 6',
+const HSK_SEED_DATA: Record<number, { name: string; data: HSK1SeedCard[]; description: string }> = {
+  2: { name: 'HSK 2', data: HSK2_DECK_DATA, description: 'Official HSK 2 vocabulary (147 words)' },
+  3: { name: 'HSK 3', data: HSK3_DECK_DATA, description: 'Official HSK 3 vocabulary (298 words)' },
+  4: { name: 'HSK 4', data: HSK4_DECK_DATA, description: 'Official HSK 4 vocabulary (598 words)' },
+  5: { name: 'HSK 5', data: HSK5_DECK_DATA, description: 'Official HSK 5 vocabulary (1,298 words)' },
+  6: { name: 'HSK 6', data: HSK6_DECK_DATA, description: 'Official HSK 6 vocabulary (2,500 words)' },
 }
 
 export async function initializeDatabase(): Promise<void> {
@@ -54,28 +59,13 @@ export async function initializeDatabase(): Promise<void> {
 
 async function seedAdditionalHskDecks(): Promise<void> {
   try {
-    const { loadCedictIndex, getAllEntries } = await import('@/lib/dictionary/cedict')
-    await loadCedictIndex()
-    const entries = getAllEntries()
-    if (entries.length === 0) return
-
-    const byLevel = new Map<number, CedictEntry[]>()
-    for (const entry of entries) {
-      if (entry.hskLevel && entry.hskLevel >= 2) {
-        const list = byLevel.get(entry.hskLevel)
-        if (list) list.push(entry)
-        else byLevel.set(entry.hskLevel, [entry])
-      }
-    }
-
     const now = new Date().toISOString()
 
-    for (const [level, levelEntries] of byLevel) {
-      const deckName = HSK_LEVEL_NAMES[level]
-      if (!deckName) continue
+    for (const [levelStr, seed] of Object.entries(HSK_SEED_DATA)) {
+      const level = Number(levelStr)
 
-      const existing = await db.deck.toArray().then(decks => 
-        decks.find(d => d.isBuiltIn && d.name === deckName)
+      const existing = await db.deck.toArray().then(decks =>
+        decks.find(d => d.isBuiltIn && d.name === seed.name)
       )
       if (existing) continue
 
@@ -83,9 +73,9 @@ async function seedAdditionalHskDecks(): Promise<void> {
 
       const deckRecord: Deck = {
         id: deckId,
-        name: deckName,
-        description: `Official HSK ${level} vocabulary from CEDICT`,
-        cardCount: levelEntries.length,
+        name: seed.name,
+        description: seed.description,
+        cardCount: seed.data.length,
         isBuiltIn: true,
         createdAt: now,
         updatedAt: now,
@@ -94,13 +84,13 @@ async function seedAdditionalHskDecks(): Promise<void> {
       DeckSchema.parse(deckRecord)
       await db.deck.add(deckRecord)
 
-      const cardsWithIds: Card[] = levelEntries.map((entry) => ({
+      const cardsWithIds: Card[] = seed.data.map((cardData) => ({
         id: generateUUID(),
         deckId,
-        character: entry.simplified,
-        pinyin: entry.pinyin,
-        definition: entry.definition,
-        exampleSentence: undefined,
+        character: cardData.character,
+        pinyin: cardData.pinyin,
+        definition: cardData.definition,
+        exampleSentence: cardData.exampleSentence,
         createdAt: now,
         updatedAt: now,
         syncStatus: 'local',
@@ -125,8 +115,8 @@ async function seedAdditionalHskDecks(): Promise<void> {
       }))
       await db.reviewData.bulkAdd(reviewDataRecords)
     }
-  } catch {
-    console.warn('Failed to seed additional HSK decks from CEDICT — continuing without them.')
+  } catch (error) {
+    console.warn('Failed to seed additional HSK decks:', error)
   }
 }
 
