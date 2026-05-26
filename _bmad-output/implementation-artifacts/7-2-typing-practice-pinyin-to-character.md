@@ -1,3 +1,13 @@
+---
+story_id: 7-2
+story_key: 7-2-typing-practice-pinyin-to-character
+epic: 7
+title: Typing Practice (Pinyin-to-Character)
+status: done
+created: 2026-05-23
+modified: 2026-05-24
+---
+
 ## Implementation Record
 
 ### Files Created

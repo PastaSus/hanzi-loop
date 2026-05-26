@@ -3,7 +3,7 @@ story_id: 8-1
 story_key: 8-1-graded-reading-passages
 epic: 8
 title: Graded Reading Passages
-status: ready-for-dev
+status: done
 created: 2026-05-23
 modified: 2026-05-23
 ---

@@ -3,7 +3,7 @@ story_id: 8-2
 story_key: 8-2-structured-grammar-reference
 epic: 8
 title: Structured Grammar Reference
-status: ready-for-dev
+status: done
 created: 2026-05-23
 modified: 2026-05-23
 ---

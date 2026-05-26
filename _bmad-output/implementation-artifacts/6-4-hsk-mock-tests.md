@@ -3,7 +3,7 @@ story_id: 6-4
 story_key: 6-4-hsk-mock-tests
 epic: 6
 title: HSK Mock Tests
-status: review
+status: done
 created: 2026-05-23
 modified: 2026-05-23
 ---

@@ -3,7 +3,7 @@ story_id: 8-3
 story_key: 8-3-pinyin-and-tones-tutorial
 epic: 8
 title: Pinyin & Tones Tutorial
-status: ready-for-dev
+status: done
 created: 2026-05-23
 modified: 2026-05-23
 ---

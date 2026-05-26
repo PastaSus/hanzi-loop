@@ -1,4 +1,12 @@
 ---
+story_id: 6-2
+story_key: 6-2-dedicated-dictionary-search-page
+epic: 6
+title: Dedicated Dictionary Search Page
+status: done
+created: 2026-05-23
+modified: 2026-05-24
+---
 
 ## Dev Agent Record
 

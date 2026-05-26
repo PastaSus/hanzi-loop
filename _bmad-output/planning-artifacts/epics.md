@@ -1,8 +1,8 @@
 ---
 stepsCompleted: [1, 2, 3, 4]
 status: complete
-completedAt: '2026-05-21'
-updatedAt: '2026-05-23'
+completedAt: '2026-05-26'
+updatedAt: '2026-05-26'
 inputDocuments:
   - prds/prd-hanzi-loop-2026-05-20/prd.md
   - prds/prd-hanzi-loop-2026-05-23/prd.md (Phase 2)
@@ -229,6 +229,7 @@ Users can open the app, complete onboarding, review due cards from the HSK 1 dec
 **FRs covered:** FR-001, FR-002, FR-010, FR-011, FR-012, FR-013, FR-040
 **UX-DRs covered:** UX-DR1, UX-DR2, UX-DR3, UX-DR7, UX-DR14, UX-DR15, UX-DR20
 **Architecture:** Data layer setup (Dexie.js + schema + Zod), SM-2 engine, scheduler, flashcard/rating bar/progress bar components, review session hook, onboarding flow, audio via Web Speech API
+**Status: COMPLETE 🎉**
 
 ### Epic 2: Deck & Card Management
 Users can browse the pre-loaded HSK 1 deck, create custom decks, and add/edit/delete cards with pinyin auto-fill.
@@ -248,247 +249,9 @@ Users navigate via bottom tabs, toggle dark mode, export data, install as PWA �
 **UX-DRs covered:** UX-DR8, UX-DR9, UX-DR10, UX-DR11, UX-DR12, UX-DR13, UX-DR17, UX-DR18, UX-DR21
 **NFRs covered:** All NFRs
 **Architecture:** Bottom tab nav, dark mode toggle, settings page (export, goals), PWA install + service worker, responsive breakpoints, tone indicators, design tokens
-
-### Story 1.1: Seed HSK 1 Deck & Display First Card
-
-As a new user,
-I want to open the app and see my first Chinese vocabulary card from the pre-loaded HSK 1 deck,
-So that I can start learning immediately without any setup.
-
-**Acceptance Criteria:**
-
-**Given** the app is opened for the first time
-**When** the app loads
-**Then** Dexie.js is initialized with Deck, Card, and User tables
-**And** the HSK 1 deck (~150-200 characters) is seeded into the database
-
-**Given** the HSK 1 deck is seeded
-**When** the review page loads
-**Then** a card component displays a Chinese character
-**And** the card shows the pinyin and English definition below the character
-
-### Story 1.2: Implement SM-2 SRS Algorithm & Scheduler
-
-As a learner,
-I want the app to schedule my card reviews using spaced repetition,
-So that I review cards at optimal intervals for long-term retention.
-
-**Acceptance Criteria:**
-
-**Given** the SM-2 algorithm is implemented
-**When** a card is rated with quality 0-5
-**Then** the easiness factor, repetition count, and next review interval are calculated per the SM-2 formula
-**And** EF has a minimum of 1.3
-
-**Given** cards have review data stored
-**When** the review queue is queried
-**Then** due cards (nextReviewDate <= today) are returned first, ordered by oldest due date
-**And** new cards (never reviewed) are returned after due cards, up to a configurable limit
-
-**Given** the ReviewData table exists
-**When** a card is reviewed
-**Then** the quality rating, timestamp, and updated SRS parameters are persisted
-
-### Story 1.3: Build Interactive Review Session UI
-
-As a learner,
-I want to flip cards, rate my recall, hear pronunciation, and see my session progress,
-So that I can complete an efficient daily review in one sitting.
-
-**Acceptance Criteria:**
-
-**Given** I am in a review session
-**When** I tap a card
-**Then** the card flips within < 100ms to reveal the answer (character, pinyin, definition)
-**And** the Web Speech API auto-plays the pronunciation
-
-**Given** the answer is revealed
-**When** I tap a rating button (Again / Hard / Good / Easy)
-**Then** the card is rated and the SM-2 parameters are updated
-**And** the next due card is displayed
-
-**Given** I am reviewing cards
-**When** I swipe left on a card
-**Then** it is rated as "Again"
-**And** when I swipe right, it is rated as "Good"
-
-**Given** I have just rated a card
-**When** I tap Undo within 5 seconds
-**Then** the rating is reverted and the card returns to the queue
-
-**Given** a session is in progress
-**When** cards are reviewed
-**Then** a progress bar updates in real-time showing cards completed vs. total due
-
-**Given** all due cards are reviewed
-**When** the last card is rated
-**Then** a session complete screen shows cards reviewed, XP earned, and next review time
-
-### Story 1.4: First-Launch Onboarding Flow
-
-As a new user,
-I want a guided tutorial on first launch,
-So that I understand how to use the app and can start my first review session.
-
-**Acceptance Criteria:**
-
-**Given** the user opens the app for the first time
-**When** the app detects no existing user data
-**Then** a welcome screen is displayed with the app name and a brief value statement
-
-**Given** the welcome screen is shown
-**When** the user taps Continue
-**Then** the HSK 1 deck is auto-selected
-**And** a 3-card tutorial begins showing how to tap to flip and rate
-
-**Given** the 3-card tutorial is complete
-**When** the user sets their daily XP goal (or accepts default of 20)
-**Then** the app transitions to the daily review view with due cards ready
-
-## Epic 2: Deck & Card Management
-
-Users can browse the pre-loaded HSK 1 deck, create custom decks, and add/edit/delete cards with pinyin auto-fill.
-**FRs covered:** FR-003, FR-004
-**UX-DRs covered:** UX-DR4, UX-DR16
-**Status:** COMPLETE 🎉
-
-### Story 2.1: Deck Library & Pre-loaded HSK 1 Deck View ✅
-
-As a learner,
-I want to see all available decks and browse the HSK 1 deck contents,
-So that I understand what vocabulary is available to study.
-
-**Acceptance Criteria:**
-
-**Given** the app has the HSK 1 deck seeded
-**When** I navigate to the Decks tab
-**Then** I see a list of decks showing each deck's name, card count, and mastery progress
-**And** the HSK 1 deck is displayed as a built-in deck
-
-**Given** I tap on the HSK 1 deck
-**When** the deck detail view opens
-**Then** I see a paginated list of all cards in the deck with character, pinyin, and definition
-**And** each card shows its current mastery status (New / Learning / Review / Mastered)
-
-### Story 2.2: Custom Deck & Card CRUD ✅
-
-As a learner,
-I want to create custom decks and add my own vocabulary cards,
-So that I can study words beyond the pre-loaded HSK 1 deck.
-
-**Acceptance Criteria:**
-
-**Given** I am on the Decks tab
-**When** I tap "+ New Deck"
-**Then** I can enter a deck name and optional description
-**And** the deck is created and appears in the deck list
-
-**Given** I open a custom deck
-**When** I tap "Add Card"
-**Then** I see a form with fields for character, pinyin, definition, and optional example sentence
-**And** pinyin is auto-filled from the character when possible
-**And** the card is saved with validation (character and definition required)
-
-**Given** I am viewing a card in a custom deck
-**When** I tap Edit or Delete
-**Then** I can modify the card's fields or remove it from the deck
-
-**Given** a custom deck is empty
-**When** I view it
-**Then** an empty state encourages me to add the first card with a prominent "+" button
-
-## Epic 3: Streaks, XP & Progress Dashboard
-
-Users see their streak, earn XP, track daily goals, and view a dashboard with per-deck stats, mastery levels, and review forecast.
-**FRs covered:** FR-020, FR-021, FR-022, FR-023, FR-024, FR-030, FR-031
-**UX-DRs covered:** UX-DR5, UX-DR6, UX-DR19
 **Status: COMPLETE 🎉**
 
-### Story 3.1: Streak Tracking & XP System
-
-As a learner,
-I want to earn XP and maintain a daily streak,
-So that I stay motivated to practice consistently.
-
-**Acceptance Criteria:**
-
-**Given** I complete a review session
-**When** the session ends
-**Then** XP is calculated based on cards reviewed and added to my total
-**And** the streak counter increments by 1 day
-
-**Given** I miss a day of practice
-**When** I return the next day
-**Then** the streak counter does not reset if I have a streak freeze available
-**And** the streak freeze is consumed
-
-**Given** I am a new user
-**When** I complete onboarding
-**Then** the daily goal is set to the configured default (20 XP)
-**And** I can change it later in settings
-
-**Given** I have a daily goal
-**When** I earn enough XP to meet the goal
-**Then** a visual indicator shows the goal is met for the day
-
-### Story 3.2: Progress Dashboard & Per-Deck Statistics ✅
-
-As a learner,
-I want to see my overall progress and per-deck statistics,
-So that I can track my learning velocity and identify areas needing more practice.
-
-**Acceptance Criteria:**
-
-**Given** I have review history
-**When** I navigate to the Progress tab
-**Then** the dashboard shows: current streak, total XP, cards learned by status (New/Learning/Review/Mastered)
-**And** a review forecast chart shows estimated cards due for the upcoming week
-
-**Given** I select a specific deck
-**When** viewing deck statistics
-**Then** I see: cards due today, breakdown by status, and average accuracy rate
-
-**Given** cards have been rated over multiple sessions
-**When** viewing the dashboard
-**Then** mastery levels are displayed per deck (percentage in Mastered status)
-
-### Story 3.3: Streak Badge, Empty States & Feedback Patterns ✅
-
-As a learner,
-I want to see my streak prominently and receive encouraging feedback,
-So that I feel rewarded for my progress and never see a dead end.
-
-**Acceptance Criteria:**
-
-**Given** I have an active streak
-**When** viewing any page
-**Then** a streak badge in the header shows a fire icon and current streak count
-
-**Given** all cards are reviewed for the day
-**When** I open the review page
-**Then** a warm "No cards due — enjoy your day!" empty state is displayed
-**And** a "Come back tomorrow" message with next review time
-
-**Given** a deck has no cards
-**When** I open it
-**Then** an encouraging empty state with "+" button to add the first card
-
-**Given** I earn XP during a session
-**When** XP is awarded
-**Then** a subtle toast appears (top-right, 2s auto-dismiss) showing amount earned
-
-**Given** I reach a 7-day streak milestone
-**When** the streak updates
-**Then** a full-screen celebration animation is shown
-
-## Epic 4: Navigation, Settings, PWA & Polish
-
-Users navigate via bottom tabs, toggle dark mode, export data, install as PWA — with full accessibility, responsive design, and design token system.
-**FRs covered:** FR-041, FR-042
-**UX-DRs covered:** UX-DR8, UX-DR9, UX-DR10, UX-DR11, UX-DR12, UX-DR13, UX-DR17, UX-DR18, UX-DR21
-**NFRs covered:** All NFRs
-
-### Story 4.1: Bottom Tab Navigation & Dark Mode Toggle
+### Story 4.1: Bottom Tab Navigation & Dark Mode Toggle ✅
 
 As a learner,
 I want to navigate between Review, Decks, Progress, and Settings via a bottom tab bar and toggle between light and dark themes,
@@ -511,7 +274,7 @@ So that I can quickly access any part of the app and study comfortably in any li
 **Then** the app switches between Paper Cream light mode (#F5F2EB bg) and Ink Black dark mode (#0D0D0D bg)
 **And** the preference is persisted via IndexedDB
 
-### Story 4.2: Settings Page with Data Export
+### Story 4.2: Settings Page with Data Export ✅
 
 As a learner,
 I want to configure my daily goal, view my data, and export it,
@@ -533,7 +296,7 @@ So that I have control over my learning preferences and can back up my progress.
 **Then** there is no login/signup option
 **And** a note explains data stays on device
 
-### Story 4.3: PWA Install Prompt & Service Worker
+### Story 4.3: PWA Install Prompt & Service Worker ✅
 
 As a learner,
 I want to install the app on my home screen and use it offline,
@@ -555,7 +318,7 @@ So that I can study anywhere without internet and access it like a native app.
 **Then** static assets (HTML, CSS, JS) load from the service worker cache
 **And** the review flow works fully with no network (cards load from IndexedDB)
 
-### Story 4.4: Design Token System, Tone Indicators, Responsive Design & Accessibility Compliance
+### Story 4.4: Design Token System, Tone Indicators, Responsive Design & Accessibility Compliance ✅
 
 As a learner,
 I want the app to look polished, use Chinese-authentic colors and typography, and work well on any device with full accessibility support,
@@ -601,8 +364,9 @@ Users can study Chinese grammar patterns through structured lessons with word-by
 **FRs covered:** FR-050, FR-051, FR-052, FR-053, FR-060, FR-061, FR-062, FR-063, FR-064
 **UX-DRs covered:** UX-DR22, UX-DR23, UX-DR24, UX-DR25, UX-DR26
 **Architecture:** Grammar lesson components, conversation dialogue player, role-play session, grammar progress tracking, conversation vocabulary extraction
+**Status: COMPLETE 🎉**
 
-### Story 5.1: Grammar Lesson Viewer & Example Card Integration
+### Story 5.1: Grammar Lesson Viewer & Example Card Integration ✅
 
 As a learner,
 I want to study grammar patterns with clear explanations and see them broken down in example sentences,
@@ -629,7 +393,7 @@ So that I understand how Chinese sentences are structured, not just individual w
 **Then** the front shows a sentence with the grammar pattern highlighted and asks "What grammar pattern is this?"
 **And** the back shows the pattern name + explanation
 
-### Story 5.2: Conversation Scenario Player
+### Story 5.2: Conversation Scenario Player ✅
 
 As a learner,
 I want to practice reading and listening to real conversations,
@@ -652,7 +416,7 @@ So that I can build listening comprehension and see vocabulary in context.
 **When** I complete the scenario
 **Then** I am prompted to optionally add the new words to a "Conversation Vocabulary" deck for SRS review
 
-### Story 5.3: Role-Play Dialogue Mode
+### Story 5.3: Role-Play Dialogue Mode ✅
 
 As a learner,
 I want to practice speaking by taking one side of a conversation,
@@ -676,7 +440,7 @@ So that I build active recall and speaking confidence.
 **Then** I see a score showing how many lines I got Perfect/Good/Missed
 **And** XP is awarded for completed role-plays
 
-### Story 5.4: Grammar & Conversation Progress Tracking
+### Story 5.4: Grammar & Conversation Progress Tracking ✅
 
 As a learner,
 I want to track which grammar points I've studied and how I'm progressing,
@@ -716,8 +480,9 @@ Users can search the bundled CEDICT dictionary (100k+ entries), tap any Chinese 
 
 **FRs covered:** FR-065, FR-066, FR-067, FR-068
 **Architecture:** CEDICT in-memory index (Map + prefix trie), `DictionaryProvider` context, inline lookup popup, dedicated dictionary search page, mock test state machine, 5 new Dexie.js tables
+**Status: COMPLETE 🎉**
 
-### Story 6.1: CEDICT Bundle & In-Memory Index
+### Story 6.1: CEDICT Bundle & In-Memory Index ✅
 
 As a learner,
 I want the app to load the full CEDICT dictionary (100k+ entries) bundled offline,
@@ -739,7 +504,7 @@ So that I can look up any Chinese word without internet access.
 **When** no dictionary feature is accessed
 **Then** the CEDICT file is NOT loaded at app init (lazy-load on first access)
 
-### Story 6.2: Dedicated Dictionary Search Page
+### Story 6.2: Dedicated Dictionary Search Page ✅
 
 As a learner,
 I want a dedicated Dictionary tab where I can search by character, pinyin, or English keyword,
@@ -767,7 +532,7 @@ So that I can quickly find word definitions and usage.
 **When** it is part of the HSK vocabulary
 **Then** I can tap "Add to Custom Deck" to create an SRS card from that word
 
-### Story 6.3: Inline Tap-to-Lookup
+### Story 6.3: Inline Tap-to-Lookup ✅
 
 As a learner,
 I want to tap any Chinese word in review cards, grammar lessons, conversation dialogues, or reading passages to see a dictionary popup,
@@ -788,7 +553,7 @@ So that I never have to leave my current view to look up a word.
 **When** text is selected
 **Then** word boundaries are respected (not individual characters where multi-character words exist)
 
-### Story 6.4: HSK Mock Tests
+### Story 6.4: HSK Mock Tests ✅
 
 As an HSK exam candidate,
 I want to take timed mock tests for any HSK level (1-6),
@@ -818,7 +583,7 @@ So that I can assess my readiness for the real exam.
 **When** a test loads
 **Then** questions are read from bundled JSON (< 200KB per HSK level)
 
-### Story 6.5: Mock Test Results Persistence
+### Story 6.5: Mock Test Results Persistence ✅
 
 As an exam candidate,
 I want my mock test results saved locally,
@@ -842,8 +607,9 @@ Users can practice active recall beyond flashcards through algorithmic cloze exe
 
 **FRs covered:** FR-069, FR-070, FR-071
 **Architecture:** Cloze generation engine (`lib/exercises/cloze.ts`), typing engine (`lib/exercises/typing.ts`), exercise UI components, podcast data JSON
+**Status: COMPLETE 🎉**
 
-### Story 7.1: Algorithmic Cloze Exercise Generation
+### Story 7.1: Algorithmic Cloze Exercise Generation ✅
 
 As a learner,
 I want to practice filling in blanked words from sentences I've already seen,
@@ -870,7 +636,7 @@ So that I strengthen active recall of vocabulary in context.
 **When** sentences are analyzed
 **Then** the generation completes in < 100ms (algorithmic from in-memory content)
 
-### Story 7.2: Typing Practice (Pinyin-to-Character)
+### Story 7.2: Typing Practice (Pinyin-to-Character) ✅
 
 As a learner,
 I want to see a pinyin prompt + English definition and type the corresponding Chinese characters,
@@ -897,7 +663,7 @@ So that I practice active character production, not just recognition.
 **When** no Chinese IME is detected
 **Then** a warning message suggests enabling a Chinese input method
 
-### Story 7.3: Podcast Links Page
+### Story 7.3: Podcast Links Page ✅
 
 As a learner,
 I want a curated page of Chinese-learning podcasts organized by level and topic,
@@ -930,8 +696,9 @@ Users can read graded Chinese passages at their HSK level with inline dictionary
 
 **FRs covered:** FR-072, FR-073, FR-074
 **Architecture:** Passage viewer component, comprehension quiz component, grammar reference data (reuses Phase 1 Grammar Lesson Viewer), pinyin tutorial with Web Speech API, content JSON bundles
+**Status: COMPLETE 🎉**
 
-### Story 8.1: Graded Reading Passages
+### Story 8.1: Graded Reading Passages ✅
 
 As a learner,
 I want to read short Chinese passages written to my HSK level with inline dictionary lookup,
@@ -967,7 +734,7 @@ So that I practice reading comprehension with appropriate-level material.
 **When** passages are loaded
 **Then** they are read from bundled JSON files (`data/passages/hsk*.json`) — no network request
 
-### Story 8.2: Structured Grammar Reference
+### Story 8.2: Structured Grammar Reference ✅
 
 As a learner,
 I want to browse a complete grammar reference organized by HSK level,
@@ -991,7 +758,7 @@ So that I can quickly look up grammar patterns and study their usage.
 **Then** a companion SRS card is created (same mechanism as Phase 1 FR-053)
 **And** the card shows the grammar pattern on front and explanation + breakdown on back
 
-### Story 8.3: Pinyin & Tones Tutorial
+### Story 8.3: Pinyin & Tones Tutorial ✅
 
 As a beginner-intermediate learner,
 I want an interactive tutorial covering pinyin initials, finals, and tones,

@@ -88,10 +88,10 @@ development_status:
    7-3-podcast-links-page: done
   epic-7-retrospective: optional
 
-  epic-8: ready-for-dev
-  8-1-graded-reading-passages: ready-for-dev
-  8-2-structured-grammar-reference: ready-for-dev
-  8-3-pinyin-and-tones-tutorial: ready-for-dev
+  epic-8: done
+  8-1-graded-reading-passages: done
+  8-2-structured-grammar-reference: done
+  8-3-pinyin-and-tones-tutorial: done
   epic-8-retrospective: optional
 
 sprint_plan:

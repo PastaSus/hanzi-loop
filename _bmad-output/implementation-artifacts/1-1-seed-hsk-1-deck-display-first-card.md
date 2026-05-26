@@ -3,7 +3,7 @@ story_id: 1-1
 story_key: 1-1-seed-hsk-1-deck-display-first-card
 epic: 1
 title: Seed HSK 1 Deck & Display First Card
-status: ready-for-dev
+status: done
 created: 2026-05-21T14:00:00Z
 modified: 2026-05-21T14:00:00Z
 ---
