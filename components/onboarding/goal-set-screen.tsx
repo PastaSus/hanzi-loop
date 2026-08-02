@@ -2,6 +2,7 @@
 
 import { Target } from 'lucide-react'
 import { getGoalTimeEstimate } from '@/lib/db/onboarding'
+import { OnboardingBackground } from './background'
 
 interface GoalSetScreenProps {
   dailyGoal: number
@@ -31,15 +32,16 @@ export function GoalSetScreen({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-warning-soft p-6">
-      <div className="max-w-sm text-center">
+    <div className="relative isolate overflow-hidden flex flex-col items-center justify-center min-h-screen bg-warning-soft p-6">
+      <OnboardingBackground />
+      <div className="relative z-10 max-w-sm text-center">
         <div className="flex justify-center mb-6">
           <Target size={48} strokeWidth={1.5} className="text-primary" />
         </div>
 
         <h2 className="text-2xl font-bold text-text mb-3">Set Your Daily Goal</h2>
 
-        <p className="text-text-muted mb-8">
+        <p className="text-text-muted-strong mb-8">
           How much time do you want to spend learning each day?
         </p>
 

@@ -6,6 +6,7 @@ import { Flashcard } from '@/components/review/flashcard'
 import { RatingBar } from '@/components/review/rating-bar'
 import type { QualityRating } from '@/hooks/use-review-session'
 import { rateCard } from '@/lib/srs/scheduler'
+import { OnboardingBackground } from './background'
 
 const TUTORIAL_HINTS = [
   { before: 'Tap the card to reveal the answer', after: 'How well did you remember this?' },
@@ -43,10 +44,11 @@ export function TutorialScreen({ card, cardIndex, totalCards, onRate }: Tutorial
   )
 
   return (
-    <div key={card.id} className="flex flex-col items-center justify-center min-h-screen bg-warning-soft p-6">
-      <div className="max-w-md w-full">
+    <div key={card.id} className="relative isolate overflow-hidden flex flex-col items-center justify-center min-h-screen bg-warning-soft p-6">
+      <OnboardingBackground />
+      <div className="relative z-10 max-w-md w-full">
         <div className="text-center mb-6">
-          <span className="text-sm font-medium text-text-muted">
+          <span className="text-sm font-medium text-text-muted-strong">
             Card {cardIndex + 1} of {totalCards}
           </span>
           <div className="flex gap-1 justify-center mt-2">
@@ -61,7 +63,7 @@ export function TutorialScreen({ card, cardIndex, totalCards, onRate }: Tutorial
           </div>
         </div>
 
-        <p className="text-center text-sm text-text-muted mb-4 min-h-[20px]">
+        <p className="text-center text-sm text-text-muted-strong mb-4 min-h-[20px]">
           {showAnswer ? hint.after : hint.before}
         </p>
 
