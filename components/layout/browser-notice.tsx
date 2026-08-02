@@ -40,30 +40,33 @@ export function BrowserNotice() {
 
   const text =
     browser.name === 'Firefox'
-      ? 'For the best experience, open Hanzi Loop in Chrome or Edge — Firefox lacks built-in Chinese audio and PWA install.'
-      : 'For the best experience, install Hanzi Loop from Chrome or Edge. In Safari, use Share → Add to Home Screen.'
+      ? 'Firefox isn\'t fully supported: built-in Chinese audio and app install are unavailable. For the best experience, use Chrome or Edge.'
+      : 'Install Hanzi Loop from your browser menu (Share → Add to Home Screen in Safari) for a native-like experience.'
 
   return (
     <div
       role="status"
-      className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 max-w-md mx-auto px-4"
+      className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-md mx-auto"
     >
-      <div className="bg-surface rounded-lg shadow-lg border border-border p-3 pr-2 flex items-center gap-3">
-        <div className="shrink-0 flex items-center gap-1.5 text-warning">
-          {browser.issues.includes('audio') ? (
-            <VolumeX className="size-4" />
-          ) : (
-            <Download className="size-4" />
-          )}
+      <div className="bg-surface rounded-lg shadow-lg border border-border p-3 flex flex-col gap-1.5">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-warning">
+            {browser.issues.includes('audio') ? (
+              <VolumeX className="size-4" strokeWidth={1.75} />
+            ) : (
+              <Download className="size-4" strokeWidth={1.75} />
+            )}
+            <span className="text-sm font-semibold text-text">Browser support</span>
+          </div>
+          <button
+            onClick={handleDismiss}
+            className="p-1 -m-1 rounded-lg text-text-muted hover:text-text hover:bg-surface-muted transition-colors"
+            aria-label="Dismiss browser notice"
+          >
+            <X className="size-4" strokeWidth={1.75} />
+          </button>
         </div>
         <p className="text-xs text-text-muted leading-snug">{text}</p>
-        <button
-          onClick={handleDismiss}
-          className="shrink-0 p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-muted transition-colors"
-          aria-label="Dismiss browser notice"
-        >
-          <X className="size-4" />
-        </button>
       </div>
     </div>
   )
