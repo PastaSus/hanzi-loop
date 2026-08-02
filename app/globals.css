@@ -19,6 +19,50 @@
   --tone-3: #27AE60;
   --tone-4: #2980B9;
   --tone-5: #95A5A6;
+
+  --bg: #F5F2EB;
+  --surface: #FFFFFF;
+  --surface-muted: #F8F5EF;
+  --border: #E8E2D6;
+  --text: #0D0D0D;
+  --text-muted: #6F6B63;
+  --primary: #E63946;
+  --primary-strong: #C1121F;
+  --primary-soft: #FDE8EA;
+  --accent: #2A9D8F;
+  --success: #2A9D8F;
+  --success-soft: #E4F2F0;
+  --warning: #B7791F;
+  --warning-soft: #FAF0E3;
+  --danger: #E63946;
+  --danger-soft: #FDE8EA;
+  --info: #2980B9;
+  --focus: #2A9D8F;
+  --cat-grammar: #6D28D9;
+  --cat-conversation: #0E7490;
+}
+
+.dark {
+  --bg: #0D0D0D;
+  --surface: #1A1A1A;
+  --surface-muted: #202020;
+  --border: #2E2E31;
+  --text: #F5F2EB;
+  --text-muted: #A8A29E;
+  --primary: #E63946;
+  --primary-strong: #F06068;
+  --primary-soft: #3A1A1E;
+  --accent: #35B3A3;
+  --success: #35B3A3;
+  --success-soft: #12332F;
+  --warning: #D4A574;
+  --warning-soft: #3A2E1E;
+  --danger: #EF5353;
+  --danger-soft: #3A1A1E;
+  --info: #5AA7D4;
+  --focus: #35B3A3;
+  --cat-grammar: #A78BFA;
+  --cat-conversation: #22D3EE;
 }
 
 @theme inline {
@@ -32,12 +76,35 @@
   --color-tone-3: var(--tone-3);
   --color-tone-4: var(--tone-4);
   --color-tone-5: var(--tone-5);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-focus: var(--focus);
+  --color-cat-grammar: var(--cat-grammar);
+  --color-cat-conversation: var(--cat-conversation);
   --font-sans: var(--font-geist-sans);
+  --font-cn: 'Noto Sans SC', sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  background-color: var(--color-bg);
+  color: var(--color-text);
 }
 
 @keyframes slide-in {
