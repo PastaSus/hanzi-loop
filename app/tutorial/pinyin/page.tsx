@@ -163,7 +163,7 @@ export default function PinyinTutorialPage() {
             onClick={() => setActiveTab(tabId)}
             className={`font-sans text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
               activeTab === tabId
-                ? 'bg-vermillion text-white'
+                ? 'bg-primary text-white'
                 : 'bg-surface-muted text-text-muted hover:bg-surface'
             }`}
           >

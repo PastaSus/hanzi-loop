@@ -61,7 +61,7 @@ export default function GrammarPage() {
         placeholder="Search grammar patterns..."
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        className="w-full mb-4 px-3 py-2 rounded-lg border border-border bg-surface text-text font-sans text-sm placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-vermillion/50"
+        className="w-full mb-4 px-3 py-2 rounded-lg border border-border bg-surface text-text font-sans text-sm placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/50"
       />
 
       <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
@@ -69,7 +69,7 @@ export default function GrammarPage() {
           onClick={() => setFilterLevel(null)}
           className={`font-sans text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
             filterLevel === null
-              ? 'bg-vermillion text-white'
+              ? 'bg-primary text-white'
               : 'bg-surface-muted text-text-muted hover:bg-surface'
           }`}
         >
@@ -81,7 +81,7 @@ export default function GrammarPage() {
             onClick={() => setFilterLevel(level)}
             className={`font-sans text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
               filterLevel === level
-                ? 'bg-vermillion text-white'
+                ? 'bg-primary text-white'
                 : 'bg-surface-muted text-text-muted hover:bg-surface'
             }`}
           >
@@ -121,7 +121,7 @@ export default function GrammarPage() {
                         </p>
                       </div>
                       <div className="flex flex-col items-end gap-1 shrink-0">
-                        <span className="text-xs font-medium text-primary bg-vermillion/10 px-2 py-0.5 rounded">
+                        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
                           HSK {lesson.hskLevel}
                         </span>
                         {isCompleted && (

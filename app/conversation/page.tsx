@@ -55,7 +55,7 @@ export default function ConversationPage() {
           onClick={() => setFilterLevel(null)}
           className={`font-sans text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
             filterLevel === null
-              ? 'bg-vermillion text-white'
+              ? 'bg-primary text-white'
               : 'bg-surface-muted text-text-muted hover:bg-surface'
           }`}
         >
@@ -67,7 +67,7 @@ export default function ConversationPage() {
             onClick={() => setFilterLevel(level)}
             className={`font-sans text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
               filterLevel === level
-                ? 'bg-vermillion text-white'
+                ? 'bg-primary text-white'
                 : 'bg-surface-muted text-text-muted hover:bg-surface'
             }`}
           >
@@ -99,7 +99,7 @@ export default function ConversationPage() {
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className="text-xs font-medium text-primary bg-vermillion/10 px-2 py-0.5 rounded">
+                  <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
                     HSK {scenario.hskLevel}
                   </span>
                   {isCompleted && (

@@ -54,7 +54,7 @@ export function ClozeExerciseView({
         <span className="font-sans text-xs font-medium text-text-muted uppercase tracking-wide">
           Exercise {exerciseNumber} of {totalExercises}
         </span>
-        <span className="text-xs font-medium text-vermillion bg-vermillion/10 px-2 py-0.5 rounded">
+        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
           {exercise.source === 'card' ? 'Flashcard' : exercise.source === 'grammar' ? 'Grammar' : 'Conversation'}
         </span>
       </div>
@@ -64,7 +64,7 @@ export function ClozeExerciseView({
           <span key={i}>
             {part}
             {i < arr.length - 1 && (
-              <span className="inline-block min-w-[80px] border-b-2 border-dashed border-vermillion mx-1 text-vermillion">
+              <span className="inline-block min-w-[80px] border-b-2 border-dashed border-primary mx-1 text-primary">
                 {revealed && blank ? blank.correctAnswer : mode === 'pinyin' && blank ? blank.pinyinHint : '____'}
               </span>
             )}
@@ -83,8 +83,8 @@ export function ClozeExerciseView({
               borderColor = 'border-jade'
               bgColor = 'bg-jade/5 dark:bg-jade/10'
             } else if (fbState === 'incorrect' && isSelected) {
-              borderColor = 'border-vermillion'
-              bgColor = 'bg-vermillion/5 dark:bg-vermillion/10'
+              borderColor = 'border-danger'
+              bgColor = 'bg-danger/5 dark:bg-danger/10'
             } else if (revealed && option === blank.correctAnswer) {
               borderColor = 'border-jade'
               bgColor = 'bg-jade/5 dark:bg-jade/10'
@@ -121,7 +121,7 @@ export function ClozeExerciseView({
       )}
 
       {revealed && blank && (
-        <div className={`rounded-lg p-3 ${feedback[blank.blankIndex] === 'correct' ? 'bg-jade/5 border border-jade/30' : 'bg-vermillion/5 border border-vermillion/30'}`}>
+        <div className={`rounded-lg p-3 ${feedback[blank.blankIndex] === 'correct' ? 'bg-jade/5 border border-jade/30' : 'bg-danger-soft border border-danger/30'}`}>
           <p className="font-sans text-sm font-medium text-text-muted">
             {feedback[blank.blankIndex] === 'correct' ? (<span><Check className="w-3.5 h-3.5 inline-block" /> Correct!</span>) : (<span><X className="w-3.5 h-3.5 inline-block" /> Incorrect</span>)}
           </p>

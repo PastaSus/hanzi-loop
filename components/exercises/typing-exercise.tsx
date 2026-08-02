@@ -73,7 +73,7 @@ export function TypingExerciseView({
           Question {questionNumber} of {totalQuestions}
         </span>
         {question.hskLevel && (
-          <span className="text-xs font-medium text-vermillion bg-vermillion/10 px-2 py-0.5 rounded">
+          <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
             HSK {question.hskLevel}
           </span>
         )}
@@ -127,7 +127,7 @@ export function TypingExerciseView({
       </div>
 
       {submitted && (
-        <div className={`rounded-lg p-3 ${isCorrect ? 'bg-jade/5 border border-jade/30' : 'bg-vermillion/5 border border-vermillion/30'}`}>
+        <div className={`rounded-lg p-3 ${isCorrect ? 'bg-jade/5 border border-jade/30' : 'bg-danger-soft border border-danger/30'}`}>
           <p className="font-sans text-sm font-medium text-text-muted">
             {isCorrect ? (<span><Check className="w-3.5 h-3.5 inline-block" /> Correct!</span>) : attemptCount < maxAttempts ? (<span><X className="w-3.5 h-3.5 inline-block" /> Incorrect — try again</span>) : (<span><X className="w-3.5 h-3.5 inline-block" /> Incorrect</span>)}
           </p>

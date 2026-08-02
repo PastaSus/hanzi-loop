@@ -36,7 +36,7 @@ export default function ReadingPage() {
   if (error) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-6">
-        <div className="text-center py-12 bg-vermillion/5 border border-vermillion/30 rounded-xl">
+        <div className="text-center py-12 bg-danger-soft border border-danger/30 rounded-xl">
           <p className="font-sans text-sm text-primary">{error}</p>
         </div>
       </div>

@@ -175,7 +175,7 @@ export default function TypingPage() {
         <button
           onClick={next}
           disabled={currentIndex >= questions.length - 1}
-          className="font-sans text-sm font-semibold px-5 py-2 rounded-lg bg-vermillion text-white hover:bg-vermillion/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+          className="font-sans text-sm font-semibold px-5 py-2 rounded-lg bg-primary text-white hover:bg-primary-strong transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Next →
         </button>

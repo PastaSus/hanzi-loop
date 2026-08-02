@@ -29,7 +29,7 @@ export default function GrammarLessonPage() {
           </p>
           <button
             onClick={() => router.push('/grammar')}
-            className="font-sans text-sm text-vermillion hover:underline"
+            className="font-sans text-sm text-primary hover:underline"
           >
             ← Back to grammar lessons
           </button>
@@ -53,7 +53,7 @@ export default function GrammarLessonPage() {
     <div>
       <button
         onClick={() => router.back()}
-        className="font-sans text-sm text-vermillion hover:underline px-4 pt-4 inline-block"
+        className="font-sans text-sm text-primary hover:underline px-4 pt-4 inline-block"
       >
         ← Back
       </button>
