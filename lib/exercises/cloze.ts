@@ -23,7 +23,7 @@ function isChineseChar(char: string): boolean {
   return code >= 0x4e00 && code <= 0x9fff
 }
 
-function tokenizeSentence(sentence: string): string[] {
+export function tokenizeSentence(sentence: string): string[] {
   const tokens: string[] = []
   let i = 0
   while (i < sentence.length) {
@@ -46,7 +46,7 @@ function tokenizeSentence(sentence: string): string[] {
   return tokens
 }
 
-function isContentWord(word: string): boolean {
+export function isContentWord(word: string): boolean {
   return word.length >= 1 && !PARTICLE_SET.has(word)
 }
 

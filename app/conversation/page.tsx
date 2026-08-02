@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Check, MessagesSquare } from 'lucide-react'
+import { Check, MessagesSquare, Blocks } from 'lucide-react'
 import { useConversation } from '@/hooks/use-conversation'
 import { getAllScenarioHskLevels } from '@/lib/conversation/scenarios'
 import { useState } from 'react'
@@ -49,6 +49,26 @@ export default function ConversationPage() {
       <h1 className="font-sans text-xl font-bold text-text mb-4">
         Conversations
       </h1>
+
+      <Link
+        href="/conversation/practice"
+        className="flex items-center gap-3 border border-primary/30 bg-primary/5 rounded-lg p-4 mb-6 hover:bg-primary/10 transition-colors"
+      >
+        <div className="flex items-center justify-center w-10 h-10 rounded-full bg-primary text-white shrink-0">
+          <Blocks className="w-5 h-5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="font-sans font-semibold text-text">
+            Build the Line
+          </p>
+          <p className="font-sans text-sm text-text-muted">
+            Drag words into blanks to rebuild real dialogue lines.
+          </p>
+        </div>
+        <span className="font-sans text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded shrink-0">
+          Practice
+        </span>
+      </Link>
 
       <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
         <button
