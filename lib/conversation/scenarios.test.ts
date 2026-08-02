@@ -35,10 +35,26 @@ describe('Conversation Scenarios Data', () => {
     }
   })
 
-  it('should have scenarios at HSK level 1 only', () => {
+  it('should have scenarios with valid HSK levels', () => {
     for (const scenario of CONVERSATION_SCENARIOS) {
-      expect(scenario.hskLevel).toBe(1)
+      expect(scenario.hskLevel).toBeGreaterThanOrEqual(1)
+      expect(scenario.hskLevel).toBeLessThanOrEqual(6)
     }
+  })
+
+  it('should have at least 2 scenarios per HSK level', () => {
+    const counts = new Map<number, number>()
+    for (const scenario of CONVERSATION_SCENARIOS) {
+      counts.set(scenario.hskLevel, (counts.get(scenario.hskLevel) ?? 0) + 1)
+    }
+    for (const level of counts.keys()) {
+      expect(counts.get(level)!).toBeGreaterThanOrEqual(2)
+    }
+  })
+
+  it('should include scenarios across multiple HSK levels', () => {
+    const levels = new Set(CONVERSATION_SCENARIOS.map((s) => s.hskLevel))
+    expect(levels.size).toBeGreaterThan(1)
   })
 
   it('should have non-empty speaker names', () => {
