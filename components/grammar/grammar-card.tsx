@@ -22,14 +22,14 @@ function BreakdownList({ items }: { items: WordBreakdown[] }) {
   if (items.length === 0) return null
   return (
     <div className="mt-3 w-full max-w-xs">
-      <p className="font-['Inter'] text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">
+      <p className="font-sans text-[10px] font-semibold text-text-muted uppercase tracking-wider mb-1">
         Breakdown
       </p>
       <div className="flex flex-wrap gap-1.5 justify-center">
         {items.map((item, i) => (
           <span
             key={i}
-            className="font-['Noto_Sans_SC'] text-xs px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
+            className="font-cn text-xs px-1.5 py-0.5 rounded bg-surface-muted text-text-muted"
           >
             {item.word}
           </span>
@@ -72,19 +72,19 @@ export function GrammarCard({ data, showAnswer = false, onFlip }: GrammarCardPro
             absolute inset-0
             [backface-visibility:hidden]
             rounded-lg shadow-lg
-            bg-gradient-to-br from-amber-50 to-yellow-50
-            border border-amber-300 dark:border-amber-700
+            bg-warning-soft
+            border border-warning
             flex flex-col items-center justify-center
             p-6
           "
         >
-          <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-200/50 dark:bg-amber-800/50 px-2 py-0.5 rounded-full mb-3">
+          <span className="text-[11px] font-medium text-warning bg-warning-soft px-2 py-0.5 rounded-full mb-3">
             Grammar
           </span>
-          <div className="font-['Noto_Sans_SC'] text-2xl font-bold text-slate-900 dark:text-slate-100 text-center select-none">
+          <div className="font-cn text-2xl font-bold text-text text-center select-none">
             {data.patternName}
           </div>
-          <div className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500 mt-4">
+          <div className="font-sans text-xs text-text-muted mt-4">
             Tap to reveal explanation
           </div>
         </div>
@@ -95,25 +95,25 @@ export function GrammarCard({ data, showAnswer = false, onFlip }: GrammarCardPro
             [backface-visibility:hidden]
             [transform:rotateY(180deg)]
             rounded-lg shadow-lg
-            bg-gradient-to-br from-amber-50 to-yellow-50
-            border border-amber-300 dark:border-amber-700
+            bg-warning-soft
+            border border-warning
             flex flex-col items-center justify-center
             p-6
           "
         >
-          <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-200/50 dark:bg-amber-800/50 px-2 py-0.5 rounded-full mb-3">
+          <span className="text-[11px] font-medium text-warning bg-warning-soft px-2 py-0.5 rounded-full mb-3">
             Grammar
           </span>
           <div className="flex flex-col items-center gap-2 text-center">
             <LookupWord word={data.card.character}>
-              <p className="font-['Noto_Sans_SC'] text-xl font-bold text-slate-900 dark:text-slate-100 select-none">
+              <p className="font-cn text-xl font-bold text-text select-none">
                 {data.card.character}
               </p>
             </LookupWord>
-            <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 select-none">
+            <p className="font-sans text-sm text-text-muted select-none">
               <ToneIndicator pinyin={data.card.pinyin} />
             </p>
-            <p className="font-['Inter'] text-sm text-slate-700 dark:text-slate-300 select-none max-w-xs leading-relaxed">
+            <p className="font-sans text-sm text-text-muted select-none max-w-xs leading-relaxed">
               {data.explanation}
             </p>
             <BreakdownList items={data.breakdown} />
