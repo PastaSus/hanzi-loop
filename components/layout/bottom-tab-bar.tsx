@@ -49,6 +49,7 @@ export function BottomTabBar() {
   const pathname = usePathname()
   const [showMore, setShowMore] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     setShowMore(false)
@@ -57,7 +58,7 @@ export function BottomTabBar() {
   useEffect(() => {
     if (!showMore) return
     const handler = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node) && navRef.current && !navRef.current.contains(e.target as Node)) {
         setShowMore(false)
       }
     }
@@ -77,7 +78,7 @@ export function BottomTabBar() {
         <div className="fixed inset-0 z-40 bg-black/20" onClick={() => setShowMore(false)} />
       )}
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border safe-area-bottom">
+      <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border safe-area-bottom">
         <div className="max-w-6xl mx-auto flex items-center justify-around h-16">
           {PRIMARY_TABS.map((tab) => {
             const isActive = pathname === tab.href || pathname.startsWith(tab.href + '/')
