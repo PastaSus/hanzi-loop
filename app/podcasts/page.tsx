@@ -1,5 +1,6 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { useState, useEffect } from 'react'
 import { getPodcastData, getPodcastProgress, toggleMarkedListened } from '@/lib/db/podcast-crud'
 import type { PodcastEntry, PodcastLevel, PodcastTopic } from '@/types/podcast'
@@ -89,10 +90,10 @@ export default function PodcastsPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6">
       <header className="mb-6">
-        <h1 className="font-['Inter'] text-xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="font-sans text-xl font-bold text-text">
           Chinese-Learning Podcasts
         </h1>
-        <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="font-sans text-sm text-text-muted mt-1">
           Discover podcasts to improve your listening comprehension.
         </p>
       </header>
@@ -101,7 +102,7 @@ export default function PodcastsPage() {
         <select
           value={filterLevel}
           onChange={(e) => setFilterLevel(e.target.value === '' ? '' : (Number(e.target.value) as PodcastLevel))}
-          className="flex-1 px-3 py-2 rounded-lg font-['Inter'] text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          className="flex-1 px-3 py-2 rounded-lg font-sans text-sm border border-border bg-surface text-text-muted focus:outline-none focus:ring-2 focus:ring-warning"
           aria-label="Filter by HSK level"
         >
           {LEVELS.map((l) => (
@@ -112,7 +113,7 @@ export default function PodcastsPage() {
         <select
           value={filterTopic}
           onChange={(e) => setFilterTopic(e.target.value as PodcastTopic | '')}
-          className="flex-1 px-3 py-2 rounded-lg font-['Inter'] text-sm border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          className="flex-1 px-3 py-2 rounded-lg font-sans text-sm border border-border bg-surface text-text-muted focus:outline-none focus:ring-2 focus:ring-warning"
           aria-label="Filter by topic"
         >
           {TOPICS.map((t) => (
@@ -123,13 +124,13 @@ export default function PodcastsPage() {
 
       {!loaded && (
         <div className="text-center py-12">
-          <p className="font-['Inter'] text-slate-500 dark:text-slate-400">Loading podcasts...</p>
+          <p className="font-sans text-text-muted">Loading podcasts...</p>
         </div>
       )}
 
       {loaded && filtered.length === 0 && (
-        <div className="text-center py-12 bg-amber-50 dark:bg-slate-800/50 border border-amber-200 dark:border-slate-700 rounded-xl">
-          <p className="font-['Inter'] text-slate-500 dark:text-slate-400">
+        <div className="text-center py-12 bg-warning-soft border border-border rounded-xl">
+          <p className="font-sans text-text-muted">
             No podcasts match this filter.
           </p>
         </div>
@@ -141,57 +142,57 @@ export default function PodcastsPage() {
           return (
             <div
               key={podcast.id}
-              className={`bg-white dark:bg-slate-900 border rounded-xl p-5 transition-all duration-200 ${
+              className={`bg-surface border rounded-xl p-5 transition-all duration-200 ${
                 isListened
                   ? 'border-jade/40 dark:border-jade/40 opacity-75'
-                  : 'border-amber-200 dark:border-slate-700 hover:shadow-md'
+                  : 'border-border hover:shadow-md'
               }`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-['Inter'] font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    <h3 className="font-sans font-semibold text-text truncate">
                       {podcast.name}
                     </h3>
                     {isListened && (
-                      <span className="text-jade text-sm">✓</span>
+                      <Check className="w-4 h-4 text-jade shrink-0" />
                     )}
                   </div>
-                  <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 line-clamp-2">
+                  <p className="font-sans text-sm text-text-muted line-clamp-2">
                     {podcast.description}
                   </p>
                   <div className="flex items-center gap-2 mt-2 flex-wrap">
-                    <span className="font-['Inter'] text-xs font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+                    <span className="font-sans text-xs font-medium px-2 py-0.5 rounded bg-warning-soft text-warning">
                       {podcast.level === 'all' ? 'All Levels' : `HSK ${podcast.level}`}
                     </span>
-                    <span className="font-['Inter'] text-xs px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300">
+                    <span className="font-sans text-xs px-2 py-0.5 rounded bg-info/10 text-info">
                       {TOPIC_LABELS[podcast.topic]}
                     </span>
-                    <span className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500">
+                    <span className="font-sans text-xs text-text-muted">
                       {podcast.approximateLength}
                     </span>
-                    <span className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500">
+                    <span className="font-sans text-xs text-text-muted">
                       {podcast.hostLanguage}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3 mt-4 pt-3 border-t border-border">
                 <a
                   href={podcast.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-['Inter'] text-sm font-semibold px-4 py-2 rounded-lg bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
+                  className="font-sans text-sm font-semibold px-4 py-2 rounded-lg bg-primary text-white hover:bg-primary-strong transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
                 >
                   Visit
                 </a>
                 <button
                   onClick={() => handleToggle(podcast.id)}
-                  className={`font-['Inter'] text-sm font-medium px-4 py-2 rounded-lg border transition-colors ${
+                  className={`font-sans text-sm font-medium px-4 py-2 rounded-lg border transition-colors ${
                     isListened
                       ? 'bg-jade/5 border-jade/30 text-jade dark:text-jade'
-                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      : 'border-border text-text-muted hover:bg-surface'
                   }`}
                 >
                   {isListened ? 'Listened' : 'Mark as Listened'}

@@ -35,10 +35,10 @@ export default function DictionaryPage() {
   }, [pendingEntry, showToast])
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800">
-      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-amber-200 dark:border-slate-700">
+    <div className="min-h-screen bg-surface-muted">
+      <header className="bg-surface/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-2xl mx-auto px-4 py-3">
-          <h1 className="font-['Inter'] text-xl font-bold text-slate-900 dark:text-slate-100">
+          <h1 className="font-sans text-xl font-bold text-text">
             Dictionary
           </h1>
         </div>
@@ -108,27 +108,27 @@ function DeckPickerDialog({
       aria-modal="true"
       aria-label="Add to Deck"
     >
-      <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={(e) => e.stopPropagation()}>
-        <h2 className="font-['Inter'] text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">
+      <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={(e) => e.stopPropagation()}>
+        <h2 className="font-sans text-xl font-bold text-text mb-2">
           Add to Deck
         </h2>
-        <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mb-4">
+        <p className="font-sans text-sm text-text-muted mb-4">
           Choose a deck to add this card to:
         </p>
 
         {loadError ? (
-          <p className="font-['Inter'] text-sm text-red-500">{loadError}</p>
+          <p className="font-sans text-sm text-danger">{loadError}</p>
         ) : loading ? (
-          <p className="font-['Inter'] text-sm text-slate-400">Loading decks...</p>
+          <p className="font-sans text-sm text-text-muted">Loading decks...</p>
         ) : decks.length === 0 ? (
-          <p className="font-['Inter'] text-sm text-slate-400">No decks yet. Create one below.</p>
+          <p className="font-sans text-sm text-text-muted">No decks yet. Create one below.</p>
         ) : (
           <div className="space-y-2 max-h-48 overflow-y-auto">
             {decks.map((deck) => (
               <button
                 key={deck.id}
                 onClick={() => onSelect(deck.id)}
-                className="w-full text-left px-3 py-2 rounded-lg font-['Inter'] text-sm text-slate-700 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-slate-700 transition-colors"
+                className="w-full text-left px-3 py-2 rounded-lg font-sans text-sm text-text-muted hover:bg-surface transition-colors"
               >
                 {deck.name}
               </button>
@@ -136,7 +136,7 @@ function DeckPickerDialog({
           </div>
         )}
 
-        <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
+        <div className="mt-4 pt-4 border-t border-border">
           {showNewDeck ? (
             <div className="flex gap-2">
               <input
@@ -146,18 +146,18 @@ function DeckPickerDialog({
                 placeholder="New deck name..."
                 className="
                   flex-1 px-3 py-2 rounded-lg
-                  border border-amber-200 dark:border-slate-600
-                  bg-white dark:bg-slate-700
-                  text-sm font-['Inter']
-                  text-slate-900 dark:text-slate-100
-                  placeholder:text-slate-400
-                  focus:outline-2 focus:outline-amber-500
+                  border border-border
+                  bg-surface
+                  text-sm font-sans
+                  text-text
+                  placeholder:text-text-muted
+                  focus:outline-2 focus:outline-primary
                 "
               />
               <button
                 onClick={handleCreateAndSelect}
                 disabled={!newDeckName.trim() || creating}
-                className="px-3 py-2 rounded-lg font-semibold text-sm bg-amber-500 text-white hover:bg-amber-600 disabled:opacity-50 transition-colors"
+                className="px-3 py-2 rounded-lg font-semibold text-sm bg-warning text-white hover:opacity-90 disabled:opacity-50 transition-colors"
               >
                 {creating ? 'Creating...' : 'Create'}
               </button>
@@ -165,7 +165,7 @@ function DeckPickerDialog({
           ) : (
             <button
               onClick={() => setShowNewDeck(true)}
-              className="text-sm font-medium text-amber-600 hover:text-amber-700 transition-colors"
+              className="text-sm font-medium text-warning hover:opacity-90 transition-colors"
             >
               + Create new deck
             </button>
@@ -176,7 +176,7 @@ function DeckPickerDialog({
           <button
             onClick={onClose}
             disabled={creating}
-            className="px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-50 transition-colors"
+            className="px-4 py-2 rounded-lg font-medium text-sm bg-surface-muted text-text-muted hover:bg-surface disabled:opacity-50 transition-colors"
           >
             Cancel
           </button>

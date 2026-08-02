@@ -29,7 +29,7 @@ export function LookupWord({ word, children, className = '' }: LookupWordProps) 
   return (
     <span
       onClick={handleClick}
-      className={`cursor-pointer hover:text-vermillion hover:underline transition-colors ${className}`}
+      className={`cursor-pointer hover:text-primary hover:underline transition-colors ${className}`}
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {

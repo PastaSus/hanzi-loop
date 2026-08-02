@@ -86,37 +86,37 @@ export default function SettingsPage() {
   const currentGoalIndex = goalOptions.indexOf(dailyGoal)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 p-4 pb-20">
+    <div className="min-h-screen bg-surface-muted p-4 pb-20">
       <div className="max-w-2xl mx-auto space-y-6">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">Settings</h1>
+        <h1 className="text-2xl font-bold text-text">Settings</h1>
 
         {loaded ? (
           <>
             {/* Daily Goal */}
-            <section className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm border border-amber-200 dark:border-slate-700">
-              <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-3">Daily XP Goal</h2>
+            <section className="bg-surface rounded-xl p-5 shadow-sm border border-border">
+              <h2 className="text-lg font-semibold text-text mb-3">Daily XP Goal</h2>
               <div className="flex items-center justify-between">
                 <button
                   onClick={() => {
                     if (currentGoalIndex > 0) handleGoalChange(goalOptions[currentGoalIndex - 1])
                   }}
                   disabled={currentGoalIndex <= 0}
-                  className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-lg bg-amber-100 dark:bg-slate-700 text-amber-700 dark:text-amber-300 text-xl font-bold disabled:opacity-30 disabled:cursor-not-allowed hover:bg-amber-200 dark:hover:bg-slate-600 transition-colors"
+                  className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-lg bg-warning-soft text-warning text-xl font-bold disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface transition-colors"
                   aria-label="Decrease daily goal"
                 >
                   −
                 </button>
                 <div className="text-center">
-                  <span className="text-3xl font-bold text-amber-600 dark:text-amber-400">{dailyGoal}</span>
-                  <span className="text-sm text-slate-500 dark:text-slate-400 ml-1">XP</span>
-                  <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">{getGoalTimeEstimate(dailyGoal)}</p>
+                  <span className="text-3xl font-bold text-warning">{dailyGoal}</span>
+                  <span className="text-sm text-text-muted ml-1">XP</span>
+                  <p className="text-xs text-text-muted mt-0.5">{getGoalTimeEstimate(dailyGoal)}</p>
                 </div>
                 <button
                   onClick={() => {
                     if (currentGoalIndex < goalOptions.length - 1) handleGoalChange(goalOptions[currentGoalIndex + 1])
                   }}
                   disabled={currentGoalIndex >= goalOptions.length - 1}
-                  className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-lg bg-amber-100 dark:bg-slate-700 text-amber-700 dark:text-amber-300 text-xl font-bold disabled:opacity-30 disabled:cursor-not-allowed hover:bg-amber-200 dark:hover:bg-slate-600 transition-colors"
+                  className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-lg bg-warning-soft text-warning text-xl font-bold disabled:opacity-30 disabled:cursor-not-allowed hover:bg-surface transition-colors"
                   aria-label="Increase daily goal"
                 >
                   +
@@ -125,10 +125,10 @@ export default function SettingsPage() {
             </section>
 
             {/* Theme */}
-            <section className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm border border-amber-200 dark:border-slate-700">
-              <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-3">Appearance</h2>
+            <section className="bg-surface rounded-xl p-5 shadow-sm border border-border">
+              <h2 className="text-lg font-semibold text-text mb-3">Appearance</h2>
               <div className="flex items-center justify-between">
-                <span className="text-slate-700 dark:text-slate-300">
+                <span className="text-text-muted">
                   {theme === 'light' ? 'Light Mode' : 'Dark Mode'}
                 </span>
                 <ThemeToggle theme={theme} onToggle={handleThemeToggle} />
@@ -136,36 +136,36 @@ export default function SettingsPage() {
             </section>
 
             {/* Export */}
-            <section className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm border border-amber-200 dark:border-slate-700">
-              <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-3">Export Data</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400 mb-4">
+            <section className="bg-surface rounded-xl p-5 shadow-sm border border-border">
+              <h2 className="text-lg font-semibold text-text mb-3">Export Data</h2>
+              <p className="text-sm text-text-muted mb-4">
                 Download all your data — decks, cards, review history, and settings.
               </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => handleExport('json')}
                   disabled={exporting !== null}
-                  className="flex-1 min-h-[48px] px-4 rounded-lg bg-amber-500 hover:bg-amber-600 disabled:bg-amber-300 text-white font-medium transition-colors"
+                  className="flex-1 min-h-[48px] px-4 rounded-lg bg-warning hover:opacity-90 disabled:opacity-40 text-white font-medium transition-colors"
                 >
                   {exporting === 'json' ? 'Exporting...' : 'Export JSON'}
                 </button>
                 <button
                   onClick={() => handleExport('csv')}
                   disabled={exporting !== null}
-                  className="flex-1 min-h-[48px] px-4 rounded-lg bg-slate-600 hover:bg-slate-700 disabled:bg-slate-400 text-white font-medium transition-colors"
+                  className="flex-1 min-h-[48px] px-4 rounded-lg bg-surface-muted text-text-muted hover:bg-surface disabled:opacity-40 font-medium transition-colors"
                 >
                   {exporting === 'csv' ? 'Exporting...' : 'Export CSV'}
                 </button>
               </div>
               {exportError && (
-                <p className="mt-3 text-sm text-red-600 dark:text-red-400">{exportError}</p>
+                <p className="mt-3 text-sm text-danger">{exportError}</p>
               )}
             </section>
 
             {/* Privacy Note */}
-            <section className="bg-white dark:bg-slate-800 rounded-xl p-5 shadow-sm border border-amber-200 dark:border-slate-700">
-              <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-200 mb-3">Privacy</h2>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+            <section className="bg-surface rounded-xl p-5 shadow-sm border border-border">
+              <h2 className="text-lg font-semibold text-text mb-3">Privacy</h2>
+              <p className="text-sm text-text-muted">
                 All your data stays on this device. There are no accounts, no sign-ups, and no data sent to any server.
                 Your progress never leaves your device unless you export it.
               </p>
@@ -173,7 +173,7 @@ export default function SettingsPage() {
           </>
         ) : (
           <div className="text-center py-12">
-            <p className="text-slate-400 dark:text-slate-500">Loading settings...</p>
+            <p className="text-text-muted">Loading settings...</p>
           </div>
         )}
       </div>

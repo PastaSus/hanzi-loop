@@ -54,8 +54,8 @@ export function InlineLookup() {
   const { entry } = inlineLookup
   const hskLabel = entry.hskLevel ? `HSK ${entry.hskLevel}` : 'Unlisted'
   const hskColor = entry.hskLevel
-    ? 'bg-vermillion/10 text-vermillion'
-    : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+    ? 'bg-primary/10 text-primary'
+    : 'bg-surface-muted text-text-muted'
 
   return (
     <div
@@ -67,9 +67,9 @@ export function InlineLookup() {
         ref={popupRef}
         className="
           absolute animate-fade-in
-          bg-white dark:bg-slate-800
+          bg-surface
           rounded-xl shadow-2xl
-          border border-amber-200 dark:border-slate-700
+          border border-border
           p-5 min-w-[200px] max-w-[280px]
         "
         style={{ top: position?.top ?? inlineLookup.rect.bottom + 8, left: position?.left ?? inlineLookup.rect.left }}
@@ -79,7 +79,7 @@ export function InlineLookup() {
       >
         <button
           onClick={hideLookup}
-          className="absolute top-2 right-2 p-1 rounded text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+          className="absolute top-2 right-2 p-1 rounded text-text-muted hover:text-text hover:bg-surface-muted transition-colors"
           aria-label="Close lookup"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -89,19 +89,19 @@ export function InlineLookup() {
 
         <div className="space-y-2 pr-4">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-['Noto_Sans_SC'] text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <span className="font-cn text-2xl font-bold text-text">
               {entry.simplified}
             </span>
             {entry.traditional && entry.traditional !== entry.simplified && (
-              <span className="font-['Noto_Sans_SC'] text-lg text-slate-400 dark:text-slate-500">
+              <span className="font-cn text-lg text-text-muted">
                 {entry.traditional}
               </span>
             )}
           </div>
-          <p className="font-['Inter'] text-sm text-slate-600 dark:text-slate-300">
+          <p className="font-sans text-sm text-text-muted">
             {entry.pinyinNumeric || entry.pinyin}
           </p>
-          <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400">
+          <p className="font-sans text-sm text-text-muted">
             {entry.definition}
           </p>
           <span className={`inline-block text-xs font-medium px-2 py-0.5 rounded ${hskColor}`}>

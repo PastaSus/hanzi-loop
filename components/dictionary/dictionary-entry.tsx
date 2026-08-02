@@ -8,33 +8,33 @@ interface DictionaryEntryProps {
 export function DictionaryEntry({ entry, onAddToDeck }: DictionaryEntryProps) {
   const hskLabel = entry.hskLevel ? `HSK ${entry.hskLevel}` : 'Unlisted'
   const hskColor = entry.hskLevel
-    ? 'bg-vermillion/10 text-vermillion'
-    : 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400'
+    ? 'bg-primary/10 text-primary'
+    : 'bg-surface-muted text-text-muted'
 
   const handleAdd = () => {
     onAddToDeck?.(entry)
   }
 
   return (
-    <div className="border border-amber-200 dark:border-slate-700 rounded-lg p-4 hover:bg-amber-50 dark:hover:bg-slate-800/50 transition-colors">
+    <div className="border border-border rounded-lg p-4 hover:bg-warning-soft transition-colors">
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0 space-y-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-['Noto_Sans_SC'] text-2xl font-bold text-slate-900 dark:text-slate-100">
+            <span className="font-cn text-2xl font-bold text-text">
               {entry.simplified}
             </span>
             {entry.traditional && entry.traditional !== entry.simplified && (
-              <span className="font-['Noto_Sans_SC'] text-lg text-slate-400 dark:text-slate-500">
+              <span className="font-cn text-lg text-text-muted">
                 {entry.traditional}
               </span>
             )}
           </div>
           <div className="flex items-center gap-2">
-            <span className="font-['Inter'] text-sm text-slate-600 dark:text-slate-300">
+            <span className="font-sans text-sm text-text-muted">
               {entry.pinyin || entry.pinyinNumeric}
             </span>
           </div>
-          <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400">
+          <p className="font-sans text-sm text-text-muted">
             {entry.definition}
           </p>
         </div>
@@ -45,7 +45,7 @@ export function DictionaryEntry({ entry, onAddToDeck }: DictionaryEntryProps) {
           {entry.hskLevel && onAddToDeck && (
             <button
               onClick={handleAdd}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-500 text-white hover:bg-amber-600 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 transition-all duration-200"
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-warning text-white hover:opacity-90 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning transition-all duration-200"
             >
               + Add to Deck
             </button>

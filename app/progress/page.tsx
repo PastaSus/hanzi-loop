@@ -1,5 +1,6 @@
 'use client'
 
+import { BarChart3 } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
 import { getUserStats, getReviewForecast, getDeckStats, getAllDeckSummaries, type UserStats, type ForecastDay, type DeckStats, type DeckSummary } from '@/lib/db/stats-crud'
 import { getGrammarStats } from '@/lib/db/grammar-crud'
@@ -107,8 +108,8 @@ export default function ProgressPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center">
-          <div className="w-8 h-8 rounded-full border-4 border-blue-200 border-t-blue-600 animate-spin mx-auto mb-3" />
-          <p className="text-slate-500 text-sm">Loading progress...</p>
+          <div className="w-8 h-8 rounded-full border-4 border-info/20 border-t-info animate-spin mx-auto mb-3" />
+          <p className="text-text-muted text-sm">Loading progress...</p>
         </div>
       </div>
     )
@@ -117,10 +118,10 @@ export default function ProgressPage() {
   if (error) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] p-4">
-        <div className="bg-red-50 rounded-xl p-6 max-w-md text-center border border-red-200">
-          <p className="text-red-600 font-medium mb-2">Failed to load data</p>
-          <p className="text-red-400 text-sm mb-4">{error}</p>
-          <button onClick={loadData} className="bg-red-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-600 transition-colors">
+        <div className="bg-danger-soft rounded-xl p-6 max-w-md text-center border border-danger">
+          <p className="text-danger font-medium mb-2">Failed to load data</p>
+          <p className="text-danger text-sm mb-4">{error}</p>
+          <button onClick={loadData} className="bg-danger text-white px-4 py-2 rounded-lg text-sm hover:opacity-90 transition-colors">
             Retry
           </button>
         </div>
@@ -132,9 +133,11 @@ export default function ProgressPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh] p-4">
         <div className="text-center">
-          <div className="text-4xl mb-3">📊</div>
-          <h2 className="text-lg font-semibold text-slate-700 mb-1">No Progress Yet</h2>
-          <p className="text-slate-400 text-sm">Complete a review session to see your stats here.</p>
+          <div className="mb-3 flex justify-center">
+            <BarChart3 className="w-12 h-12 text-text-muted" />
+          </div>
+          <h2 className="text-lg font-semibold text-text-muted mb-1">No Progress Yet</h2>
+          <p className="text-text-muted text-sm">Complete a review session to see your stats here.</p>
         </div>
       </div>
     )
@@ -142,11 +145,11 @@ export default function ProgressPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
-      <h1 className="text-xl font-bold text-slate-800 mb-6">Your Progress</h1>
+      <h1 className="text-xl font-bold text-text mb-6">Your Progress</h1>
 
       <StatsOverview stats={userStats} />
 
-      <div className="bg-white rounded-xl p-4 border border-slate-200 mb-6">
+      <div className="bg-surface rounded-xl p-4 border border-border mb-6">
         <MasteryBar counts={userStats.cardsByStatus} />
       </div>
 
@@ -154,11 +157,11 @@ export default function ProgressPage() {
         <ReviewForecast forecast={forecast} />
       </div>
 
-      <h2 className="text-lg font-semibold text-slate-700 mb-3">Deck Statistics</h2>
+      <h2 className="text-lg font-semibold text-text-muted mb-3">Deck Statistics</h2>
       <DeckSelector decks={deckSummaries} selectedDeckId={selectedDeckId} onSelect={setSelectedDeckId} />
       <PerDeckStats stats={deckStats} />
 
-      <h2 className="text-lg font-semibold text-slate-700 mb-3 mt-8">Learning Progress</h2>
+      <h2 className="text-lg font-semibold text-text-muted mb-3 mt-8">Learning Progress</h2>
       <div className="space-y-4">
         {(grammarStats || grammarError) && (
           <GrammarProgressSection
@@ -176,7 +179,7 @@ export default function ProgressPage() {
         )}
       </div>
 
-      <h2 className="text-lg font-semibold text-slate-700 mb-3 mt-8">Mock Test History</h2>
+      <h2 className="text-lg font-semibold text-text-muted mb-3 mt-8">Mock Test History</h2>
       {mockTestStats ? (
         <MockTestHistory
           totalAttempts={mockTestStats.totalAttempts}

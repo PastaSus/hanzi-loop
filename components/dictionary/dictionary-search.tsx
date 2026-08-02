@@ -68,7 +68,7 @@ export function DictionarySearch({ onAddToDeck }: DictionarySearchProps) {
     <div className="space-y-4">
       <div className="relative">
         <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-          <svg className="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
         </div>
@@ -80,12 +80,12 @@ export function DictionarySearch({ onAddToDeck }: DictionarySearchProps) {
           maxLength={200}
           className="
             w-full pl-10 pr-4 py-3 rounded-xl
-            border border-amber-200 dark:border-slate-700
-            bg-white dark:bg-slate-800
-            text-slate-900 dark:text-slate-100
-            placeholder:text-slate-400 dark:placeholder:text-slate-500
-            font-['Inter'] text-base
-            focus:outline-2 focus:outline-amber-500 focus:border-transparent
+            border border-border
+            bg-surface
+            text-text
+            placeholder:text-text-muted
+            font-sans text-base
+            focus:outline-2 focus:outline-warning focus:border-transparent
             transition-colors
           "
           role="searchbox"
@@ -95,25 +95,25 @@ export function DictionarySearch({ onAddToDeck }: DictionarySearchProps) {
 
       {showLoading && (
         <div className="space-y-3" role="status" aria-live="polite">
-          <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400">Loading dictionary...</p>
+          <p className="font-sans text-sm text-text-muted">Loading dictionary...</p>
           {[1, 2, 3].map((i) => (
-            <div key={i} className="border border-amber-200 dark:border-slate-700 rounded-lg p-4 animate-pulse">
-              <div className="h-6 w-24 bg-slate-200 dark:bg-slate-700 rounded mb-2" />
-              <div className="h-4 w-32 bg-slate-200 dark:bg-slate-700 rounded mb-2" />
-              <div className="h-4 w-48 bg-slate-200 dark:bg-slate-700 rounded" />
+            <div key={i} className="border border-border rounded-lg p-4 animate-pulse">
+              <div className="h-6 w-24 bg-surface-muted rounded mb-2" />
+              <div className="h-4 w-32 bg-surface-muted rounded mb-2" />
+              <div className="h-4 w-48 bg-surface-muted rounded" />
             </div>
           ))}
         </div>
       )}
 
       {showLoadError && (
-        <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg p-4 text-center" role="alert">
-          <p className="font-['Inter'] text-sm text-red-600 dark:text-red-400 mb-3">
+        <div className="bg-danger-soft border border-danger rounded-lg p-4 text-center" role="alert">
+          <p className="font-sans text-sm text-danger mb-3">
             {error || 'Dictionary data failed to load. Please restart the app.'}
           </p>
           <button
             onClick={handleRetry}
-            className="px-4 py-2 rounded-lg font-medium text-sm bg-red-500 text-white hover:bg-red-600 transition-colors"
+            className="px-4 py-2 rounded-lg font-medium text-sm bg-danger text-white hover:opacity-90 transition-colors"
           >
             Retry
           </button>
@@ -122,8 +122,8 @@ export function DictionarySearch({ onAddToDeck }: DictionarySearchProps) {
 
       {!query.trim() && !hasSearched && (
         <div className="text-center py-12">
-          <p className="font-['Noto_Sans_SC'] text-3xl text-slate-300 dark:text-slate-600 mb-3">搜</p>
-          <p className="font-['Inter'] text-slate-500 dark:text-slate-400">
+          <p className="font-cn text-3xl text-text-muted mb-3">搜</p>
+          <p className="font-sans text-text-muted">
             Search for any Chinese word
           </p>
         </div>
@@ -131,8 +131,8 @@ export function DictionarySearch({ onAddToDeck }: DictionarySearchProps) {
 
       {isLoaded && hasSearched && results.length === 0 && query.trim() && (
         <div className="text-center py-12">
-          <p className="font-['Noto_Sans_SC'] text-3xl text-slate-300 dark:text-slate-600 mb-3">?</p>
-          <p className="font-['Inter'] text-slate-500 dark:text-slate-400">
+          <p className="font-cn text-3xl text-text-muted mb-3">?</p>
+          <p className="font-sans text-text-muted">
             No results for &ldquo;{query.trim()}&rdquo;. Try a different spelling or keyword.
           </p>
         </div>
