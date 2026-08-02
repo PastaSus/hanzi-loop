@@ -11,6 +11,7 @@ import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
 import { ToastProvider } from '@/components/ui/toast'
 import { PWAInstallPrompt } from '@/components/layout/pwa-install-prompt'
+import { BrowserNotice } from '@/components/layout/browser-notice'
 import { DictionaryProvider } from '@/contexts/dictionary-context'
 import { InlineLookup } from '@/components/dictionary/inline-lookup'
 import { db } from '@/lib/db/schema'
@@ -212,6 +213,7 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
         </ToastProvider>
       </DictionaryProvider>
       {pathname !== ONBOARDING_PATH && <PWAInstallPrompt />}
+      {pathname !== ONBOARDING_PATH && <BrowserNotice />}
       <BottomTabBar />
     </div>
   )
