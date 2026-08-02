@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
+import { Check, Volume2 } from 'lucide-react'
 import type { ConversationScenario, DialogueLine } from '@/types'
 import { speak } from '@/lib/utils/audio'
 import { HSK1_DECK_DATA } from '@/lib/db/hsk1-seed'
@@ -96,10 +97,10 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-4">
       <div className="flex items-center gap-2 mb-2">
-        <span className="text-xs font-medium text-vermillion bg-vermillion/10 px-2 py-0.5 rounded">
+        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
           HSK {scenario.hskLevel}
         </span>
-        <span className="text-xs text-slate-500 dark:text-slate-400">
+        <span className="text-xs text-text-muted">
           {scenario.dialogues.length} exchanges
         </span>
         {isCompleted && (
@@ -109,10 +110,10 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
         )}
       </div>
 
-      <h1 className="font-['Noto_Sans_SC'] text-2xl font-bold text-slate-900 dark:text-slate-100">
+      <h1 className="font-cn text-2xl font-bold text-text">
         {scenario.title}
       </h1>
-      <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400">
+      <p className="font-sans text-sm text-text-muted">
         {scenario.description}
       </p>
 
@@ -129,7 +130,7 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
               className={`
                 flex gap-3 p-3 rounded-lg cursor-pointer transition-all
                 ${isSpeakerA ? 'flex-row' : 'flex-row-reverse'}
-                ${isActive ? 'bg-amber-50 dark:bg-slate-800 ring-1 ring-amber-300 dark:ring-amber-700' : 'hover:bg-slate-50 dark:hover:bg-slate-800/50'}
+                ${isActive ? 'bg-warning-soft ring-1 ring-warning' : 'hover:bg-surface-muted'}
               `}
               role="button"
               tabIndex={0}
@@ -141,11 +142,11 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
               aria-label={`${line.speaker}: ${line.chinese}`}
             >
               <div className={`flex flex-col max-w-[75%] ${isSpeakerA ? 'items-start' : 'items-end'}`}>
-                <span className="font-['Inter'] text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                <span className="font-sans text-xs font-semibold text-text-muted mb-1">
                   {line.speaker}
                 </span>
-                <div className={`rounded-lg px-3 py-2 ${isSpeakerA ? 'bg-white dark:bg-slate-700' : 'bg-amber-50 dark:bg-slate-700'}`}>
-                  <p className="font-['Noto_Sans_SC'] text-base text-slate-900 dark:text-slate-100">
+                <div className={`rounded-lg px-3 py-2 ${isSpeakerA ? 'bg-surface' : 'bg-warning-soft'}`}>
+                  <p className="font-cn text-base text-text">
                     {splitTextIntoWords(line.chinese).map((word, wi) => {
                       if (PUNCTUATION_RE.test(word) || !CJK_RE.test(word)) {
                         return <span key={wi}>{word}</span>
@@ -157,19 +158,19 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
                       )
                     })}
                   </p>
-                  <p className="font-['Inter'] text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <p className="font-sans text-xs text-text-muted mt-0.5">
                     {line.pinyin}
                   </p>
-                  <p className="font-['Inter'] text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                  <p className="font-sans text-xs text-text-muted mt-0.5">
                     {line.english}
                   </p>
                 </div>
               </div>
               <div className="flex items-center shrink-0">
                 {isSpeaking ? (
-                  <span className="text-vermillion text-sm animate-pulse">🔊</span>
+                  <span className="text-primary text-sm animate-pulse"><Volume2 className="w-4 h-4" /></span>
                 ) : (
-                  <span className="text-slate-400 text-sm">▶</span>
+                  <span className="text-text-muted text-sm">▶</span>
                 )}
               </div>
             </div>
@@ -181,27 +182,27 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
         <button
           onClick={handleComplete}
           disabled={completing}
-          className="w-full font-['Inter'] font-semibold text-base text-white bg-vermillion hover:bg-vermillion/90 active:bg-vermillion/80 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 rounded-lg transition-colors"
+          className="w-full font-sans font-semibold text-base text-white bg-primary hover:bg-primary-strong active:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed px-6 py-3 rounded-lg transition-colors"
         >
           {completing ? 'Completing...' : 'Complete Scenario'}
         </button>
       )}
 
       {showVocabPrompt && (
-        <div className="border border-amber-200 dark:border-slate-700 rounded-lg p-4 bg-amber-50 dark:bg-slate-800">
-          <p className="font-['Inter'] text-sm text-slate-700 dark:text-slate-300 mb-3">
+        <div className="border border-border rounded-lg p-4 bg-warning-soft">
+          <p className="font-sans text-sm text-text-muted mb-3">
             New vocabulary found in this conversation. Add to your review queue?
           </p>
           <div className="flex gap-2">
             <button
               onClick={handleAddVocabulary}
-              className="flex-1 font-['Inter'] text-sm font-medium text-white bg-jade hover:bg-jade/90 px-4 py-2 rounded-lg transition-colors"
+              className="flex-1 font-sans text-sm font-medium text-white bg-jade hover:bg-jade/90 px-4 py-2 rounded-lg transition-colors"
             >
               Add Vocabulary
             </button>
             <button
               onClick={handleSkipVocabulary}
-              className="flex-1 font-['Inter'] text-sm font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 px-4 py-2 rounded-lg transition-colors"
+              className="flex-1 font-sans text-sm font-medium text-text-muted bg-surface-muted hover:bg-surface px-4 py-2 rounded-lg transition-colors"
             >
               Skip
             </button>
@@ -210,8 +211,8 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
       )}
 
       {isCompleted && !showVocabPrompt && (
-        <div className="text-center font-['Inter'] text-sm text-jade font-medium py-2">
-          ✓ Scenario completed
+        <div className="text-center font-sans text-sm text-jade font-medium py-2">
+          <Check className="w-3.5 h-3.5 inline-block" /> Scenario completed
         </div>
       )}
     </div>

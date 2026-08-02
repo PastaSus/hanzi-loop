@@ -1,5 +1,6 @@
 'use client'
 
+import { Theater } from 'lucide-react'
 import { useParams, useRouter } from 'next/navigation'
 import { useConversation } from '@/hooks/use-conversation'
 import { DialoguePlayer } from '@/components/conversation/dialogue-player'
@@ -13,7 +14,7 @@ export default function ConversationScenarioPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="font-['Inter'] text-slate-500 dark:text-slate-400">Loading conversation...</p>
+        <p className="font-sans text-text-muted">Loading conversation...</p>
       </div>
     )
   }
@@ -23,13 +24,13 @@ export default function ConversationScenarioPage() {
   if (error || !scenario) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] p-4">
-        <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg p-4 max-w-md text-center">
-          <p className="font-['Inter'] text-red-600 dark:text-red-400 mb-3">
+        <div className="bg-danger-soft border border-danger rounded-lg p-4 max-w-md text-center">
+          <p className="font-sans text-danger mb-3">
             {error || 'Conversation scenario not found.'}
           </p>
           <button
             onClick={() => router.push('/conversation')}
-            className="font-['Inter'] text-sm text-vermillion hover:underline"
+            className="font-sans text-sm text-primary hover:underline"
           >
             ← Back to conversations
           </button>
@@ -61,7 +62,7 @@ export default function ConversationScenarioPage() {
     <div>
       <button
         onClick={() => router.back()}
-        className="font-['Inter'] text-sm text-vermillion hover:underline px-4 pt-4 inline-block"
+        className="font-sans text-sm text-primary hover:underline px-4 pt-4 inline-block"
       >
         ← Back
       </button>
@@ -69,9 +70,10 @@ export default function ConversationScenarioPage() {
         <div className="px-4 pt-2">
           <button
             onClick={() => router.push(`/conversation/${id}/role-play`)}
-            className="font-['Inter'] text-sm font-medium text-white bg-gradient-to-r from-amber-500 to-red-500 hover:from-amber-600 hover:to-red-600 px-4 py-2 rounded-lg transition-colors shadow-sm"
+            className="font-sans text-sm font-medium text-white bg-primary hover:bg-primary-strong px-4 py-2 rounded-lg transition-colors shadow-sm inline-flex items-center gap-2"
           >
-            🎭 Role Play
+            <Theater className="w-4 h-4" />
+            Role Play
           </button>
         </div>
       )}

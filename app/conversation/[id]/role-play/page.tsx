@@ -33,10 +33,10 @@ export default function RolePlayPage() {
     return (
       <div className="flex items-center justify-center min-h-[60vh] p-4">
         <div className="text-center">
-          <p className="font-['Inter'] text-slate-500 dark:text-slate-400 mb-3">Scenario not found.</p>
+          <p className="font-sans text-text-muted mb-3">Scenario not found.</p>
           <button
             onClick={() => router.push('/conversation')}
-            className="font-['Inter'] text-sm text-vermillion hover:underline"
+            className="font-sans text-sm text-primary hover:underline"
           >
             ← Back to conversations
           </button>
