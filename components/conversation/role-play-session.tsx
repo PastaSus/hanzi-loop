@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Volume2 } from 'lucide-react'
+import { Volume2, ChevronLeft } from 'lucide-react'
 import type { ConversationScenario, DialogueLine } from '@/types'
 import { speak } from '@/lib/utils/audio'
 import type { RolePlayRating } from '@/hooks/use-role-play'
@@ -48,9 +48,9 @@ export function RolePlaySession({
       <div className="max-w-2xl mx-auto px-4 py-6">
         <button
           onClick={onBack}
-          className="font-sans text-sm text-primary hover:underline mb-4 inline-block"
+          className="font-sans text-sm text-primary hover:underline mb-4 inline-block inline-flex items-center gap-1"
         >
-          ← Back
+          <ChevronLeft className="w-4 h-4" /> Back
         </button>
         <div className="text-center py-12">
           <h1 className="font-cn text-2xl font-bold text-text mb-2">
@@ -83,9 +83,9 @@ export function RolePlaySession({
       <div className="max-w-2xl mx-auto px-4 py-6">
         <button
           onClick={onBack}
-          className="font-sans text-sm text-primary hover:underline mb-4 inline-block"
+          className="font-sans text-sm text-primary hover:underline mb-4 inline-block inline-flex items-center gap-1"
         >
-          ← Back to conversation
+          <ChevronLeft className="w-4 h-4" /> Back to conversation
         </button>
         <div className="text-center py-8">
           <h1 className="font-cn text-2xl font-bold text-text mb-2">
@@ -143,9 +143,9 @@ export function RolePlaySession({
     <div className="max-w-2xl mx-auto px-4 py-6">
       <button
         onClick={onBack}
-        className="font-sans text-sm text-primary hover:underline mb-4 inline-block"
+        className="font-sans text-sm text-primary hover:underline mb-4 inline-block inline-flex items-center gap-1"
       >
-        ← Exit role-play
+        <ChevronLeft className="w-4 h-4" /> Exit role-play
       </button>
 
       <div className="mb-4">

@@ -1,6 +1,7 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
+import { ChevronLeft } from 'lucide-react'
 import { useGrammarLesson } from '@/hooks/use-grammar-lesson'
 import { GrammarLessonViewer } from '@/components/grammar/grammar-lesson-viewer'
 
@@ -29,9 +30,9 @@ export default function GrammarLessonPage() {
           </p>
           <button
             onClick={() => router.push('/grammar')}
-            className="font-sans text-sm text-primary hover:underline"
+            className="font-sans text-sm text-primary hover:underline inline-flex items-center gap-1"
           >
-            ← Back to grammar lessons
+            <ChevronLeft className="w-4 h-4" /> Back to grammar lessons
           </button>
         </div>
       </div>
@@ -53,9 +54,9 @@ export default function GrammarLessonPage() {
     <div>
       <button
         onClick={() => router.back()}
-        className="font-sans text-sm text-primary hover:underline px-4 pt-4 inline-block"
+        className="font-sans text-sm text-primary hover:underline px-4 pt-4 inline-block inline-flex items-center gap-1"
       >
-        ← Back
+        <ChevronLeft className="w-4 h-4" /> Back
       </button>
       <GrammarLessonViewer
         lesson={lesson}

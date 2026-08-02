@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useEffect } from 'react'
-import { Check, Volume2 } from 'lucide-react'
+import { Check, Volume2, Play } from 'lucide-react'
 import type { ConversationScenario, DialogueLine } from '@/types'
 import { speak } from '@/lib/utils/audio'
 import { HSK1_DECK_DATA } from '@/lib/db/hsk1-seed'
@@ -170,7 +170,7 @@ export function DialoguePlayer({ scenario, isCompleted = false, onComplete, onAd
                 {isSpeaking ? (
                   <span className="text-primary text-sm animate-pulse"><Volume2 className="w-4 h-4" /></span>
                 ) : (
-                  <span className="text-text-muted text-sm">▶</span>
+                  <span className="text-text-muted text-sm"><Play className="w-4 h-4" /></span>
                 )}
               </div>
             </div>

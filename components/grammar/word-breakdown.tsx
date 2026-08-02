@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { GrammarExample } from '@/types'
 import { ToneIndicator } from '@/components/ui/tone-indicator'
 import { LookupWord } from '@/components/dictionary/lookup-word'
+import { ChevronDown } from 'lucide-react'
 
 const ROLE_STYLES: Record<string, string> = {
   subject: 'bg-info/10 text-info',
@@ -50,15 +51,8 @@ export function WordBreakdown({ example, patternName }: WordBreakdownProps) {
               {example.translation}
             </p>
           </div>
-          <span className={`text-xs text-text-muted mt-1 transition-transform ${expanded ? 'rotate-180' : ''}`}>
-            ▼
-          </span>
+          <ChevronDown className={`w-4 h-4 text-text-muted mt-1 transition-transform ${expanded ? 'rotate-180' : ''}`} />
         </div>
-        {hasPattern && (
-          <span className="inline-block mt-2 text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
-            Pattern highlighted in sentence
-          </span>
-        )}
       </button>
 
       {expanded && (

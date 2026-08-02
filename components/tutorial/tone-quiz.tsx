@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useRef } from 'react'
-import { Check, X } from 'lucide-react'
+import { Check, X, Play, Loader2 } from 'lucide-react'
 import { generateQuizQuestions } from '@/lib/data/tutorial/pinyin-data'
 import { speak } from '@/lib/utils/audio'
 import type { QuizQuestion } from '@/types/tutorial'
@@ -112,9 +112,9 @@ export function ToneQuiz({ onComplete }: { onComplete?: (score: number, total: n
         <button
           onClick={playAudio}
           disabled={playing}
-          className="w-16 h-16 rounded-full bg-primary text-white text-2xl flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-lg"
+          className="w-16 h-16 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary/90 transition-colors disabled:opacity-50 shadow-lg"
         >
-          {playing ? '...' : '▶'}
+          {playing ? <Loader2 className="w-7 h-7 animate-spin" /> : <Play className="w-7 h-7" />}
         </button>
       </div>
 

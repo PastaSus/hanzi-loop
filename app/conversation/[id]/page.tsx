@@ -1,6 +1,6 @@
 'use client'
 
-import { Theater } from 'lucide-react'
+import { Theater, ChevronLeft } from 'lucide-react'
 import { useParams, useRouter } from 'next/navigation'
 import { useConversation } from '@/hooks/use-conversation'
 import { DialoguePlayer } from '@/components/conversation/dialogue-player'
@@ -30,9 +30,9 @@ export default function ConversationScenarioPage() {
           </p>
           <button
             onClick={() => router.push('/conversation')}
-            className="font-sans text-sm text-primary hover:underline"
+            className="font-sans text-sm text-primary hover:underline inline-flex items-center gap-1"
           >
-            ← Back to conversations
+            <ChevronLeft className="w-4 h-4" /> Back to conversations
           </button>
         </div>
       </div>
@@ -62,9 +62,9 @@ export default function ConversationScenarioPage() {
     <div>
       <button
         onClick={() => router.back()}
-        className="font-sans text-sm text-primary hover:underline px-4 pt-4 inline-block"
+        className="font-sans text-sm text-primary hover:underline px-4 pt-4 inline-block inline-flex items-center gap-1"
       >
-        ← Back
+        <ChevronLeft className="w-4 h-4" /> Back
       </button>
       {!isCompleted && (
         <div className="px-4 pt-2">

@@ -1,6 +1,6 @@
 'use client'
 
-import { AlertTriangle, Sparkles, Volume2 } from 'lucide-react'
+import { AlertTriangle, Sparkles, Volume2, Undo2 } from 'lucide-react'
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { useReviewSession } from '@/hooks/use-review-session'
 import { useSwipe } from '@/hooks/use-swipe'
@@ -304,15 +304,17 @@ export default function ReviewPage() {
               {undoAvailable && (
                 <button
                   onClick={undo}
-                  className="
-                    px-4 py-2 rounded-lg text-sm font-medium
-                    bg-surface/80 text-text-muted border border-border
-                    hover:bg-surface transition-colors animate-pulse
-                    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
-                  "
+className="
+  px-4 py-2 rounded-lg text-sm font-medium
+  bg-surface/80 text-text-muted border border-border
+  hover:bg-surface transition-colors animate-pulse
+  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+  inline-flex items-center gap-1.5
+"
                   aria-label="Undo last rating"
                 >
-                  ↩ Undo
+                  <Undo2 className="w-4 h-4" />
+                  Undo
                 </button>
               )}
             </div>

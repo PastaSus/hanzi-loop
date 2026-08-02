@@ -1,6 +1,7 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
+import { ChevronLeft } from 'lucide-react'
 import { useReading } from '@/hooks/use-reading'
 import { PassageViewer } from '@/components/reading/passage-viewer'
 
@@ -45,9 +46,9 @@ export default function ReadingDetailPage() {
     <div className="max-w-3xl mx-auto px-4 py-6">
       <button
         onClick={() => router.push('/reading')}
-        className="mb-4 font-sans text-sm text-text-muted hover:text-text transition-colors"
+        className="mb-4 font-sans text-sm text-text-muted hover:text-text transition-colors inline-flex items-center gap-1"
       >
-        ← Back to reading list
+        <ChevronLeft className="w-4 h-4" /> Back to reading list
       </button>
 
       <PassageViewer

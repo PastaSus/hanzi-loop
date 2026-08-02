@@ -1,6 +1,7 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
+import { ChevronLeft } from 'lucide-react'
 import { useRolePlay } from '@/hooks/use-role-play'
 import { RolePlaySession } from '@/components/conversation/role-play-session'
 import { useConversation } from '@/hooks/use-conversation'
@@ -36,9 +37,9 @@ export default function RolePlayPage() {
           <p className="font-sans text-text-muted mb-3">Scenario not found.</p>
           <button
             onClick={() => router.push('/conversation')}
-            className="font-sans text-sm text-primary hover:underline"
+            className="font-sans text-sm text-primary hover:underline inline-flex items-center gap-1"
           >
-            ← Back to conversations
+            <ChevronLeft className="w-4 h-4" /> Back to conversations
           </button>
         </div>
       </div>
