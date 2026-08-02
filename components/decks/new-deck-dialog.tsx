@@ -44,14 +44,14 @@ export function NewDeckDialog({ open, onClose, onConfirm }: NewDeckDialogProps) 
       aria-label="Create new deck"
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6"
+        className="bg-surface rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-xl font-bold text-slate-900 mb-4">New Deck</h2>
+        <h2 className="text-xl font-bold text-text mb-4">New Deck</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="deck-name" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="deck-name" className="block text-sm font-medium text-text-muted mb-1">
               Deck Name
             </label>
             <input
@@ -63,17 +63,17 @@ export function NewDeckDialog({ open, onClose, onConfirm }: NewDeckDialogProps) 
               autoFocus
               className="
                 w-full px-3 py-2 rounded-lg border
-                text-slate-900 placeholder-slate-400
-                border-slate-300 focus:border-amber-500
-                focus:ring-2 focus:ring-amber-500/20
+                text-text placeholder:text-text-muted
+                border-border focus:border-primary
+                focus:ring-2 focus:ring-primary/20
                 outline-none transition-all
               "
             />
-            {error && <p className="text-red-500 text-xs mt-1">{error}</p>}
+            {error && <p className="text-danger text-xs mt-1">{error}</p>}
           </div>
 
           <div>
-            <label htmlFor="deck-description" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="deck-description" className="block text-sm font-medium text-text-muted mb-1">
               Description (optional)
             </label>
             <input
@@ -84,9 +84,9 @@ export function NewDeckDialog({ open, onClose, onConfirm }: NewDeckDialogProps) 
               placeholder="e.g. Words from lesson 5-8"
               className="
                 w-full px-3 py-2 rounded-lg border
-                text-slate-900 placeholder-slate-400
-                border-slate-300 focus:border-amber-500
-                focus:ring-2 focus:ring-amber-500/20
+                text-text placeholder:text-text-muted
+                border-border focus:border-primary
+                focus:ring-2 focus:ring-primary/20
                 outline-none transition-all
               "
             />
@@ -98,8 +98,8 @@ export function NewDeckDialog({ open, onClose, onConfirm }: NewDeckDialogProps) 
               onClick={handleClose}
               className="
                 flex-1 px-4 py-2 rounded-lg font-medium text-sm
-                bg-slate-100 text-slate-700
-                hover:bg-slate-200 transition-colors
+                bg-surface-muted text-text-muted
+                hover:bg-surface transition-colors
               "
             >
               Cancel
@@ -108,8 +108,8 @@ export function NewDeckDialog({ open, onClose, onConfirm }: NewDeckDialogProps) 
               type="submit"
               className="
                 flex-1 px-4 py-2 rounded-lg font-semibold text-sm
-                bg-gradient-to-r from-amber-500 to-red-500 text-white
-                hover:from-amber-600 hover:to-red-600
+                bg-primary text-white
+                hover:bg-primary-strong
                 transition-all duration-200 shadow-md
                 active:scale-95
               "

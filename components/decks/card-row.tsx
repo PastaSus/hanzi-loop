@@ -12,27 +12,27 @@ interface CardRowProps {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  New: 'bg-blue-100 text-blue-700',
-  Learning: 'bg-amber-100 text-amber-700',
-  Review: 'bg-purple-100 text-purple-700',
-  Mastered: 'bg-green-100 text-green-700',
+  New: 'bg-surface-muted text-text-muted',
+  Learning: 'bg-info/10 text-info',
+  Review: 'bg-warning-soft text-warning',
+  Mastered: 'bg-success-soft text-success',
 }
 
 export function CardRow({ card, masteryStatus, onEdit, onDelete, showActions = false }: CardRowProps) {
   return (
-    <div className="w-full max-w-full rounded-xl p-4 bg-white border border-slate-100 shadow-sm">
+    <div className="w-full max-w-full rounded-xl p-4 bg-surface border border-border shadow-sm">
       <div className="flex items-center justify-between gap-2 max-w-full">
         <div className="flex items-center gap-3 min-w-0 flex-1">
-          <div className="shrink-0 size-11 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden">
-            <span className="font-['Noto_Sans_SC'] text-base font-bold text-slate-900 truncate">
+          <div className="shrink-0 size-11 rounded-lg bg-surface-muted border border-border flex items-center justify-center overflow-hidden">
+            <span className="font-cn text-base font-bold text-text truncate">
               {card.character}
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-sm text-slate-500 font-medium truncate">
+            <div className="text-sm text-text-muted font-medium truncate">
               <ToneIndicator pinyin={card.pinyin} />
             </div>
-            <div className="text-sm text-slate-700 truncate">{card.definition}</div>
+            <div className="text-sm text-text-muted truncate">{card.definition}</div>
           </div>
         </div>
 
@@ -46,7 +46,7 @@ export function CardRow({ card, masteryStatus, onEdit, onDelete, showActions = f
               {onEdit && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onEdit() }}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-muted transition-colors"
                   aria-label="Edit card"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -57,7 +57,7 @@ export function CardRow({ card, masteryStatus, onEdit, onDelete, showActions = f
               {onDelete && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onDelete() }}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
+                  className="p-1.5 rounded-lg text-text-muted hover:text-danger hover:bg-danger-soft transition-colors"
                   aria-label="Delete card"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

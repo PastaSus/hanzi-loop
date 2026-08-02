@@ -1,5 +1,6 @@
 'use client'
 
+import { ClipboardList, FileText, Pause } from 'lucide-react'
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useMockTest, getSavedSession } from '@/hooks/use-mock-test'
@@ -102,18 +103,20 @@ export default function MockTestLevelPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
-        <p className="font-['Inter'] text-slate-500">Loading test...</p>
+      <div className="min-h-screen bg-surface-muted flex items-center justify-center">
+        <p className="font-sans text-text-muted">Loading test...</p>
       </div>
     )
   }
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-4">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 max-w-md text-center">
-          <div className="text-4xl mb-4">📝</div>
-          <p className="font-['Inter'] text-slate-600 dark:text-slate-400">{loadError}</p>
+      <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
+        <div className="bg-surface rounded-2xl shadow-xl p-8 max-w-md text-center">
+          <div className="mb-4 flex justify-center">
+            <FileText className="w-12 h-12 text-text-muted" />
+          </div>
+          <p className="font-sans text-text-muted">{loadError}</p>
         </div>
       </div>
     )
@@ -121,25 +124,27 @@ export default function MockTestLevelPage() {
 
   if (showResumePrompt) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center p-4">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 max-w-md text-center">
-          <div className="text-4xl mb-4">⏸️</div>
-          <h2 className="font-['Inter'] text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">
+      <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
+        <div className="bg-surface rounded-2xl shadow-xl p-8 max-w-md text-center">
+          <div className="mb-4 flex justify-center">
+            <Pause className="w-12 h-12 text-primary" />
+          </div>
+          <h2 className="font-sans text-xl font-bold text-text mb-2">
             Resume HSK {level} Test?
           </h2>
-          <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mb-6">
+          <p className="font-sans text-sm text-text-muted mb-6">
             You have an in-progress test. Would you like to continue where you left off?
           </p>
           <div className="flex gap-3 justify-center">
             <button
               onClick={handleDiscard}
-              className="px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+              className="px-4 py-2 rounded-lg font-medium text-sm bg-surface-muted text-text-muted hover:bg-surface transition-colors"
             >
               Start New
             </button>
             <button
               onClick={handleResume}
-              className="px-6 py-2 rounded-lg font-semibold text-sm bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 transition-all duration-200 shadow-md"
+              className="px-6 py-2 rounded-lg font-semibold text-sm bg-primary text-white hover:bg-primary-strong transition-all duration-200 shadow-md"
             >
               Resume
             </button>
@@ -169,8 +174,8 @@ export default function MockTestLevelPage() {
 
   if (session.status !== 'active' || !session.currentQuestion) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800 flex items-center justify-center">
-        <p className="font-['Inter'] text-slate-500">Starting test...</p>
+      <div className="min-h-screen bg-surface-muted flex items-center justify-center">
+        <p className="font-sans text-text-muted">Starting test...</p>
       </div>
     )
   }
@@ -179,18 +184,20 @@ export default function MockTestLevelPage() {
   const answered = session.answers[session.currentQuestion.id]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 dark:from-slate-900 dark:to-slate-800">
+    <div className="min-h-screen bg-surface-muted">
       {showConfirmSubmit && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl p-8 max-w-sm w-full text-center">
-            <div className="text-4xl mb-4">📋</div>
-            <h3 className="font-['Inter'] text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">
+          <div className="bg-surface rounded-2xl shadow-xl p-8 max-w-sm w-full text-center">
+            <div className="mb-4 flex justify-center">
+              <ClipboardList className="w-12 h-12 text-primary" />
+            </div>
+            <h3 className="font-sans text-lg font-bold text-text mb-2">
               Submit Test?
             </h3>
-            <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mb-6">
+            <p className="font-sans text-sm text-text-muted mb-6">
               You have answered {session.answeredCount} of {session.questions.length} questions.
               {session.answeredCount < session.questions.length && (
-                <span className="block mt-1 text-amber-600 dark:text-amber-400">
+                <span className="block mt-1 text-warning">
                   {session.questions.length - session.answeredCount} questions unanswered.
                 </span>
               )}
@@ -198,13 +205,13 @@ export default function MockTestLevelPage() {
             <div className="flex gap-3 justify-center">
               <button
                 onClick={() => setShowConfirmSubmit(false)}
-                className="px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+                className="px-4 py-2 rounded-lg font-medium text-sm bg-surface-muted text-text-muted hover:bg-surface transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={confirmSubmit}
-                className="px-6 py-2 rounded-lg font-semibold text-sm bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 transition-all duration-200 shadow-md"
+                className="px-6 py-2 rounded-lg font-semibold text-sm bg-primary text-white hover:bg-primary-strong transition-all duration-200 shadow-md"
               >
                 Submit
               </button>
@@ -213,25 +220,25 @@ export default function MockTestLevelPage() {
         </div>
       )}
 
-      <header className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-b border-amber-200 dark:border-slate-700">
+      <header className="bg-surface/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-3xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="font-['Inter'] text-lg font-bold text-slate-900 dark:text-slate-100">
+              <h1 className="font-sans text-lg font-bold text-text">
                 HSK {session.level} Mock Test
               </h1>
-              <p className="font-['Inter'] text-xs text-slate-500 dark:text-slate-400">
+              <p className="font-sans text-xs text-text-muted">
                 {session.answeredCount}/{session.questions.length} answered
                 {session.flaggedCount > 0 && ` · ${session.flaggedCount} flagged`}
               </p>
             </div>
-            <div className={`font-['Inter'] text-lg font-bold tabular-nums ${isWarning ? 'text-amber-500' : 'text-slate-700 dark:text-slate-300'}`}>
+            <div className={`font-sans text-lg font-bold tabular-nums ${isWarning ? 'text-warning' : 'text-text-muted'}`}>
               {formatTime(session.timeRemaining)}
             </div>
           </div>
-          <div className="mt-2 bg-slate-200 dark:bg-slate-700 rounded-full h-1.5 overflow-hidden">
+          <div className="mt-2 bg-surface-muted rounded-full h-1.5 overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-amber-400 to-red-500 transition-all duration-300"
+              className="h-full bg-primary transition-all duration-300"
               style={{ width: `${session.progress}%` }}
             />
           </div>
@@ -259,20 +266,20 @@ export default function MockTestLevelPage() {
         )}
       </main>
 
-      <footer className="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-slate-900/80 backdrop-blur-sm border-t border-amber-200 dark:border-slate-700">
+      <footer className="fixed bottom-0 left-0 right-0 bg-surface/80 backdrop-blur-sm border-t border-border">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex gap-2">
             <button
               onClick={session.prev}
               disabled={session.currentIndex === 0}
-              className="px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-40 transition-colors"
+              className="px-4 py-2 rounded-lg font-medium text-sm bg-surface-muted text-text-muted hover:bg-surface disabled:opacity-40 transition-colors"
             >
               Previous
             </button>
             <button
               onClick={session.next}
               disabled={session.currentIndex >= session.questions.length - 1 || !answered}
-              className="px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-40 transition-colors"
+              className="px-4 py-2 rounded-lg font-medium text-sm bg-surface-muted text-text-muted hover:bg-surface disabled:opacity-40 transition-colors"
             >
               Next
             </button>
@@ -280,7 +287,7 @@ export default function MockTestLevelPage() {
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="px-6 py-2 rounded-lg font-semibold text-sm bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 disabled:opacity-50 transition-all duration-200 shadow-md"
+            className="px-6 py-2 rounded-lg font-semibold text-sm bg-primary text-white hover:bg-primary-strong disabled:opacity-50 transition-all duration-200 shadow-md"
           >
             Submit Test
           </button>
