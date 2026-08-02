@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { Check, X } from 'lucide-react'
 import type { TypingQuestion } from '@/types/typing'
 import { checkTypingAnswer } from '@/lib/exercises/typing'
 
@@ -68,7 +69,7 @@ export function TypingExerciseView({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <span className="font-['Inter'] text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+        <span className="font-sans text-xs font-medium text-text-muted uppercase tracking-wide">
           Question {questionNumber} of {totalQuestions}
         </span>
         {question.hskLevel && (
@@ -78,11 +79,11 @@ export function TypingExerciseView({
         )}
       </div>
 
-      <div className="bg-amber-50/50 dark:bg-slate-800/50 border border-amber-200 dark:border-slate-700 rounded-xl p-8 text-center space-y-3">
-        <p className="font-['Noto_Sans_SC'] text-2xl text-slate-900 dark:text-slate-100">
+      <div className="bg-warning-soft border border-border rounded-xl p-8 text-center space-y-3">
+        <p className="font-cn text-2xl text-text">
           {question.pinyin}
         </p>
-        <p className="font-['Inter'] text-base text-slate-500 dark:text-slate-400">
+        <p className="font-sans text-base text-text-muted">
           {question.definition}
         </p>
       </div>
@@ -90,8 +91,8 @@ export function TypingExerciseView({
       <div className="space-y-3">
         {needsReview && (
           <div className="bg-jade/5 border border-jade/30 rounded-lg p-3 text-center">
-            <p className="font-['Inter'] text-xs text-slate-500 dark:text-slate-400 mb-1">Correct answer:</p>
-            <p className="font-['Noto_Sans_SC'] text-xl text-jade font-bold">{question.character}</p>
+            <p className="font-sans text-xs text-text-muted mb-1">Correct answer:</p>
+            <p className="font-cn text-xl text-jade font-bold">{question.character}</p>
           </div>
         )}
 
@@ -106,20 +107,20 @@ export function TypingExerciseView({
             }}
             placeholder="Type the Chinese characters..."
             disabled={!canSubmit}
-            className="flex-1 px-4 py-3 rounded-lg font-['Noto_Sans_SC'] text-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50 transition-all"
+            className="flex-1 px-4 py-3 rounded-lg font-cn text-lg border border-border bg-surface text-text placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-warning disabled:opacity-50 transition-all"
             aria-label="Type the Chinese characters"
           />
           <button
             onClick={handleSubmit}
             disabled={!canSubmit || !input.trim()}
-            className="px-5 py-3 rounded-lg font-['Inter'] font-semibold text-sm bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+            className="px-5 py-3 rounded-lg font-sans font-semibold text-sm bg-primary text-white hover:bg-primary-strong transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {attemptCount === 0 ? 'Submit' : 'Try Again'}
           </button>
         </div>
 
         {attemptCount > 0 && (
-          <p className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500 text-center">
+          <p className="font-sans text-xs text-text-muted text-center">
             {maxAttempts - attemptCount} attempt{maxAttempts - attemptCount !== 1 ? 's' : ''} remaining
           </p>
         )}
@@ -127,11 +128,11 @@ export function TypingExerciseView({
 
       {submitted && (
         <div className={`rounded-lg p-3 ${isCorrect ? 'bg-jade/5 border border-jade/30' : 'bg-vermillion/5 border border-vermillion/30'}`}>
-          <p className="font-['Inter'] text-sm font-medium text-slate-700 dark:text-slate-300">
-            {isCorrect ? '✓ Correct!' : attemptCount < maxAttempts ? '✗ Incorrect — try again' : '✗ Incorrect'}
+          <p className="font-sans text-sm font-medium text-text-muted">
+            {isCorrect ? (<span><Check className="w-3.5 h-3.5 inline-block" /> Correct!</span>) : attemptCount < maxAttempts ? (<span><X className="w-3.5 h-3.5 inline-block" /> Incorrect — try again</span>) : (<span><X className="w-3.5 h-3.5 inline-block" /> Incorrect</span>)}
           </p>
           {isCorrect && attemptCount > 1 && (
-            <p className="font-['Inter'] text-xs text-slate-500 dark:text-slate-400 mt-1">
+            <p className="font-sans text-xs text-text-muted mt-1">
               Got it on attempt {attemptCount}
             </p>
           )}
@@ -139,11 +140,11 @@ export function TypingExerciseView({
       )}
 
       {needsReview && (
-        <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
-          <p className="font-['Inter'] text-sm font-medium text-amber-700 dark:text-amber-300">
+        <div className="bg-warning-soft border border-border rounded-lg p-3">
+          <p className="font-sans text-sm font-medium text-warning">
             Needs Review
           </p>
-          <p className="font-['Inter'] text-xs text-amber-600 dark:text-amber-400 mt-1">
+          <p className="font-sans text-xs text-warning mt-1">
             This word will be flagged for spaced repetition review.
           </p>
         </div>

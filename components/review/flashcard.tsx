@@ -66,15 +66,15 @@ export function Flashcard({
             absolute inset-0
             [backface-visibility:hidden]
             rounded-lg shadow-lg
-            bg-gradient-to-br from-white to-slate-50
-            border border-slate-200
+            bg-surface
+            border border-border
             flex flex-col items-center justify-center
             p-6
           "
         >
           {badge && (
             <span
-              className={`absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full ${badge.className || 'bg-green-100 text-green-700'}`}
+              className={`absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full ${badge.className || 'bg-success-soft text-success'}`}
             >
               {badge.text}
             </span>
@@ -83,17 +83,17 @@ export function Flashcard({
             <LookupWord word={card.character}>
               <div
                 className="
-                  font-['Noto_Sans_SC']
+                  font-cn
                   font-bold
                   text-4xl md:text-5xl
-                  text-slate-900
+                  text-text
                   select-none
                 "
               >
                 {card.character}
               </div>
             </LookupWord>
-            <div className="text-xs md:text-sm text-slate-500 font-medium">
+            <div className="text-xs md:text-sm text-text-muted font-medium">
               Click to reveal answer
             </div>
           </div>
@@ -104,15 +104,15 @@ export function Flashcard({
             [backface-visibility:hidden]
             [transform:rotateY(180deg)]
             rounded-lg shadow-lg
-            bg-gradient-to-br from-white to-slate-50
-            border border-slate-200
+            bg-surface
+            border border-border
             flex flex-col items-center justify-center
             p-6
           "
         >
           {badge && (
             <span
-              className={`absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full ${badge.className || 'bg-green-100 text-green-700'}`}
+              className={`absolute top-2 right-2 text-xs font-semibold px-2 py-0.5 rounded-full ${badge.className || 'bg-success-soft text-success'}`}
             >
               {badge.text}
             </span>
@@ -121,10 +121,10 @@ export function Flashcard({
             <LookupWord word={card.character}>
               <div
                 className="
-                  font-['Noto_Sans_SC']
+                  font-cn
                   font-bold
                   text-[32px] md:text-[40px]
-                  text-slate-900
+                  text-text
                   mb-2
                   select-none
                 "
@@ -134,9 +134,9 @@ export function Flashcard({
             </LookupWord>
             <div
               className="
-                font-['Inter']
+                font-sans
                 text-lg md:text-xl
-                text-slate-700
+                text-text
                 font-medium
                 select-none
               "
@@ -145,9 +145,9 @@ export function Flashcard({
             </div>
             <div
               className="
-                font-['Inter']
+                font-sans
                 text-sm md:text-base
-                text-slate-600
+                text-text-muted
                 select-none
                 max-w-xs
               "
@@ -157,9 +157,9 @@ export function Flashcard({
             {card.exampleSentence && (
               <div
                 className="
-                  font-['Noto_Sans_SC']
+                  font-cn
                   text-sm md:text-base
-                  text-slate-500
+                  text-text-muted
                   italic
                   mt-2
                   select-none
