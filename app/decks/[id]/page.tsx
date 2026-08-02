@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
+import { ChevronLeft, Trash2, AlertTriangle } from 'lucide-react'
 import { getDeckById, deleteDeck } from '@/lib/db/deck-crud'
 import {
   getCardsByDeckIdPaginated,
@@ -139,14 +140,14 @@ export default function DeckDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" role="status" aria-live="polite">
+      <div className="flex items-center justify-center min-h-screen bg-bg" role="status" aria-live="polite">
         <div className="text-center">
           <div className="mb-4">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 animate-spin">
-              <div className="w-8 h-8 rounded-full border-4 border-amber-200 border-t-amber-600" />
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-warning-soft animate-spin">
+              <div className="w-8 h-8 rounded-full border-4 border-warning/20 border-t-warning" />
             </div>
           </div>
-          <p className="text-slate-600 font-medium">Loading deck...</p>
+          <p className="text-text-muted font-medium">Loading deck...</p>
         </div>
       </div>
     )
@@ -154,14 +155,14 @@ export default function DeckDetailPage() {
 
   if (error || !deck) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-4" role="alert">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
-          <div className="text-5xl mb-4">⚠️</div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">Deck not found</h1>
-          <p className="text-slate-600 mb-6">{error || 'This deck does not exist.'}</p>
+      <div className="flex items-center justify-center min-h-screen bg-bg p-4" role="alert">
+        <div className="bg-surface rounded-2xl shadow-xl p-8 max-w-md text-center">
+          <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-warning" />
+          <h1 className="text-2xl font-bold text-text mb-2">Deck not found</h1>
+          <p className="text-text-muted mb-6">{error || 'This deck does not exist.'}</p>
           <button
             onClick={() => router.push('/decks')}
-            className="px-6 py-2 rounded-lg font-medium bg-amber-600 text-white hover:bg-amber-700 transition-colors"
+            className="px-6 py-2 rounded-lg font-medium bg-primary text-white hover:bg-primary-strong transition-colors"
           >
             Back to Decks
           </button>
@@ -174,22 +175,20 @@ export default function DeckDetailPage() {
   const isCustomDeck = deck.isBuiltIn !== true
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
-      <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
+    <div className="min-h-screen bg-bg">
+      <header className="bg-surface/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => router.push('/decks')}
-              className="shrink-0 p-1.5 rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              className="shrink-0 p-1.5 rounded-lg text-text-muted hover:text-text hover:bg-surface-muted transition-colors"
               aria-label="Back to decks"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
+              <ChevronLeft className="w-5 h-5" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-xl font-bold text-slate-900 truncate">{deck.name}</h1>
-              <p className="text-sm text-slate-500">{totalCards} card{totalCards !== 1 ? 's' : ''}</p>
+              <h1 className="text-xl font-bold text-text truncate">{deck.name}</h1>
+              <p className="text-sm text-text-muted">{totalCards} card{totalCards !== 1 ? 's' : ''}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -197,8 +196,8 @@ export default function DeckDetailPage() {
               onClick={() => setShowAddForm(true)}
               className="
                 px-4 py-2 rounded-lg font-semibold text-sm
-                bg-gradient-to-r from-amber-500 to-red-500 text-white
-                hover:from-amber-600 hover:to-red-600
+                bg-primary text-white
+                hover:bg-primary-strong
                 transition-all duration-200 shadow-md
                 active:scale-95
               "
@@ -210,14 +209,12 @@ export default function DeckDetailPage() {
                 onClick={() => setShowDeckConfirm(true)}
                 className="
                   p-2 rounded-lg text-sm font-medium
-                  text-slate-400 hover:text-red-500 hover:bg-red-50
+                  text-text-muted hover:text-danger hover:bg-danger-soft
                   transition-colors
                 "
                 aria-label="Delete deck"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
+                <Trash2 className="w-5 h-5" />
               </button>
             )}
           </div>
@@ -226,7 +223,7 @@ export default function DeckDetailPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-4 w-full max-w-full">
           {error && (
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700" role="alert">
+            <div className="bg-danger-soft border border-danger/20 rounded-lg p-3 text-sm text-danger" role="alert">
               {error}
             </div>
           )}
@@ -271,17 +268,17 @@ export default function DeckDetailPage() {
             <button
               onClick={() => setPage(p => Math.max(1, p - 1))}
               disabled={page === 1}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-surface border border-border text-text-muted hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Previous
             </button>
-            <span className="text-sm text-slate-500">
+            <span className="text-sm text-text-muted">
               Page {page} of {totalPages}
             </span>
             <button
               onClick={() => setPage(p => Math.min(totalPages, p + 1))}
               disabled={page === totalPages}
-              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-surface border border-border text-text-muted hover:bg-surface-muted disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               Next
             </button>
@@ -299,21 +296,21 @@ export default function DeckDetailPage() {
       {/* Delete confirmation for individual cards */}
       {deletingCardId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setDeletingCardId(null)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
-            <h2 className="text-xl font-bold text-slate-900 mb-2">Delete Card</h2>
-            <p className="text-slate-600 mb-6">Remove this card from the deck? This cannot be undone.</p>
+          <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-xl font-bold text-text mb-2">Delete Card</h2>
+            <p className="text-text-muted mb-6">Remove this card from the deck? This cannot be undone.</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setDeletingCardId(null)}
                 disabled={saving}
-                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50 transition-colors"
+                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-surface-muted text-text-muted hover:bg-border disabled:opacity-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleDeleteCard(deletingCardId)}
                 disabled={saving}
-                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-red-500 text-white hover:bg-red-600 disabled:opacity-50 transition-all shadow-md"
+                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-danger text-white hover:bg-danger-soft disabled:opacity-50 transition-all shadow-md"
               >
                 {saving ? 'Deleting...' : 'Delete'}
               </button>
@@ -325,21 +322,21 @@ export default function DeckDetailPage() {
       {/* Delete confirmation for entire deck */}
       {showDeckConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" onClick={() => setShowDeckConfirm(false)}>
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
-            <h2 className="text-xl font-bold text-slate-900 mb-2">Delete Deck</h2>
-            <p className="text-slate-600 mb-6">Delete "{deck?.name}" and all its cards? This cannot be undone.</p>
+          <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6" onClick={e => e.stopPropagation()}>
+            <h2 className="text-xl font-bold text-text mb-2">Delete Deck</h2>
+            <p className="text-text-muted mb-6">Delete "{deck?.name}" and all its cards? This cannot be undone.</p>
             <div className="flex gap-3">
               <button
                 onClick={() => setShowDeckConfirm(false)}
                 disabled={saving}
-                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50 transition-colors"
+                className="flex-1 px-4 py-2 rounded-lg font-medium text-sm bg-surface-muted text-text-muted hover:bg-border disabled:opacity-50 transition-colors"
               >
                 Cancel
               </button>
               <button
                 onClick={handleDeleteDeck}
                 disabled={saving}
-                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-red-500 text-white hover:bg-red-600 disabled:opacity-50 transition-all shadow-md"
+                className="flex-1 px-4 py-2 rounded-lg font-semibold text-sm bg-danger text-white hover:bg-danger-soft disabled:opacity-50 transition-all shadow-md"
               >
                 {saving ? 'Deleting...' : 'Delete'}
               </button>

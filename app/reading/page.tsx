@@ -1,5 +1,6 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import Link from 'next/link'
 import { useReading } from '@/hooks/use-reading'
@@ -26,7 +27,7 @@ export default function ReadingPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-6">
         <div className="text-center py-12">
-          <p className="font-['Inter'] text-slate-500 dark:text-slate-400">Loading passages...</p>
+          <p className="font-sans text-text-muted">Loading passages...</p>
         </div>
       </div>
     )
@@ -35,8 +36,8 @@ export default function ReadingPage() {
   if (error) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-6">
-        <div className="text-center py-12 bg-vermillion/5 border border-vermillion/30 rounded-xl">
-          <p className="font-['Inter'] text-sm text-vermillion">{error}</p>
+        <div className="text-center py-12 bg-danger-soft border border-danger/30 rounded-xl">
+          <p className="font-sans text-sm text-primary">{error}</p>
         </div>
       </div>
     )
@@ -45,10 +46,10 @@ export default function ReadingPage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-6">
       <header className="mb-6">
-        <h1 className="font-['Inter'] text-xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="font-sans text-xl font-bold text-text">
           Graded Reading
         </h1>
-        <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mt-1">
+        <p className="font-sans text-sm text-text-muted mt-1">
           Read Chinese passages at your HSK level with inline dictionary lookup.
         </p>
       </header>
@@ -56,10 +57,10 @@ export default function ReadingPage() {
       <div className="flex gap-2 mb-6 overflow-x-auto pb-2">
         <button
           onClick={() => setFilterLevel(null)}
-          className={`px-4 py-2 rounded-lg font-['Inter'] text-sm font-medium transition-colors whitespace-nowrap ${
+          className={`px-4 py-2 rounded-lg font-sans text-sm font-medium transition-colors whitespace-nowrap ${
             filterLevel === null
-              ? 'bg-amber-500 text-white'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+              ? 'bg-warning text-white'
+              : 'bg-surface-muted text-text-muted hover:bg-surface'
           }`}
         >
           All Levels
@@ -68,10 +69,10 @@ export default function ReadingPage() {
           <button
             key={level}
             onClick={() => setFilterLevel(level)}
-            className={`px-4 py-2 rounded-lg font-['Inter'] text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`px-4 py-2 rounded-lg font-sans text-sm font-medium transition-colors whitespace-nowrap ${
               filterLevel === level
-                ? 'bg-amber-500 text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-warning text-white'
+                : 'bg-surface-muted text-text-muted hover:bg-surface'
             }`}
           >
             HSK {level}
@@ -88,22 +89,22 @@ export default function ReadingPage() {
                 <Link
                   key={passage.id}
                   href={`/reading/${passage.id}`}
-                  className="block bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 rounded-xl p-5 hover:shadow-md transition-all duration-200"
+                  className="block bg-surface border border-border rounded-xl p-5 hover:shadow-md transition-all duration-200"
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-['Inter'] font-semibold text-slate-900 dark:text-slate-100">
+                      <h3 className="font-sans font-semibold text-text">
                         {passage.title}
                       </h3>
-                      <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                      <p className="font-sans text-sm text-text-muted mt-1 line-clamp-2">
                         {passage.body.slice(0, 80)}...
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       {prog?.completed && (
-                        <span className="text-jade text-sm font-medium">✓</span>
+                        <Check className="w-4 h-4 text-jade" />
                       )}
-                      <span className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500">
+                      <span className="font-sans text-xs text-text-muted">
                         {passage.wordCount}字
                       </span>
                     </div>
@@ -112,8 +113,8 @@ export default function ReadingPage() {
               )
             })}
             {filtered.length === 0 && (
-              <div className="text-center py-12 bg-amber-50 dark:bg-slate-800/50 border border-amber-200 dark:border-slate-700 rounded-xl">
-                <p className="font-['Inter'] text-slate-500 dark:text-slate-400">
+              <div className="text-center py-12 bg-warning-soft border border-border rounded-xl">
+                <p className="font-sans text-text-muted">
                   No passages found for this level.
                 </p>
               </div>
@@ -129,10 +130,10 @@ export default function ReadingPage() {
         return (
           <section key={level} className="mb-8">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-['Inter'] text-base font-bold text-slate-900 dark:text-slate-100">
+              <h2 className="font-sans text-base font-bold text-text">
                 HSK {level}
               </h2>
-              <span className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500">
+              <span className="font-sans text-xs text-text-muted">
                 {completedCount}/{levelPassages.length} completed
               </span>
             </div>
@@ -145,24 +146,24 @@ export default function ReadingPage() {
                     href={`/reading/${passage.id}`}
                     className={`block border rounded-xl p-5 hover:shadow-md transition-all duration-200 ${
                       prog?.completed
-                        ? 'bg-white dark:bg-slate-900 border-jade/30'
-                        : 'bg-white dark:bg-slate-900 border-amber-200 dark:border-slate-700'
+                        ? 'bg-surface border-jade/30'
+                        : 'bg-surface border-border'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-['Inter'] font-semibold text-slate-900 dark:text-slate-100">
+                        <h3 className="font-sans font-semibold text-text">
                           {passage.title}
                         </h3>
-                        <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
+                        <p className="font-sans text-sm text-text-muted mt-1 line-clamp-2">
                           {passage.body.slice(0, 80)}...
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {prog?.completed && (
-                          <span className="text-jade text-sm font-medium">✓</span>
+                          <Check className="w-4 h-4 text-jade" />
                         )}
-                        <span className="font-['Inter'] text-xs text-slate-400 dark:text-slate-500">
+                        <span className="font-sans text-xs text-text-muted">
                           {passage.wordCount}字
                         </span>
                       </div>

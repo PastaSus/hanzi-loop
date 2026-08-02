@@ -19,7 +19,7 @@ const TAB_LABELS: Record<TabId, string> = {
   quiz: 'Quiz',
 }
 
-const TONE_COLORS = ['', 'text-red-500', 'text-orange-500', 'text-green-500', 'text-blue-500']
+const TONE_COLORS = ['', 'text-danger', 'text-warning', 'text-success', 'text-info']
 
 function PitchDiagram({ tone }: { tone: number }) {
   const points: Record<number, string> = {
@@ -45,12 +45,12 @@ export default function PinyinTutorialPage() {
     if (id === 'quiz') {
       return (
         <div>
-          <h2 className="font-['Inter'] text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">Tone Quiz</h2>
-          <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mb-4">
+          <h2 className="font-sans text-lg font-bold text-text mb-2">Tone Quiz</h2>
+          <p className="font-sans text-sm text-text-muted mb-4">
             Listen to the syllable and identify the correct tone.
           </p>
           {quizResults && (
-            <p className="font-['Inter'] text-xs text-slate-400 mb-2">
+            <p className="font-sans text-xs text-text-muted mb-2">
               Last quiz: {quizResults.score}/{quizResults.total}
             </p>
           )}
@@ -65,8 +65,8 @@ export default function PinyinTutorialPage() {
     if (id === 'tones') {
       return (
         <div>
-          <h2 className="font-['Inter'] text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">{section.title}</h2>
-          <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mb-4">
+          <h2 className="font-sans text-lg font-bold text-text mb-2">{section.title}</h2>
+          <p className="font-sans text-sm text-text-muted mb-4">
             The syllable &quot;ma&quot; pronounced with each of the four tones:
           </p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -75,12 +75,12 @@ export default function PinyinTutorialPage() {
               return (
                 <div
                   key={item.display}
-                  className="border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-center"
+                  className="border border-border rounded-lg p-3 text-center"
                 >
-                  <p className={`font-['Inter'] text-2xl font-bold ${TONE_COLORS[tone] || ''}`}>
+                  <p className={`font-sans text-2xl font-bold ${TONE_COLORS[tone] || ''}`}>
                     {item.display}
                   </p>
-                  {item.label && <p className="font-['Inter'] text-xs text-slate-400 mt-1">{item.label}</p>}
+                  {item.label && <p className="font-sans text-xs text-text-muted mt-1">{item.label}</p>}
                   <div className={`${TONE_COLORS[tone] || ''} mt-1`}>
                     <PitchDiagram tone={tone} />
                   </div>
@@ -99,9 +99,9 @@ export default function PinyinTutorialPage() {
 
     return (
       <div>
-        <h2 className="font-['Inter'] text-lg font-bold text-slate-900 dark:text-slate-100 mb-2">{section.title}</h2>
+        <h2 className="font-sans text-lg font-bold text-text mb-2">{section.title}</h2>
         {section.items.length > 0 && 'pair' in section.items[0] && (
-          <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mb-4">
+          <p className="font-sans text-sm text-text-muted mb-4">
             Common two-syllable tone combinations:
           </p>
         )}
@@ -110,9 +110,9 @@ export default function PinyinTutorialPage() {
             {section.items.map((item) => (
               <div
                 key={item.display}
-                className="flex items-center justify-between gap-1 px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700"
+                className="flex items-center justify-between gap-1 px-3 py-2 rounded-lg border border-border"
               >
-                <span className="font-['Inter'] text-sm font-medium text-slate-900 dark:text-slate-100">
+                <span className="font-sans text-sm font-medium text-text">
                   {item.display}
                 </span>
                 <AudioButton audioText={item.audioText} />
@@ -124,15 +124,15 @@ export default function PinyinTutorialPage() {
             {section.items.map((item, idx) => (
               <div
                 key={idx}
-                className="border border-slate-200 dark:border-slate-700 rounded-lg p-3"
+                className="border border-border rounded-lg p-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 min-w-0">
-                    <p className="font-['Inter'] text-sm font-medium text-slate-900 dark:text-slate-100">
+                    <p className="font-sans text-sm font-medium text-text">
                       {item.display}
                     </p>
                     {'rule' in item && (
-                      <p className="font-['Inter'] text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      <p className="font-sans text-xs text-text-muted mt-0.5">
                         {(item as { rule: string }).rule}
                       </p>
                     )}
@@ -149,10 +149,10 @@ export default function PinyinTutorialPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6">
-      <h1 className="font-['Inter'] text-xl font-bold text-slate-900 dark:text-slate-100 mb-1">
+      <h1 className="font-sans text-xl font-bold text-text mb-1">
         Pinyin & Tones Tutorial
       </h1>
-      <p className="font-['Inter'] text-sm text-slate-500 dark:text-slate-400 mb-4">
+      <p className="font-sans text-sm text-text-muted mb-4">
         Learn the sounds and tones of Mandarin Chinese.
       </p>
 
@@ -161,10 +161,10 @@ export default function PinyinTutorialPage() {
           <button
             key={tabId}
             onClick={() => setActiveTab(tabId)}
-            className={`font-['Inter'] text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
+            className={`font-sans text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap ${
               activeTab === tabId
-                ? 'bg-vermillion text-white'
-                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+                ? 'bg-primary text-white'
+                : 'bg-surface-muted text-text-muted hover:bg-surface'
             }`}
           >
             {TAB_LABELS[tabId]}
@@ -172,7 +172,7 @@ export default function PinyinTutorialPage() {
         ))}
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-amber-200 dark:border-slate-700 rounded-xl p-5">
+      <div className="bg-surface border border-border rounded-xl p-5">
         {renderSection(activeTab)}
       </div>
     </div>

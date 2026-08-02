@@ -1,5 +1,6 @@
 'use client'
 
+import { Target } from 'lucide-react'
 import { getGoalTimeEstimate } from '@/lib/db/onboarding'
 
 interface GoalSetScreenProps {
@@ -30,27 +31,29 @@ export function GoalSetScreen({
   }
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-6">
+    <div className="flex flex-col items-center justify-center min-h-screen bg-warning-soft p-6">
       <div className="max-w-sm text-center">
-        <div className="text-5xl mb-6">🎯</div>
+        <div className="flex justify-center mb-6">
+          <Target size={48} strokeWidth={1.5} className="text-primary" />
+        </div>
 
-        <h2 className="text-2xl font-bold text-slate-900 mb-3">Set Your Daily Goal</h2>
+        <h2 className="text-2xl font-bold text-text mb-3">Set Your Daily Goal</h2>
 
-        <p className="text-slate-600 mb-8">
+        <p className="text-text-muted mb-8">
           How much time do you want to spend learning each day?
         </p>
 
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-surface rounded-2xl shadow-lg p-6 mb-8">
           <div className="flex items-center justify-center gap-6">
             <button
               onClick={decrease}
               disabled={currentIndex <= 0}
               className="
                 w-12 h-12 rounded-full text-xl font-bold
-                bg-amber-100 text-amber-700
-                hover:bg-amber-200 transition-colors
+                bg-warning-soft text-warning
+                hover:bg-warning/20 transition-colors
                 disabled:opacity-30 disabled:cursor-not-allowed
-                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
               "
               aria-label="Decrease daily goal"
             >
@@ -58,8 +61,8 @@ export function GoalSetScreen({
             </button>
 
             <div className="text-center">
-              <div className="text-4xl font-bold text-slate-900">{dailyGoal} XP</div>
-              <div className="text-sm text-slate-500 mt-1">
+              <div className="text-4xl font-bold text-text">{dailyGoal} XP</div>
+              <div className="text-sm text-text-muted mt-1">
                 {getGoalTimeEstimate(dailyGoal)}
               </div>
             </div>
@@ -69,10 +72,10 @@ export function GoalSetScreen({
               disabled={currentIndex >= goalOptions.length - 1}
               className="
                 w-12 h-12 rounded-full text-xl font-bold
-                bg-amber-100 text-amber-700
-                hover:bg-amber-200 transition-colors
+                bg-warning-soft text-warning
+                hover:bg-warning/20 transition-colors
                 disabled:opacity-30 disabled:cursor-not-allowed
-                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
               "
               aria-label="Increase daily goal"
             >
@@ -85,11 +88,11 @@ export function GoalSetScreen({
           onClick={onComplete}
           className="
             w-full px-8 py-4 rounded-xl font-semibold text-lg
-            bg-gradient-to-r from-amber-500 to-red-500 text-white
-            hover:from-amber-600 hover:to-red-600
+            bg-primary text-white
+            hover:bg-primary-strong
             transition-all duration-200 shadow-md hover:shadow-lg
             active:scale-95
-            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
           "
           aria-label="Start reviewing"
         >

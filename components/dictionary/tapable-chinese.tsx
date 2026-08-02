@@ -55,7 +55,7 @@ export function TapableChinese({ text, className = '', children }: TapableChines
   }, [isLoaded, load, showLookup, text])
 
   return (
-    <span onClick={handleTap} className={`cursor-pointer hover:text-vermillion transition-colors ${className}`}>
+    <span onClick={handleTap} className={`cursor-pointer hover:text-primary transition-colors ${className}`}>
       {children ?? text}
     </span>
   )

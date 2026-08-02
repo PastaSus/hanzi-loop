@@ -1,6 +1,7 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
+import { ChevronLeft } from 'lucide-react'
 import { useGrammarLesson } from '@/hooks/use-grammar-lesson'
 import { GrammarLessonViewer } from '@/components/grammar/grammar-lesson-viewer'
 
@@ -13,7 +14,7 @@ export default function GrammarLessonPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <p className="font-['Inter'] text-slate-500 dark:text-slate-400">Loading lesson...</p>
+        <p className="font-sans text-text-muted">Loading lesson...</p>
       </div>
     )
   }
@@ -23,15 +24,15 @@ export default function GrammarLessonPage() {
   if (error || !lesson) {
     return (
       <div className="flex items-center justify-center min-h-[60vh] p-4">
-        <div className="bg-red-50 dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-lg p-4 max-w-md text-center">
-          <p className="font-['Inter'] text-red-600 dark:text-red-400 mb-3">
+        <div className="bg-danger-soft border border-danger/20 rounded-lg p-4 max-w-md text-center">
+          <p className="font-sans text-danger mb-3">
             {error || 'Lesson not found.'}
           </p>
           <button
             onClick={() => router.push('/grammar')}
-            className="font-['Inter'] text-sm text-vermillion hover:underline"
+            className="font-sans text-sm text-primary hover:underline inline-flex items-center gap-1"
           >
-            ← Back to grammar lessons
+            <ChevronLeft className="w-4 h-4" /> Back to grammar lessons
           </button>
         </div>
       </div>
@@ -53,9 +54,9 @@ export default function GrammarLessonPage() {
     <div>
       <button
         onClick={() => router.back()}
-        className="font-['Inter'] text-sm text-vermillion hover:underline px-4 pt-4 inline-block"
+        className="font-sans text-sm text-primary hover:underline px-4 pt-4 inline-block inline-flex items-center gap-1"
       >
-        ← Back
+        <ChevronLeft className="w-4 h-4" /> Back
       </button>
       <GrammarLessonViewer
         lesson={lesson}

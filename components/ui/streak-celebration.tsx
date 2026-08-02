@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Sparkles, Star } from 'lucide-react'
 
 interface StreakCelebrationProps {
   streak: number
@@ -31,7 +32,7 @@ export function StreakCelebration({ streak, onDismiss }: StreakCelebrationProps)
       aria-label="Streak milestone celebration"
     >
       <div className="text-center animate-bounce-in">
-        <div className="text-7xl mb-4">🎉</div>
+        <div className="mb-4 flex justify-center text-primary"><Sparkles size={72} strokeWidth={1.5} /></div>
         <h2 className="text-3xl font-bold text-white mb-2">{streak}-Day Streak!</h2>
         <p className="text-white/80 text-lg">Keep the momentum going!</p>
       </div>
@@ -40,7 +41,7 @@ export function StreakCelebration({ streak, onDismiss }: StreakCelebrationProps)
       {[...Array(12)].map((_, i) => (
         <div
           key={i}
-          className="absolute text-2xl animate-float-up"
+          className="absolute text-2xl animate-float-up text-primary"
           style={{
             left: `${10 + Math.random() * 80}%`,
             top: `${60 + Math.random() * 30}%`,
@@ -48,7 +49,7 @@ export function StreakCelebration({ streak, onDismiss }: StreakCelebrationProps)
             opacity: 0,
           }}
         >
-          {['⭐', '✨', '🌟', '💫', '🎊', '🎉'][i % 6]}
+          {i % 2 === 0 ? <Star size={20} strokeWidth={1.5} fill="currentColor" /> : <Sparkles size={20} strokeWidth={1.5} />}
         </div>
       ))}
     </div>

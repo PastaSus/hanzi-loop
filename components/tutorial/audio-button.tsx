@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Volume2 } from 'lucide-react'
 import { speak } from '@/lib/utils/audio'
 
 interface AudioButtonProps {
@@ -27,10 +28,10 @@ export function AudioButton({ audioText, label, className = '' }: AudioButtonPro
     <button
       onClick={handlePlay}
       disabled={playing}
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium transition-colors bg-amber-100 dark:bg-amber-900/30 text-amber-800 dark:text-amber-200 hover:bg-amber-200 dark:hover:bg-amber-800/40 disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium transition-colors bg-warning-soft text-warning hover:bg-warning/20 disabled:opacity-50 ${className}`}
       title={`Play: ${audioText}`}
     >
-      {playing ? '...' : label || '🔊'}
+      {playing ? '...' : label || <Volume2 className="w-4 h-4" />}
     </button>
   )
 }

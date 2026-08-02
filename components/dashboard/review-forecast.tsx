@@ -15,19 +15,19 @@ export function ReviewForecast({ forecast }: ReviewForecastProps) {
   })
 
   return (
-    <div className="bg-white rounded-xl p-4 border border-slate-200">
-      <h3 className="text-sm font-semibold text-slate-700 mb-3">Review Forecast</h3>
+    <div className="bg-surface rounded-xl p-4 border border-border">
+      <h3 className="text-sm font-semibold text-text-muted mb-3">Review Forecast</h3>
       <div className="flex items-end gap-2 h-24">
         {forecast.map((day, i) => {
           const height = maxCount > 0 ? (day.count / maxCount) * 100 : 0
           return (
             <div key={day.date} className="flex-1 flex flex-col items-center gap-1">
-              <span className="text-[10px] text-slate-400 font-medium">{day.count}</span>
+              <span className="text-[10px] text-text-muted font-medium">{day.count}</span>
               <div
-                className={`w-full rounded-t transition-all duration-300 ${day.count > 0 ? 'bg-blue-400' : 'bg-slate-100'}`}
+                className={`w-full rounded-t transition-all duration-300 ${day.count > 0 ? 'bg-info' : 'bg-surface-muted'}`}
                 style={{ height: `${Math.max(height, day.count > 0 ? 4 : 2)}%` }}
               />
-              <span className="text-[10px] text-slate-500">{dayLabels[i]}</span>
+              <span className="text-[10px] text-text-muted">{dayLabels[i]}</span>
             </div>
           )
         })}

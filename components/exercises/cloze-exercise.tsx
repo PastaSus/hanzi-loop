@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Check, X } from 'lucide-react'
 import type { ClozeExercise, ClozeMode } from '@/types/cloze'
 
 interface ClozeExerciseProps {
@@ -50,20 +51,20 @@ export function ClozeExerciseView({
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <span className="font-['Inter'] text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+        <span className="font-sans text-xs font-medium text-text-muted uppercase tracking-wide">
           Exercise {exerciseNumber} of {totalExercises}
         </span>
-        <span className="text-xs font-medium text-vermillion bg-vermillion/10 px-2 py-0.5 rounded">
+        <span className="text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
           {exercise.source === 'card' ? 'Flashcard' : exercise.source === 'grammar' ? 'Grammar' : 'Conversation'}
         </span>
       </div>
 
-      <div className="font-['Noto_Sans_SC'] text-2xl text-slate-900 dark:text-slate-100 leading-relaxed text-center py-8 px-4 bg-amber-50/50 dark:bg-slate-800/50 rounded-xl border border-amber-200 dark:border-slate-700">
+      <div className="font-cn text-2xl text-text leading-relaxed text-center py-8 px-4 bg-warning-soft rounded-xl border border-border">
         {exercise.displaySentence.split('____').map((part, i, arr) => (
           <span key={i}>
             {part}
             {i < arr.length - 1 && (
-              <span className="inline-block min-w-[80px] border-b-2 border-dashed border-vermillion mx-1 text-vermillion">
+              <span className="inline-block min-w-[80px] border-b-2 border-dashed border-primary mx-1 text-primary">
                 {revealed && blank ? blank.correctAnswer : mode === 'pinyin' && blank ? blank.pinyinHint : '____'}
               </span>
             )}
@@ -76,20 +77,20 @@ export function ClozeExerciseView({
           {blank.options.map((option, idx) => {
             const isSelected = answers[blank.blankIndex] === option
             const fbState = feedback[blank.blankIndex]
-            let borderColor = 'border-slate-200 dark:border-slate-700'
-            let bgColor = 'bg-white dark:bg-slate-800'
+            let borderColor = 'border-border'
+            let bgColor = 'bg-surface'
             if (fbState === 'correct' && isSelected) {
               borderColor = 'border-jade'
               bgColor = 'bg-jade/5 dark:bg-jade/10'
             } else if (fbState === 'incorrect' && isSelected) {
-              borderColor = 'border-vermillion'
-              bgColor = 'bg-vermillion/5 dark:bg-vermillion/10'
+              borderColor = 'border-danger'
+              bgColor = 'bg-danger/5 dark:bg-danger/10'
             } else if (revealed && option === blank.correctAnswer) {
               borderColor = 'border-jade'
               bgColor = 'bg-jade/5 dark:bg-jade/10'
             } else if (isSelected) {
-              borderColor = 'border-amber-500'
-              bgColor = 'bg-amber-50 dark:bg-amber-900/20'
+              borderColor = 'border-warning'
+              bgColor = 'bg-warning-soft'
             }
             return (
               <button
@@ -98,9 +99,9 @@ export function ClozeExerciseView({
                 role="radio"
                 aria-checked={isSelected}
                 disabled={revealed}
-                className={`w-full text-left px-4 py-3 rounded-lg font-['Inter'] text-sm border transition-all duration-200 ${borderColor} ${bgColor} text-slate-700 dark:text-slate-300 hover:border-amber-300 dark:hover:border-amber-600 disabled:opacity-80`}
+                className={`w-full text-left px-4 py-3 rounded-lg font-sans text-sm border transition-all duration-200 ${borderColor} ${bgColor} text-text-muted hover:border-warning disabled:opacity-80`}
               >
-                <span className="font-semibold text-slate-400 dark:text-slate-500 mr-3">
+                <span className="font-semibold text-text-muted mr-3">
                   {String.fromCharCode(65 + idx)}
                 </span>
                 {option}
@@ -113,19 +114,19 @@ export function ClozeExerciseView({
       {!revealed && (
         <button
           onClick={handleShowAnswer}
-          className="w-full py-2.5 rounded-lg font-['Inter'] text-sm font-medium border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          className="w-full py-2.5 rounded-lg font-sans text-sm font-medium border border-border text-text-muted hover:bg-surface-muted transition-colors"
         >
           Show Answer
         </button>
       )}
 
       {revealed && blank && (
-        <div className={`rounded-lg p-3 ${feedback[blank.blankIndex] === 'correct' ? 'bg-jade/5 border border-jade/30' : 'bg-vermillion/5 border border-vermillion/30'}`}>
-          <p className="font-['Inter'] text-sm font-medium text-slate-700 dark:text-slate-300">
-            {feedback[blank.blankIndex] === 'correct' ? '✓ Correct!' : '✗ Incorrect'}
+        <div className={`rounded-lg p-3 ${feedback[blank.blankIndex] === 'correct' ? 'bg-jade/5 border border-jade/30' : 'bg-danger-soft border border-danger/30'}`}>
+          <p className="font-sans text-sm font-medium text-text-muted">
+            {feedback[blank.blankIndex] === 'correct' ? (<span><Check className="w-3.5 h-3.5 inline-block" /> Correct!</span>) : (<span><X className="w-3.5 h-3.5 inline-block" /> Incorrect</span>)}
           </p>
           {feedback[blank.blankIndex] !== 'correct' && (
-            <p className="font-['Noto_Sans_SC'] text-sm text-slate-500 dark:text-slate-400 mt-1">
+            <p className="font-cn text-sm text-text-muted mt-1">
               Correct answer: <span className="font-bold text-jade">{blank.correctAnswer}</span>
             </p>
           )}

@@ -1,5 +1,6 @@
 'use client'
 
+import { AlertTriangle } from 'lucide-react'
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { getAllDecks, createDeck } from '@/lib/db/deck-crud'
@@ -44,14 +45,14 @@ export default function DecksPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50" role="status" aria-live="polite">
+      <div className="flex items-center justify-center min-h-screen bg-surface-muted" role="status" aria-live="polite">
         <div className="text-center">
           <div className="mb-4">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 animate-spin">
-              <div className="w-8 h-8 rounded-full border-4 border-amber-200 border-t-amber-600" />
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-warning-soft animate-spin">
+              <div className="w-8 h-8 rounded-full border-4 border-border border-t-warning" />
             </div>
           </div>
-          <p className="text-slate-600 font-medium">Loading decks...</p>
+          <p className="text-text-muted font-medium">Loading decks...</p>
         </div>
       </div>
     )
@@ -59,14 +60,16 @@ export default function DecksPage() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-4" role="alert">
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
-          <div className="text-5xl mb-4">⚠️</div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">Something went wrong</h1>
-          <p className="text-slate-600 mb-6">{error}</p>
+      <div className="flex items-center justify-center min-h-screen bg-surface-muted p-4" role="alert">
+        <div className="bg-surface rounded-2xl shadow-xl p-8 max-w-md text-center">
+          <div className="mb-4 flex justify-center">
+            <AlertTriangle className="w-12 h-12 text-warning" />
+          </div>
+          <h1 className="text-2xl font-bold text-text mb-2">Something went wrong</h1>
+          <p className="text-text-muted mb-6">{error}</p>
           <button
             onClick={loadDecks}
-            className="px-6 py-2 rounded-lg font-medium bg-amber-600 text-white hover:bg-amber-700 transition-colors"
+            className="px-6 py-2 rounded-lg font-medium bg-warning text-white hover:opacity-90 transition-colors"
           >
             Try Again
           </button>
@@ -79,19 +82,19 @@ export default function DecksPage() {
   const customDecks = decks.filter(d => !d.isBuiltIn)
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50">
-      <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
+    <div className="min-h-screen bg-surface-muted">
+      <header className="bg-surface/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-slate-900">Decks</h1>
+          <h1 className="text-xl font-bold text-text">Decks</h1>
           <button
             onClick={() => setShowNewDeck(true)}
             className="
               px-4 py-2 rounded-lg font-semibold text-sm
-              bg-gradient-to-r from-amber-500 to-red-500 text-white
-              hover:from-amber-600 hover:to-red-600
+              bg-primary text-white
+              hover:bg-primary-strong
               transition-all duration-200 shadow-md
               active:scale-95
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
+              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
             "
           >
             + New Deck
@@ -111,7 +114,7 @@ export default function DecksPage() {
           <>
             {builtInDecks.length > 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">Built-in</h2>
+                <h2 className="text-sm font-semibold text-text-muted uppercase tracking-wider mb-3">Built-in</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {builtInDecks.map(deck => (
                     <div key={deck.id} className="min-w-0">
@@ -127,7 +130,7 @@ export default function DecksPage() {
 
             {customDecks.length > 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">My Decks</h2>
+                <h2 className="text-sm font-semibold text-text-muted uppercase tracking-wider mb-3">My Decks</h2>
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                   {customDecks.map(deck => (
                     <div key={deck.id} className="min-w-0">
@@ -143,7 +146,7 @@ export default function DecksPage() {
 
             {customDecks.length === 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-3">My Decks</h2>
+                <h2 className="text-sm font-semibold text-text-muted uppercase tracking-wider mb-3">My Decks</h2>
                 <EmptyState
                   title="Create your first deck"
                   description="Build custom vocabulary lists to study beyond the built-in HSK deck."

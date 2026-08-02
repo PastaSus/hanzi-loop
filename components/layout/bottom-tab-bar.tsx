@@ -3,28 +3,43 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useState, useRef, useEffect } from 'react'
+import {
+  Layers,
+  LayoutGrid,
+  BookOpen,
+  TrendingUp,
+  Settings,
+  BookMarked,
+  NotebookText,
+  MessagesSquare,
+  Keyboard,
+  AudioLines,
+  Headphones,
+  Ellipsis,
+  type LucideIcon,
+} from 'lucide-react'
 
 const PRIMARY_TABS = [
-  { href: '/review', label: 'Review', icon: '◉' },
-  { href: '/decks', label: 'Decks', icon: '☰' },
-  { href: '/dictionary', label: 'Dictionary', icon: '📖' },
-  { href: '/progress', label: 'Progress', icon: '◈' },
-  { href: '/settings', label: 'Settings', icon: '⚙' },
+  { href: '/review', label: 'Review', icon: Layers },
+  { href: '/decks', label: 'Decks', icon: LayoutGrid },
+  { href: '/dictionary', label: 'Dictionary', icon: BookOpen },
+  { href: '/progress', label: 'Progress', icon: TrendingUp },
+  { href: '/settings', label: 'Settings', icon: Settings },
 ]
 
 const MORE_TABS = [
-  { href: '/reading', label: 'Reading', icon: '📖' },
-  { href: '/grammar', label: 'Grammar', icon: '文' },
-  { href: '/conversation', label: 'Conversation', icon: '💬' },
-  { href: '/typing', label: 'Typing', icon: '⌨' },
-  { href: '/tutorial', label: 'Pinyin', icon: '🔤' },
-  { href: '/podcasts', label: 'Podcasts', icon: '🎧' },
+  { href: '/reading', label: 'Reading', icon: BookMarked },
+  { href: '/grammar', label: 'Grammar', icon: NotebookText },
+  { href: '/conversation', label: 'Conversation', icon: MessagesSquare },
+  { href: '/typing', label: 'Typing', icon: Keyboard },
+  { href: '/tutorial', label: 'Pinyin', icon: AudioLines },
+  { href: '/podcasts', label: 'Podcasts', icon: Headphones },
 ]
 
-function TabIcon({ icon, label }: { icon: string; label: string }) {
+function TabIcon({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
   return (
     <>
-      <span className="text-lg leading-none">{icon}</span>
+      <Icon size={18} strokeWidth={1.75} className="leading-none" />
       <span className="text-[10px] font-medium leading-tight">{label}</span>
     </>
   )
@@ -34,6 +49,7 @@ export function BottomTabBar() {
   const pathname = usePathname()
   const [showMore, setShowMore] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
+  const navRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     setShowMore(false)
@@ -42,7 +58,7 @@ export function BottomTabBar() {
   useEffect(() => {
     if (!showMore) return
     const handler = (e: MouseEvent) => {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
+      if (panelRef.current && !panelRef.current.contains(e.target as Node) && navRef.current && !navRef.current.contains(e.target as Node)) {
         setShowMore(false)
       }
     }
@@ -62,7 +78,7 @@ export function BottomTabBar() {
         <div className="fixed inset-0 z-40 bg-black/20" onClick={() => setShowMore(false)} />
       )}
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-paper dark:bg-ink border-t border-amber-200 dark:border-slate-700 safe-area-bottom">
+      <nav ref={navRef} className="fixed bottom-0 left-0 right-0 z-50 bg-surface border-t border-border safe-area-bottom">
         <div className="max-w-6xl mx-auto flex items-center justify-around h-16">
           {PRIMARY_TABS.map((tab) => {
             const isActive = pathname === tab.href || pathname.startsWith(tab.href + '/')
@@ -72,8 +88,8 @@ export function BottomTabBar() {
                 href={tab.href}
                 className={`flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] px-4 rounded-lg transition-colors ${
                   isActive
-                    ? 'text-vermillion dark:text-vermillion'
-                    : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                    ? 'text-primary dark:text-primary'
+                    : 'text-text-muted dark:text-text-muted hover:text-text dark:hover:text-text'
                 }`}
               >
                 <TabIcon icon={tab.icon} label={tab.label} />
@@ -85,13 +101,13 @@ export function BottomTabBar() {
             onClick={() => setShowMore(!showMore)}
             className={`flex flex-col items-center justify-center gap-0.5 min-w-[48px] min-h-[48px] px-4 rounded-lg transition-colors ${
               anyMoreActive
-                ? 'text-vermillion dark:text-vermillion'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                ? 'text-primary dark:text-primary'
+                : 'text-text-muted dark:text-text-muted hover:text-text dark:hover:text-text'
             }`}
             aria-label="More navigation options"
             aria-expanded={showMore}
           >
-            <span className="text-lg leading-none">⋯</span>
+            <Ellipsis size={18} strokeWidth={1.75} className="leading-none" />
             <span className="text-[10px] font-medium leading-tight">More</span>
           </button>
         </div>
@@ -100,7 +116,7 @@ export function BottomTabBar() {
       {showMore && (
         <div
           ref={panelRef}
-          className="fixed bottom-16 left-0 right-0 z-50 bg-paper dark:bg-ink border-t border-amber-200 dark:border-slate-700 rounded-t-2xl shadow-2xl"
+          className="fixed bottom-16 left-0 right-0 z-50 bg-surface border-t border-border rounded-t-2xl shadow-2xl"
         >
           <div className="max-w-lg mx-auto px-4 py-4">
             <div className="grid grid-cols-4 gap-2">
@@ -113,12 +129,12 @@ export function BottomTabBar() {
                     onClick={() => setShowMore(false)}
                     className={`flex flex-col items-center justify-center gap-1 py-4 px-2 rounded-xl transition-colors ${
                       isActive
-                        ? 'bg-amber-50 dark:bg-amber-900/20 text-vermillion'
-                        : 'text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        ? 'bg-primary-soft text-primary'
+                        : 'text-text-muted dark:text-text-muted hover:bg-surface-muted dark:hover:bg-surface-muted'
                     }`}
                   >
-                    <span className="text-2xl leading-none">{tab.icon}</span>
-                    <span className="font-['Inter'] text-xs font-medium">{tab.label}</span>
+                    <tab.icon size={22} strokeWidth={1.75} className="leading-none" />
+                    <span className="text-xs font-medium">{tab.label}</span>
                   </Link>
                 )
               })}

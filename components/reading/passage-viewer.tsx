@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { Check } from 'lucide-react'
 import type { Passage, PassageProgress } from '@/types/passage'
 import { TapableChinese } from '@/components/dictionary/tapable-chinese'
 import { ComprehensionQuiz } from './comprehension-quiz'
@@ -24,27 +25,27 @@ export function PassageViewer({ passage, progress, onComplete, onSaveToReview }:
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-['Noto_Sans_SC'] text-2xl font-bold text-slate-900 dark:text-slate-100">
+        <h1 className="font-cn text-2xl font-bold text-text">
           {passage.title}
         </h1>
-        <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
+        <span className="text-xs font-medium px-2 py-0.5 rounded bg-warning-soft text-warning">
           HSK {passage.hskLevel}
         </span>
       </div>
 
-      <div className="flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
+      <div className="flex items-center gap-3 text-xs text-text-muted">
         <span>{passage.wordCount} characters</span>
         {progress?.completed && (
-          <span className="text-jade">Completed ✓</span>
+          <span className="text-jade">Completed <Check className="w-3.5 h-3.5 inline-block" /></span>
         )}
         {progress?.savedToReview && (
-          <span className="text-blue-500">Saved to Review ✓</span>
+          <span className="text-info">Saved to Review <Check className="w-3.5 h-3.5 inline-block" /></span>
         )}
       </div>
 
-      <div className="bg-amber-50/50 dark:bg-slate-800/50 border border-amber-200 dark:border-slate-700 rounded-xl p-6 leading-relaxed">
+      <div className="bg-warning-soft border border-border rounded-xl p-6 leading-relaxed">
         <TapableChinese text={passage.body}>
-          <p className="font-['Noto_Sans_SC'] text-lg text-slate-800 dark:text-slate-200 leading-8">
+          <p className="font-cn text-lg text-text leading-8">
             {passage.body}
           </p>
         </TapableChinese>
@@ -53,7 +54,7 @@ export function PassageViewer({ passage, progress, onComplete, onSaveToReview }:
       {!showQuiz && !quizSubmitted && (
         <button
           onClick={() => setShowQuiz(true)}
-          className="w-full py-3 rounded-lg font-['Inter'] font-semibold text-sm bg-gradient-to-r from-amber-500 to-red-500 text-white hover:from-amber-600 hover:to-red-600 transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
+          className="w-full py-3 rounded-lg font-sans font-semibold text-sm bg-primary text-white hover:bg-primary-strong transition-all duration-200 shadow-md hover:shadow-lg active:scale-[0.98]"
         >
           Take Comprehension Quiz
         </button>
@@ -66,7 +67,7 @@ export function PassageViewer({ passage, progress, onComplete, onSaveToReview }:
       {(quizSubmitted || progress?.completed) && !progress?.savedToReview && (
         <button
           onClick={onSaveToReview}
-          className="w-full py-3 rounded-lg font-['Inter'] font-semibold text-sm border border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300 hover:bg-amber-50 dark:hover:bg-amber-900/20 transition-colors"
+          className="w-full py-3 rounded-lg font-sans font-semibold text-sm border border-warning text-warning hover:bg-warning-soft transition-colors"
         >
           Save Vocabulary to Review
         </button>

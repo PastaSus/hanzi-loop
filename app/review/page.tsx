@@ -1,5 +1,6 @@
 'use client'
 
+import { AlertTriangle, Sparkles, Volume2, Undo2 } from 'lucide-react'
 import { useEffect, useRef, useCallback, useState } from 'react'
 import { useReviewSession } from '@/hooks/use-review-session'
 import { useSwipe } from '@/hooks/use-swipe'
@@ -52,7 +53,7 @@ export default function ReviewPage() {
             celebratedRef.current.add(user.currentStreak)
             setCelebrationStreak(user.currentStreak)
             setShowCelebration(true)
-            showToast(`🎉 ${user.currentStreak}-day streak!`, 'celebration')
+            showToast(`Party time! ${user.currentStreak}-day streak!`, 'celebration')
           }
         }
       })
@@ -143,17 +144,17 @@ export default function ReviewPage() {
   if (status === 'loading') {
     return (
       <div
-        className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50"
+        className="flex items-center justify-center min-h-screen bg-surface-muted"
         role="status"
         aria-live="polite"
       >
         <div className="text-center">
           <div className="mb-4">
-            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-100 animate-spin">
-              <div className="w-8 h-8 rounded-full border-4 border-amber-200 border-t-amber-600" />
+            <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-warning-soft animate-spin">
+              <div className="w-8 h-8 rounded-full border-4 border-border border-t-warning" />
             </div>
           </div>
-          <p className="text-slate-600 font-medium">Loading review cards...</p>
+          <p className="text-text-muted font-medium">Loading review cards...</p>
         </div>
       </div>
     )
@@ -162,19 +163,21 @@ export default function ReviewPage() {
   if (error) {
     return (
       <div
-        className="flex items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-4"
+        className="flex items-center justify-center min-h-screen bg-surface-muted p-4"
         role="alert"
       >
-        <div className="bg-white rounded-2xl shadow-xl p-8 max-w-md text-center">
-          <div className="text-5xl mb-4">⚠️</div>
-          <h1 className="text-2xl font-bold text-slate-900 mb-2">Something went wrong</h1>
-          <p className="text-slate-600 mb-6">{error}</p>
+        <div className="bg-surface rounded-2xl shadow-xl p-8 max-w-md text-center">
+          <div className="mb-4 flex justify-center">
+            <AlertTriangle className="w-12 h-12 text-warning" />
+          </div>
+          <h1 className="text-2xl font-bold text-text mb-2">Something went wrong</h1>
+          <p className="text-text-muted mb-6">{error}</p>
           <button
             onClick={restart}
             className="
               px-6 py-2 rounded-lg font-medium
-              bg-amber-600 text-white
-              hover:bg-amber-700 transition-colors
+              bg-warning text-white
+              hover:opacity-90 transition-colors
             "
           >
             Try Again
@@ -186,19 +189,21 @@ export default function ReviewPage() {
 
   if (!currentCard) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-surface-muted flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
-          <div className="text-6xl mb-4">🎉</div>
-          <h2 className="text-2xl font-bold text-slate-800 mb-2">No cards due — enjoy your day!</h2>
-          <p className="text-slate-500 mb-2">
+          <div className="mb-4 flex justify-center">
+            <Sparkles className="w-16 h-16 text-primary" />
+          </div>
+          <h2 className="text-2xl font-bold text-text mb-2">No cards due — enjoy your day!</h2>
+          <p className="text-text-muted mb-2">
             {nextReviewTime ? `Come back tomorrow. Next review: ${nextReviewTime}` : 'Come back tomorrow for your next review.'}
           </p>
           <button
             onClick={restart}
             className="
               px-6 py-2.5 rounded-xl font-medium text-sm
-              bg-gradient-to-r from-amber-500 to-red-500 text-white
-              hover:from-amber-600 hover:to-red-600
+              bg-primary text-white
+              hover:bg-primary-strong
               transition-all duration-200 shadow-md hover:shadow-lg
             "
           >
@@ -221,17 +226,17 @@ export default function ReviewPage() {
           onDismiss={() => setShowCelebration(false)}
         />
       )}
-      <div className="min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 flex flex-col">
-      <header className="bg-white/80 backdrop-blur-sm border-b border-amber-200">
+      <div className="min-h-screen bg-surface-muted flex flex-col">
+      <header className="bg-surface/80 backdrop-blur-sm border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
-          <h1 className="text-xl font-bold text-slate-900">Review</h1>
-          <div className="text-sm text-slate-500">
+          <h1 className="text-xl font-bold text-text">Review</h1>
+          <div className="text-sm text-text-muted">
             {progressLabel}
           </div>
         </div>
-        <div className="bg-amber-100 h-1.5">
+        <div className="bg-warning-soft h-1.5">
           <div
-            className="bg-gradient-to-r from-amber-500 to-red-500 h-full transition-all duration-300 ease-out"
+            className="bg-primary h-full transition-all duration-300 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -251,7 +256,7 @@ export default function ReviewPage() {
               onFlip={() => { if (!showAnswer) flip() }}
               badge={
                 currentCard?.deckId?.startsWith('grammar:')
-                  ? { text: 'Grammar', className: 'bg-green-100 text-green-700 border border-green-300' }
+                  ? { text: 'Grammar', className: 'bg-success-soft text-success border border-success/20' }
                   : undefined
               }
             />
@@ -263,11 +268,11 @@ export default function ReviewPage() {
             onClick={flip}
             className="
               px-8 py-3 rounded-xl font-semibold text-base
-              bg-gradient-to-r from-amber-500 to-red-500 text-white
-              hover:from-amber-600 hover:to-red-600
+              bg-primary text-white
+              hover:bg-primary-strong
               transition-all duration-200 shadow-md hover:shadow-lg
               active:scale-95
-              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
+              focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
             "
             aria-label="Reveal answer"
           >
@@ -283,30 +288,33 @@ export default function ReviewPage() {
                 disabled={!speechAvailable}
                 className={`
                   px-4 py-2 rounded-lg text-sm font-medium
-                  border transition-colors
-                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
+                  border transition-colors inline-flex items-center gap-2
+                  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
                   ${speechAvailable
-                    ? 'bg-white/80 text-slate-700 border-amber-200 hover:bg-amber-50'
-                    : 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed'}
+                    ? 'bg-surface/80 text-text-muted border-border hover:bg-surface'
+                    : 'bg-surface-muted text-text-muted border-border cursor-not-allowed'}
                 `}
                 aria-label="Replay pronunciation"
                 title={speechAvailable ? 'Replay pronunciation' : 'Speech not available in this browser'}
               >
-                🔊 Audio{!speechAvailable && ' (unavailable)'}
+                <Volume2 className="w-4 h-4" />
+                Audio{!speechAvailable && ' (unavailable)'}
               </button>
 
               {undoAvailable && (
                 <button
                   onClick={undo}
-                  className="
-                    px-4 py-2 rounded-lg text-sm font-medium
-                    bg-white/80 text-slate-700 border border-amber-200
-                    hover:bg-amber-50 transition-colors animate-pulse
-                    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
-                  "
+className="
+  px-4 py-2 rounded-lg text-sm font-medium
+  bg-surface/80 text-text-muted border border-border
+  hover:bg-surface transition-colors animate-pulse
+  focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
+  inline-flex items-center gap-1.5
+"
                   aria-label="Undo last rating"
                 >
-                  ↩ Undo
+                  <Undo2 className="w-4 h-4" />
+                  Undo
                 </button>
               )}
             </div>
@@ -314,11 +322,11 @@ export default function ReviewPage() {
         )}
       </main>
 
-      <footer className="bg-white/80 backdrop-blur-sm border-t border-amber-200 py-3">
-        <div className="max-w-6xl mx-auto px-4 text-center text-xs text-slate-400">
+      <footer className="bg-surface/80 backdrop-blur-sm border-t border-border py-3">
+        <div className="max-w-6xl mx-auto px-4 text-center text-xs text-text-muted">
           <p>Space/Enter to flip · 1-4 to rate · Swipe card</p>
           {!speechAvailable && (
-            <p className="mt-1 text-amber-600">
+            <p className="mt-1 text-warning">
               Audio pronunciation requires Chrome, Edge, or Safari — Firefox lacks built-in Chinese voices
             </p>
           )}

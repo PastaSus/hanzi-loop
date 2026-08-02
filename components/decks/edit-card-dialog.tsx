@@ -65,15 +65,15 @@ export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogPr
       aria-label="Edit card"
     >
       <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6"
+        className="bg-surface rounded-2xl shadow-2xl w-full max-w-sm mx-4 p-6"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-xl font-bold text-slate-900 mb-4">Edit Card</h2>
+        <h2 className="text-xl font-bold text-text mb-4">Edit Card</h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="edit-character" className="block text-sm font-medium text-slate-700 mb-1">
-              Character <span className="text-red-500">*</span>
+            <label htmlFor="edit-character" className="block text-sm font-medium text-text-muted mb-1">
+              Character <span className="text-danger">*</span>
             </label>
             <input
               id="edit-character"
@@ -83,16 +83,16 @@ export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogPr
               autoFocus
               className={`
                 w-full px-3 py-2 rounded-lg border
-                text-slate-900 placeholder-slate-400
+                text-text placeholder:text-text-muted
                 outline-none transition-all
-                ${errors.character ? 'border-red-400 focus:ring-2 focus:ring-red-500/20' : 'border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20'}
+                ${errors.character ? 'border-danger focus:ring-2 focus:ring-danger/20' : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20'}
               `}
             />
-            {errors.character && <p className="text-red-500 text-xs mt-1">{errors.character}</p>}
+            {errors.character && <p className="text-danger text-xs mt-1">{errors.character}</p>}
           </div>
 
           <div>
-            <label htmlFor="edit-pinyin" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="edit-pinyin" className="block text-sm font-medium text-text-muted mb-1">
               Pinyin
             </label>
             <input
@@ -101,17 +101,17 @@ export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogPr
               value={pinyin}
               onChange={(e) => setPinyin(e.target.value)}
               className="
-                w-full px-3 py-2 rounded-lg border border-slate-300
-                text-slate-900 placeholder-slate-400
-                focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
+                w-full px-3 py-2 rounded-lg border border-border
+                text-text placeholder:text-text-muted
+                focus:border-primary focus:ring-2 focus:ring-primary/20
                 outline-none transition-all
               "
             />
           </div>
 
           <div>
-            <label htmlFor="edit-definition" className="block text-sm font-medium text-slate-700 mb-1">
-              Definition <span className="text-red-500">*</span>
+            <label htmlFor="edit-definition" className="block text-sm font-medium text-text-muted mb-1">
+              Definition <span className="text-danger">*</span>
             </label>
             <input
               id="edit-definition"
@@ -120,16 +120,16 @@ export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogPr
               onChange={(e) => { setDefinition(e.target.value); setErrors(prev => ({ ...prev, definition: undefined })) }}
               className={`
                 w-full px-3 py-2 rounded-lg border
-                text-slate-900 placeholder-slate-400
+                text-text placeholder:text-text-muted
                 outline-none transition-all
-                ${errors.definition ? 'border-red-400 focus:ring-2 focus:ring-red-500/20' : 'border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20'}
+                ${errors.definition ? 'border-danger focus:ring-2 focus:ring-danger/20' : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20'}
               `}
             />
-            {errors.definition && <p className="text-red-500 text-xs mt-1">{errors.definition}</p>}
+            {errors.definition && <p className="text-danger text-xs mt-1">{errors.definition}</p>}
           </div>
 
           <div>
-            <label htmlFor="edit-example" className="block text-sm font-medium text-slate-700 mb-1">
+            <label htmlFor="edit-example" className="block text-sm font-medium text-text-muted mb-1">
               Example Sentence (optional)
             </label>
             <input
@@ -138,9 +138,9 @@ export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogPr
               value={exampleSentence}
               onChange={(e) => setExampleSentence(e.target.value)}
               className="
-                w-full px-3 py-2 rounded-lg border border-slate-300
-                text-slate-900 placeholder-slate-400
-                focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20
+                w-full px-3 py-2 rounded-lg border border-border
+                text-text placeholder:text-text-muted
+                focus:border-primary focus:ring-2 focus:ring-primary/20
                 outline-none transition-all
               "
             />
@@ -152,8 +152,8 @@ export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogPr
               onClick={onClose}
               className="
                 flex-1 px-4 py-2 rounded-lg font-medium text-sm
-                bg-slate-100 text-slate-700
-                hover:bg-slate-200 transition-colors
+                bg-surface-muted text-text-muted
+                hover:bg-surface transition-colors
               "
             >
               Cancel
@@ -162,8 +162,8 @@ export function EditCardDialog({ open, card, onClose, onSave }: EditCardDialogPr
               type="submit"
               className="
                 flex-1 px-4 py-2 rounded-lg font-semibold text-sm
-                bg-gradient-to-r from-amber-500 to-red-500 text-white
-                hover:from-amber-600 hover:to-red-600
+                bg-primary text-white
+                hover:bg-primary-strong
                 transition-all duration-200 shadow-md
                 active:scale-95
               "

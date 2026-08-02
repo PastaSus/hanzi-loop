@@ -8,10 +8,10 @@ interface RatingBarProps {
 }
 
 const RATINGS: { label: string; quality: QualityRating; key: string; className: string }[] = [
-  { label: 'Again', quality: 0, key: '1', className: 'bg-red-500 hover:bg-red-600 active:bg-red-700' },
-  { label: 'Hard', quality: 2, key: '2', className: 'bg-orange-500 hover:bg-orange-600 active:bg-orange-700' },
-  { label: 'Good', quality: 4, key: '3', className: 'bg-green-500 hover:bg-green-600 active:bg-green-700' },
-  { label: 'Easy', quality: 5, key: '4', className: 'bg-blue-500 hover:bg-blue-600 active:bg-blue-700' },
+  { label: 'Again', quality: 0, key: '1', className: 'bg-danger hover:opacity-90 active:opacity-80' },
+  { label: 'Hard', quality: 2, key: '2', className: 'bg-warning hover:opacity-90 active:opacity-80' },
+  { label: 'Good', quality: 4, key: '3', className: 'bg-success hover:opacity-90 active:opacity-80' },
+  { label: 'Easy', quality: 5, key: '4', className: 'bg-info hover:opacity-90 active:opacity-80' },
 ]
 
 export function RatingBar({ onRate, disabled }: RatingBarProps) {

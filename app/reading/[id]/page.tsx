@@ -1,6 +1,7 @@
 'use client'
 
 import { useParams, useRouter } from 'next/navigation'
+import { ChevronLeft } from 'lucide-react'
 import { useReading } from '@/hooks/use-reading'
 import { PassageViewer } from '@/components/reading/passage-viewer'
 
@@ -17,7 +18,7 @@ export default function ReadingDetailPage() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-6">
         <div className="text-center py-12">
-          <p className="font-['Inter'] text-slate-500 dark:text-slate-400">Loading...</p>
+          <p className="font-sans text-text-muted">Loading...</p>
         </div>
       </div>
     )
@@ -26,13 +27,13 @@ export default function ReadingDetailPage() {
   if (error || !passage) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-6">
-        <div className="text-center py-12 bg-vermillion/5 border border-vermillion/30 rounded-xl">
-          <p className="font-['Inter'] text-sm text-vermillion">
+        <div className="text-center py-12 bg-danger-soft border border-danger/30 rounded-xl">
+          <p className="font-sans text-sm text-primary">
             {error || 'Passage not found.'}
           </p>
           <button
             onClick={() => router.push('/reading')}
-            className="mt-4 font-['Inter'] text-sm text-amber-600 hover:text-amber-700 underline"
+            className="mt-4 font-sans text-sm text-warning hover:opacity-90 underline"
           >
             Back to reading list
           </button>
@@ -45,9 +46,9 @@ export default function ReadingDetailPage() {
     <div className="max-w-3xl mx-auto px-4 py-6">
       <button
         onClick={() => router.push('/reading')}
-        className="mb-4 font-['Inter'] text-sm text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+        className="mb-4 font-sans text-sm text-text-muted hover:text-text transition-colors inline-flex items-center gap-1"
       >
-        ← Back to reading list
+        <ChevronLeft className="w-4 h-4" /> Back to reading list
       </button>
 
       <PassageViewer

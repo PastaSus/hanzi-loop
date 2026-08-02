@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useCallback, type ReactNode } from 'react'
+import { Sparkles, Star } from 'lucide-react'
 
 interface Toast {
   id: number
@@ -40,13 +41,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               pointer-events-auto animate-slide-in
               px-4 py-3 rounded-xl shadow-lg text-sm font-medium
               transition-all duration-300
-              ${toast.type === 'xp' ? 'bg-green-500 text-white' : ''}
-              ${toast.type === 'info' ? 'bg-slate-800 text-white' : ''}
-              ${toast.type === 'celebration' ? 'bg-gradient-to-r from-amber-500 to-red-500 text-white' : ''}
+              ${toast.type === 'xp' ? 'bg-success text-white' : ''}
+              ${toast.type === 'info' ? 'bg-surface-muted text-text border border-border' : ''}
+              ${toast.type === 'celebration' ? 'bg-primary text-white' : ''}
             `}
           >
-            {toast.type === 'xp' && '✨ '}
-            {toast.type === 'celebration' && '🎉 '}
+            {toast.type === 'xp' && <Sparkles size={14} className="inline mr-1" />}
+            {toast.type === 'celebration' && <Star size={14} className="inline mr-1" />}
             {toast.message}
           </div>
         ))}

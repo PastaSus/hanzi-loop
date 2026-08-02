@@ -43,10 +43,10 @@ export function TutorialScreen({ card, cardIndex, totalCards, onRate }: Tutorial
   )
 
   return (
-    <div key={card.id} className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-amber-50 to-orange-50 p-6">
+    <div key={card.id} className="flex flex-col items-center justify-center min-h-screen bg-warning-soft p-6">
       <div className="max-w-md w-full">
         <div className="text-center mb-6">
-          <span className="text-sm font-medium text-slate-500">
+          <span className="text-sm font-medium text-text-muted">
             Card {cardIndex + 1} of {totalCards}
           </span>
           <div className="flex gap-1 justify-center mt-2">
@@ -54,14 +54,14 @@ export function TutorialScreen({ card, cardIndex, totalCards, onRate }: Tutorial
               <div
                 key={i}
                 className={`w-8 h-1.5 rounded-full transition-colors ${
-                  i < cardIndex ? 'bg-amber-500' : i === cardIndex ? 'bg-red-500' : 'bg-amber-200'
+                  i < cardIndex ? 'bg-warning' : i === cardIndex ? 'bg-danger' : 'bg-border'
                 }`}
               />
             ))}
           </div>
         </div>
 
-        <p className="text-center text-sm text-slate-600 mb-4 min-h-[20px]">
+        <p className="text-center text-sm text-text-muted mb-4 min-h-[20px]">
           {showAnswer ? hint.after : hint.before}
         </p>
 
@@ -73,11 +73,11 @@ export function TutorialScreen({ card, cardIndex, totalCards, onRate }: Tutorial
               onClick={() => setShowAnswer(true)}
               className="
                 px-8 py-3 rounded-xl font-semibold text-base
-                bg-gradient-to-r from-amber-500 to-red-500 text-white
-                hover:from-amber-600 hover:to-red-600
+                bg-primary text-white
+                hover:bg-primary-strong
                 transition-all duration-200 shadow-md hover:shadow-lg
                 active:scale-95
-                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500
+                focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary
               "
               aria-label="Reveal answer"
             >
