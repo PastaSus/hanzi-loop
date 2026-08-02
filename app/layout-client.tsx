@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useInitializeDb } from '@/hooks/useInitializeDb'
 import { checkOnboardingStatus } from '@/lib/db/onboarding'
 import { ReactNode } from 'react'
+import { Languages } from 'lucide-react'
 import { StreakBadge } from '@/components/layout/streak-badge'
 import { ThemeToggle } from '@/components/layout/theme-toggle'
 import { BottomTabBar } from '@/components/layout/bottom-tab-bar'
@@ -189,7 +190,12 @@ export function RootLayoutClient({ children }: RootLayoutClientProps) {
       {pathname !== ONBOARDING_PATH && (
         <header className="bg-bg/90 backdrop-blur-sm border-b border-border sticky top-0 z-40">
           <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between">
-            <span className="font-bold text-text">Hanzi Loop</span>
+            <span className="flex items-center gap-2 font-bold text-text">
+              <span className="inline-flex items-center justify-center size-7 rounded-lg bg-primary-soft text-primary">
+                <Languages className="size-4" strokeWidth={2.25} />
+              </span>
+              Hanzi Loop
+            </span>
             <div className="flex items-center gap-1">
               <StreakBadge />
               <ThemeToggle theme={theme} onToggle={handleThemeToggle} />
