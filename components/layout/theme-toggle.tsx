@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback } from 'react'
+import { Moon, Sun } from 'lucide-react'
 
 interface ThemeToggleProps {
   theme: 'light' | 'dark'
@@ -15,10 +16,10 @@ export function ThemeToggle({ theme, onToggle }: ThemeToggleProps) {
   return (
     <button
       onClick={handleToggle}
-      className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-lg text-lg transition-colors text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+      className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded-lg text-lg transition-colors text-text-muted hover:text-text"
       aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
     >
-      {theme === 'light' ? '🌙' : '☀️'}
+      {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
     </button>
   )
 }

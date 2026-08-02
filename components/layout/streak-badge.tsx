@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Flame } from 'lucide-react'
 import { db } from '@/lib/db/schema'
 
 export function StreakBadge() {
@@ -24,8 +25,8 @@ export function StreakBadge() {
   if (streak === 0) return null
 
   return (
-    <span className="flex items-center gap-1 text-sm font-medium text-amber-600" title={`${streak}-day streak`}>
-      <span className="text-base">🔥</span>
+    <span className="flex items-center gap-1 text-sm font-medium text-warning" title={`${streak}-day streak`}>
+      <Flame size={16} strokeWidth={2} className="text-warning" />
       <span>{streak}</span>
     </span>
   )

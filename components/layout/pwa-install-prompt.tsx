@@ -98,24 +98,24 @@ export function PWAInstallPrompt({ rememberDismissal = true }: PWAInstallPromptP
 
   return (
     <div className="fixed bottom-20 left-4 right-4 z-40 max-w-md mx-auto">
-      <div className="bg-white dark:bg-slate-800 rounded-lg shadow-lg p-4 border border-amber-200 dark:border-slate-700">
-        <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-1">
+      <div className="bg-surface rounded-lg shadow-lg p-4 border border-border">
+        <h3 className="font-semibold text-text mb-1">
           Install Hanzi Loop
         </h3>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mb-3">
+        <p className="text-sm text-text-muted mb-3">
           Study offline and access your app like a native app on your home screen.
         </p>
         <div className="flex gap-2">
           <button
             onClick={handleInstall}
-            className="flex-1 px-3 py-2 bg-vermillion text-white font-medium text-sm rounded-lg hover:bg-red-700 transition-colors"
+            className="flex-1 px-3 py-2 bg-primary text-white font-medium text-sm rounded-lg hover:bg-primary-strong transition-colors"
             aria-label="Install Hanzi Loop app"
           >
             Install
           </button>
           <button
             onClick={handleDismiss}
-            className="flex-1 px-3 py-2 bg-slate-200 dark:bg-slate-700 text-slate-900 dark:text-slate-100 font-medium text-sm rounded-lg hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors"
+            className="flex-1 px-3 py-2 bg-surface-muted text-text font-medium text-sm rounded-lg hover:bg-surface transition-colors"
             aria-label="Dismiss install prompt"
           >
             Not now
