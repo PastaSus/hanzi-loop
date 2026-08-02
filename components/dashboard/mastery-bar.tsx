@@ -8,10 +8,10 @@ interface MasteryBarProps {
 }
 
 const STATUS_CONFIG = {
-  new: { label: 'New', color: 'bg-slate-400', textColor: 'text-slate-500' },
-  learning: { label: 'Learning', color: 'bg-blue-400', textColor: 'text-blue-600' },
-  review: { label: 'Review', color: 'bg-amber-400', textColor: 'text-amber-600' },
-  mastered: { label: 'Mastered', color: 'bg-green-400', textColor: 'text-green-600' },
+  new: { label: 'New', color: 'bg-border', textColor: 'text-text-muted' },
+  learning: { label: 'Learning', color: 'bg-info', textColor: 'text-info' },
+  review: { label: 'Review', color: 'bg-warning', textColor: 'text-warning' },
+  mastered: { label: 'Mastered', color: 'bg-success', textColor: 'text-success' },
 } as const
 
 type StatusKey = keyof typeof STATUS_CONFIG
@@ -22,12 +22,12 @@ export function MasteryBar({ counts, showLabel = true }: MasteryBarProps) {
   return (
     <div>
       {showLabel && (
-        <div className="flex justify-between text-xs text-slate-500 mb-1.5">
+        <div className="flex justify-between text-xs text-text-muted mb-1.5">
           <span>Mastery Progress</span>
-          <span className="font-semibold text-green-600">{Math.round((counts.mastered / total) * 100)}%</span>
+          <span className="font-semibold text-success">{Math.round((counts.mastered / total) * 100)}%</span>
         </div>
       )}
-      <div className="flex h-2 rounded-full overflow-hidden bg-slate-100">
+      <div className="flex h-2 rounded-full overflow-hidden bg-surface-muted">
         {(Object.keys(STATUS_CONFIG) as StatusKey[]).map((key) => {
           const pct = (counts[key] / total) * 100
           if (pct === 0) return null
